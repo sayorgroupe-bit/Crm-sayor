@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "01/12 15h56";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "01/12 16h12";</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
 (function(){ function show(m){ try{ var b=document.getElementById('crm-err'); if(!b){ b=document.createElement('div'); b.id='crm-err'; b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#B4232A;color:#fff;font:13px/1.4 -apple-system,sans-serif;padding:10px 12px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto'; (document.body||document.documentElement).appendChild(b); } b.textContent+=(b.textContent?'\n':'')+'Erreur CRM : '+m; }catch(e){} }
@@ -1511,7 +1511,7 @@ function bindDup(d){
   });
 }
 /* ============ Bon de livraison : manque tant que le fournisseur ou la marque de PAC n'est pas renseigné ============ */
-const manqueBL = d => !['Installé','Annulé'].includes(d.statut) && (!d.fournisseur || !d.marque);
+const manqueBL = d => !!d.datePose && !['Installé','Annulé','En attente'].includes(d.statut) && (!d.fournisseur || !d.marque);
 const blTag = d => (!isRegie() && manqueBL(d)) ? ` <span class="tag" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">Manque BL</span>` : '';
 const blOk = d => !S.fBL || (S.fBL==='manque' ? manqueBL(d) : !manqueBL(d) && d.statut!=='Annulé');
 /* ============ Lien direct vers un dossier (#dossier-ID, utilisé dans les mails) ============ */
