@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "01/12 16h12";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "03/12 21h27";</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
 (function(){ function show(m){ try{ var b=document.getElementById('crm-err'); if(!b){ b=document.createElement('div'); b.id='crm-err'; b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#B4232A;color:#fff;font:13px/1.4 -apple-system,sans-serif;padding:10px 12px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto'; (document.body||document.documentElement).appendChild(b); } b.textContent+=(b.textContent?'\n':'')+'Erreur CRM : '+m; }catch(e){} }
@@ -419,6 +419,14 @@ details .list{margin-top:6px}
   var writing = 0;
   function write(ops) {
     // application immédiate à l'écran, puis enregistrement dans le Google Sheet
+    // dossier annulé : on enlève automatiquement sa date de pose
+    ops.forEach(function (o) {
+      if (o.col !== 'dossiers' || o.op === 'delete' || !o.data) return;
+      var avant = (store.dossiers || {})[o.id] || {};
+      var statut = o.data.statut !== undefined ? o.data.statut : avant.statut;
+      var date = o.data.datePose !== undefined ? o.data.datePose : avant.datePose;
+      if (statut === 'Annulé' && date) o.data.datePose = '';
+    });
     var cols = {};
     ops.forEach(function (o) {
       cols[o.col] = 1; store[o.col] = store[o.col] || {};
@@ -1525,6 +1533,16 @@ function openFromHash(){
 }
 window.addEventListener('hashchange',openFromHash);
 
+// une fois par session : les dossiers déjà annulés perdent leur date de pose
+let annulesNettoyes=false;
+async function nettoieAnnules(){
+  if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && isRegie())) return;
+  annulesNettoyes=true;
+  for(const d of S.dossiers.filter(x=>x.statut==='Annulé' && x.datePose)){
+    try{ await db.collection('dossiers').doc(d.id).update({datePose:''}); }catch(e){}
+  }
+}
+
 /* ============ Régies : stats côté Sayor ============ */
 const REGIE_STATUTS = STATUTS;
 const isRegie = () => !!S.me.regie;
@@ -1852,7 +1870,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||''}; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists) S.cfg=mergeCfg(s.data()); refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
