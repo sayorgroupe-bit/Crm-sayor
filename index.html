@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "10/12 23h39";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 00h02";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -1238,7 +1238,7 @@ function updCalc(){
   $('#cee-calc').innerHTML = (o.ceeCouleur||o.ceeReel!=null)? `${dotC(o.ceeCouleur)} ${o.ceeReel!=null?'Montant réel':'Barème'} : ${eur(ceeMontant(o))} ${o.ceeStatut==='Payé'?'<span class="paid">· encaissé</span>':'<span class="muted">· prévisionnel</span>'}`:'<span class="muted">Choisissez une couleur</span>';
   $('#mpr-calc').innerHTML = (o.mprCouleur||o.mprReel!=null)? `${dotC(o.mprCouleur)} ${o.mprReel!=null?'Montant réel':'Barème'} : ${eur(mprMontant(o))} ${o.mprStatut==='Payé'?'<span class="paid">· encaissé</span>':'<span class="muted">· prévisionnel</span>'}`:'<span class="muted">Choisissez une couleur</span>';
   const gb=$('#g26'); if(gb) gb.innerHTML=g26Box(o,false);
-  const rh=$('#regm-hint'); if(rh){ const g=grille26(o); rh.innerHTML = o.regie ? (nouveauBareme(o) ? (g ? (g.retenu ? `Grille régies : <b>${eur(g.regie)}</b>${n0(o.regieMontant)?' (montant saisi utilisé)':' (utilisée si le champ est vide)'}` : '<span class="neg">Dossier non retenu par la grille régies</span>') : 'Grille régies : renseignez couleur, zone et surface.') : 'Dossier posé avant le 11/12 : montant saisi.') : 'Due à la régie quand le dossier est installé. La régie ne voit pas ses commissions.'; }
+  const rh=$('#regm-hint'); if(rh){ const g=grille26(o); rh.innerHTML = o.regie ? (nouveauBareme(o) ? (g ? (g.retenu ? `Grille régies : <b>${eur(g.regie)}</b>${n0(o.regieMontant)?' (montant saisi utilisé)':' (utilisée si le champ est vide)'}` : (n0(o.rac)>0 ? 'Hors grille, retenu avec reste à charge : saisissez la commission.' : '<span class="neg">Hors grille : retenu seulement avec un reste à charge</span>')) : 'Grille régies : renseignez couleur, zone et surface.') : 'Dossier posé avant le 11/12 : montant saisi.') : 'Due à la régie quand le dossier est installé. La régie ne voit pas ses commissions.'; }
   const rc=$('#rac-calc'); if(rc){ const r=n0(o.rac), p=n0(o.racPaye); rc.innerHTML = r ? (p>=r ? '<span class="paid">Reste à charge soldé</span>' : `Reste à encaisser : <b>${eur(r-p)}</b>`) : ''; }
   const sum=$('#sum'); if(sum){ const ca=caPrev(o), cs=couts(o), enc=ceeEnc(o)+mprEnc(o)+racEnc(o);
     sum.innerHTML=`<div><span class="label">CA prévu</span><b>${eur(ca)}</b></div><div><span class="label">Encaissé</span><b class="${enc?'pos':''}">${eur(enc)}</b></div><div><span class="label">Coûts</span><b>${eur(cs)}</b></div><div><span class="label">Marge</span><b class="${ca-cs<0?'neg':''}">${eur(ca-cs)}</b></div>`; }
@@ -1666,7 +1666,8 @@ function g26Box(o, regie){
   items.push(`<span class="g26-k">Couleur</span><b>${g?dotC(g.couleur)+' '+g.couleur:'?'}</b>${auto?`<span class="small muted">d’après le revenu</span>`:''}`);
   let verdict='', cls='';
   if(!g) { verdict='Renseignez le code postal, la surface, le revenu fiscal et le nombre de personnes.'; cls='wait'; }
-  else if(!g.retenu) { verdict='Dossier non retenu par le cahier des charges'+(g.couleur==='Rose'?' (ménage Rose)':''); cls='ko'; }
+  else if(!g.retenu && n0(o.rac)>0) { verdict = regie ? 'Dossier retenu avec reste à charge' : `Prime CEE ${eur(g.cee)} ${g.mode} · retenu avec reste à charge`; cls='ok'; }
+  else if(!g.retenu) { verdict='Non retenu sans reste à charge'+(g.couleur==='Rose'?' (ménage Rose)':'')+' : à accepter seulement avec un reste à charge client'; cls='ko'; }
   else { verdict = regie ? 'Dossier retenu' : `Prime CEE ${eur(g.cee)} ${g.mode}`; cls='ok'; }
   const warn = g && t==null ? `<span class="small">Surface non renseignée : calcul sur « 90 m² et plus ».</span>` : '';
   return `<div class="g26-in ${cls}"><div class="g26-h"><span>Barème 2026</span><b>${verdict}</b></div><div class="g26-r">${items.map(x=>`<div>${x}</div>`).join('')}</div>${warn}</div>`;
@@ -1908,7 +1909,7 @@ function openDossierRegie(id){
   sh.onclick=e=>{ if(e.target===sh) closeSheet(); };
   $$('input[name="occupant"]',form).forEach(r=>r.onchange=()=>{ const l=form.occupant.value==='locataire'; $('#fs-prop').hidden=!l; $('#lg-client').textContent=l?'Locataire':'Propriétaire-occupant'; });
   bindTech(form); bindCouleurAuto(form,'couleur');
-  const upd26=()=>{ const o2={client:{cp:$('#f-client-cp')?.value}, tech:{zone:$('#f-tech-zone')?.value, surface:$('#f-tech-surface')?.value, rfr:$('#f-tech-rfr')?.value, personnes:$('#f-tech-personnes')?.value}, ceeCouleur:form.couleur.value, datePose:$('#f-date')?.value};
+  const upd26=()=>{ const o2={client:{cp:$('#f-client-cp')?.value}, tech:{zone:$('#f-tech-zone')?.value, surface:$('#f-tech-surface')?.value, rfr:$('#f-tech-rfr')?.value, personnes:$('#f-tech-personnes')?.value}, ceeCouleur:form.couleur.value, datePose:$('#f-date')?.value, rac:num($('#f-rac')?.value)};
     $('#g26').innerHTML=g26Box(o2,true); };
   form.addEventListener('input',upd26); form.addEventListener('change',upd26); upd26();
   if(d){ loadHistory(d.id); renderDocs(d.id); }
