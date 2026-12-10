@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "03/12 22h38";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "10/12 23h39";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -21,7 +21,7 @@ img{max-width:100%}
 </style>
 <title>CRM Sayor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
 <style>
 /* Layout : barre latérale sur ordinateur, barre d'onglets en bas sur iPhone/iPad portrait ; fiches dossier en panneau plein écran */
 :root{
@@ -330,6 +330,138 @@ html.phone .inp,html.phone input,html.phone select,html.phone textarea{font-size
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+<style id="design26">
+/* ===== Refonte visuelle — décembre 2026 ===== */
+:root{
+  --bg:#F3F6F4; --surface:#FFFFFF; --surface-2:#EEF3F0; --line:#E1E8E3; --fg:#122019; --muted:#5E6F66;
+  --accent:#0B7A65; --accent-2:#0FA37F; --accent-fg:#FFFFFF; --accent-soft:#DDF3EB; --sun:#F2A93B;
+  --ok:#14915C; --warn:#C27C0E; --bad:#D0402F;
+  --shadow:0 1px 2px rgba(18,32,25,.05),0 6px 20px rgba(18,32,25,.06);
+  --shadow-lg:0 2px 6px rgba(18,32,25,.06),0 18px 40px rgba(18,32,25,.10);
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans","Instrument Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1411; --surface:#131D19; --surface-2:#192621; --line:#24332D; --fg:#E4EEE9; --muted:#90A39A;
+  --accent:#2FC59E; --accent-2:#43D8B0; --accent-fg:#04221A; --accent-soft:#123A30; --sun:#F2B357;
+  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 12px 30px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1411; --surface:#131D19; --surface-2:#192621; --line:#24332D; --fg:#E4EEE9; --muted:#90A39A;
+  --accent:#2FC59E; --accent-2:#43D8B0; --accent-fg:#04221A; --accent-soft:#123A30; --sun:#F2B357;
+  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 12px 30px rgba(0,0,0,.4); color-scheme:dark}
+
+body{background:var(--bg);font-family:var(--f-body);letter-spacing:-.003em}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:260px;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 260px at 75% -40px,color-mix(in srgb,var(--accent-2) 16%,transparent),transparent 70%),
+             radial-gradient(600px 220px at 15% -60px,color-mix(in srgb,var(--sun) 14%,transparent),transparent 70%)}
+h1{font-size:1.65rem;letter-spacing:-.025em}
+h2{letter-spacing:-.015em}
+
+/* barre latérale */
+.side{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right:1px solid var(--line);padding:18px 12px;gap:2px}
+.brand{margin:0 0 14px;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 30%,transparent)}
+.brand b{color:#fff}
+.brand span{color:rgba(255,255,255,.82)}
+.brand-mark{background:#fff;color:var(--accent);border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.nav-btn{padding:10px 12px;border-radius:11px;font-weight:550;transition:background .15s,color .15s}
+.nav-btn svg{opacity:.85}
+.nav-btn:hover{background:var(--surface-2)}
+.nav-btn[aria-current="page"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 28%,transparent)}
+.nav-btn[aria-current="page"] svg{opacity:1}
+.nav-count{background:var(--sun);color:#3A2400}
+.nav-btn[aria-current="page"] .nav-count{background:#fff;color:var(--accent)}
+.side-foot{border-top:1px dashed var(--line)}
+main{padding:26px 32px 48px}
+.top{margin-bottom:20px}
+
+/* boutons */
+.btn{border-radius:11px;transition:transform .12s,box-shadow .15s,border-color .15s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 26%,transparent)}
+.btn.primary:hover{filter:none;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 34%,transparent)}
+.btn:not(.primary):not(.ghost):hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface)}
+
+/* cartes */
+.panel,.kpi,.table-wrap,fieldset,.money{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);background:var(--surface)}
+.panel{padding:18px 20px}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--sun))}
+.kpi .v{font-size:1.85rem;letter-spacing:-.03em}
+.money>div{padding:16px 18px}
+.money .big{letter-spacing:-.02em}
+.bar{height:8px;background:var(--surface-2)}
+.bar>i{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.label{letter-spacing:.09em}
+
+/* listes et tableaux */
+.li{padding:12px 8px;border-radius:10px;border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.li:hover{background:var(--surface-2)}
+.table-wrap{overflow:auto}
+th{background:color-mix(in srgb,var(--surface-2) 70%,var(--surface));border-bottom:1px solid var(--line);padding:12px 14px;position:sticky;top:0;z-index:1}
+td{padding:12px 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+tbody tr{transition:background .12s}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
+tbody tr:last-child td{border-bottom:0}
+.badge{padding:4px 10px;font-weight:650;border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.chip{border-radius:99px;padding:7px 13px;transition:background .15s,border-color .15s;box-shadow:0 1px 1px rgba(18,32,25,.03)}
+.chip:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.search input,.inp{border-radius:11px;border:1px solid var(--line);background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.search input:focus,.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.tag{border-radius:6px}
+
+/* fiche dossier */
+.sheet{background:rgba(8,20,15,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet-in{box-shadow:-18px 0 50px rgba(0,0,0,.22);background:var(--bg)}
+.sheet-head{background:var(--surface);position:relative;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:16px}
+.sheet-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--sun))}
+.sheet-head h2{font-size:1.25rem;letter-spacing:-.02em}
+.sheet-body{gap:16px;padding:20px 22px 34px}
+fieldset{padding:16px 18px 18px}
+legend{font-size:.98rem;display:flex;align-items:center;gap:8px;padding:0 8px;margin-left:-8px}
+legend::before{content:"";width:8px;height:8px;border-radius:3px;background:linear-gradient(135deg,var(--accent),var(--accent-2));flex:none}
+.summary{border-radius:var(--r);box-shadow:var(--shadow);border-color:var(--line)}
+.summary b{font-size:1.2rem}
+.sheet-foot{box-shadow:0 -6px 20px rgba(18,32,25,.05)}
+
+/* encadré barème 2026 */
+.g26-in{border-radius:14px;border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
+.g26-in.ok{background:color-mix(in srgb,var(--ok) 9%,var(--surface));border-color:color-mix(in srgb,var(--ok) 30%,var(--line))}
+.g26-in.ko{background:color-mix(in srgb,var(--bad) 8%,var(--surface));border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.g26-in.wait{background:color-mix(in srgb,var(--warn) 8%,var(--surface));border-color:color-mix(in srgb,var(--warn) 30%,var(--line))}
+.g26-in.old{flex-direction:row;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.86rem}
+.g26-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.g26-h span{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--muted)}
+.g26-h b{font-family:var(--f-display);font-size:1rem}
+.g26-in.ok .g26-h b{color:var(--ok)}
+.g26-in.ko .g26-h b{color:var(--bad)}
+.g26-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g26-r>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.g26-k{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.g-tab{margin-top:14px}
+.g-tab h3{margin-bottom:8px}
+.gtable th,.gtable td{text-align:center;padding:8px 10px}
+.gtable tbody th{text-align:left;position:static;background:var(--surface)}
+.gtable td.nr{color:var(--muted);background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+
+/* connexion */
+body .lg-wrap{background:radial-gradient(800px 400px at 80% 0%,color-mix(in srgb,var(--accent-2) 22%,transparent),transparent 70%),radial-gradient(700px 380px at 0% 100%,color-mix(in srgb,var(--sun) 18%,transparent),transparent 70%),var(--bg)}
+body .lg-card{border-radius:22px;box-shadow:var(--shadow-lg);padding:30px 26px;border:1px solid var(--line)}
+body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+
+/* téléphone */
+.tabbar{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -8px 24px rgba(18,32,25,.08)}
+.dcard{border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);background:var(--surface)}
+@media (max-width:820px){
+  main{padding:16px max(16px,env(safe-area-inset-left,0px)) 96px max(16px,env(safe-area-inset-right,0px))}
+  h1{font-size:1.4rem}
+  .g26-r{grid-template-columns:1fr 1fr 1fr}
+  body::before{height:180px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -451,6 +583,7 @@ html.phone .inp,html.phone input,html.phone select,html.phone textarea{font-size
     writing++;
     return call('write', { ops: ops }).then(function (r) { rev = r.rev; writing--; }, function (e) { writing--; loadAll().catch(function () {}); throw e; });
   }
+  window.SAYOR_WRITE = write;
   setInterval(function () {
     if (!me || writing || document.hidden) return;
     call('rev').then(function (r) { if (r.rev !== rev) return loadAll(); }).catch(function () {});
@@ -668,8 +801,55 @@ function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clea
 
 /* ============ Calculs ============ */
 const actif = d => d.statut!=='Annulé';
-const ceeMontant = d => d.ceeReel!=null && d.ceeReel!=='' ? n0(d.ceeReel) : d.ceeCouleur ? n0(S.cfg.baremeCEE[d.ceeCouleur]) : 0;
-const mprMontant = d => d.mprStatut==='Non concerné' ? 0 : d.mprReel!=null && d.mprReel!=='' ? n0(d.mprReel) : d.mprCouleur ? n0(S.cfg.baremeMPR[d.mprCouleur]) : 0;
+/* ---- Barème CEE 2026 : poses à partir du 11/12/2026 (valorisations BAR-TH-171 + cahier des charges régies) ---- */
+const BASCULE = '2026-12-11';
+const COUL4 = ['Bleu','Jaune','Violet','Rose'];
+const TRANCHES = ['90 m² et plus','70 à 90 m²','moins de 70 m²'];
+// prime CEE par dossier : [90 m² et plus, 70 à 90 m², moins de 70 m²]
+const CEE26 = {
+  TTC:{Bleu:{H1:[12864,12864,11024],H2:[12864,11902,10146],H3:[11902,10059,8830]},
+       Jaune:{H1:[12078,10182,8917],H2:[11024,9444,8391],H3:[9444,8338,7600]},
+       Violet:{H1:[10493,8959,7937],H2:[9641,8363,7511],H3:[8363,7469,6873]},
+       Rose:{H1:[5111,3577,2555],H2:[4259,2981,2129],H3:[2981,2087,1491]}},
+  HT:{Bleu:{H1:[11120,11120,9530],H2:[11120,10289,8771],H3:[10289,8695,7632]},
+      Jaune:{H1:[10441,8801,7708],H2:[9530,8164,7253],H3:[8164,7207,6570]},
+      Violet:{H1:[9416,8040,7123],H2:[8652,7505,6741],H3:[7505,6703,6168]},
+      Rose:{H1:[4586,3210,2293],H2:[3822,2675,1911],H3:[2675,1873,1338]}}};
+// rémunération régie par dossier (null = non retenu)
+const REG26 = {Bleu:{H1:[2400,2400,1600],H2:[2400,2000,null],H3:[2000,1200,null]},
+  Jaune:{H1:[1800,900,null],H2:[1800,null,null],H3:[null,null,null]},
+  Violet:{H1:[1200,700,null],H2:[1200,null,null],H3:[null,null,null]},
+  Rose:{H1:[null,null,null],H2:[null,null,null],H3:[null,null,null]}};
+// plafonds de revenus Anah 2026 (très modestes / modestes / intermédiaires), 1 à 5 personnes puis par personne en plus
+const ANAH = {idf:[[24031,29253,40851],[35270,42933,60051],[42357,51564,71846],[49455,60208,84562],[56580,68877,96817]], idfPlus:[7116,8663,12257],
+  autre:[[17363,22259,31185],[25393,32553,45842],[30540,39148,55196],[35676,45735,64550],[40835,52348,73907]], autrePlus:[5151,6598,9357]};
+const DEP_IDF = ['75','77','78','91','92','93','94','95'];
+const depOf = d => String(d?.client?.cp||'').trim().slice(0,2);
+const zoneOf = d => d?.tech?.zone || zoneDuCP(d?.client?.cp) || '';
+const trancheOf = d => { const v=n0(d?.tech?.surface); return !v ? null : v>=90 ? 0 : v>=70 ? 1 : 2; };
+function couleurAuto(d){
+  const r=num(d?.tech?.rfr), p=Math.round(n0(d?.tech?.personnes)), dep=depOf(d);
+  if(r==null || !p || !/^\d\d$/.test(dep)) return '';
+  const idf=DEP_IDF.includes(dep), T=idf?ANAH.idf:ANAH.autre, X=idf?ANAH.idfPlus:ANAH.autrePlus;
+  const lim = p<=5 ? T[p-1] : T[4].map((v,i)=>v+X[i]*(p-5));
+  return r<=lim[0]?'Bleu' : r<=lim[1]?'Jaune' : r<=lim[2]?'Violet' : 'Rose';
+}
+const couleurDe = d => d.ceeCouleur || couleurAuto(d) || d.mprCouleur || '';
+const nouveauBareme = d => !d.datePose || d.datePose>=BASCULE;
+function grille26(d){
+  const c=couleurDe(d), z=zoneOf(d), t=trancheOf(d);
+  if(!COUL4.includes(c) || !CEE26.TTC[c][z]) return null;
+  const i = t==null ? 0 : t, mode = S.cfg.ceeMode==='HT' ? 'HT' : 'TTC', reg = REG26[c][z][i];
+  return {couleur:c, zone:z, tranche:t, cee:CEE26[mode][c][z][i], mode, regie:reg, retenu:reg!=null};
+}
+const ceeMontant = d => {
+  if(d.ceeReel!=null && d.ceeReel!=='') return n0(d.ceeReel);
+  if(nouveauBareme(d)){ const g=grille26(d); return g ? g.cee : 0; }
+  return d.ceeCouleur ? n0(S.cfg.baremeCEE[d.ceeCouleur]) : 0;
+};
+// MaPrimeRénov' arrêtée au 10/12/2026 : seules les demandes déjà faites comptent
+const MPR_DEMANDE = ['Demande faite','Accord','Payé'];
+const mprMontant = d => !MPR_DEMANDE.includes(d.mprStatut) ? 0 : d.mprReel!=null && d.mprReel!=='' ? n0(d.mprReel) : d.mprCouleur ? n0(S.cfg.baremeMPR[d.mprCouleur]) : 0;
 const ceeEnc = d => d.ceeStatut==='Payé' ? ceeMontant(d) : 0;
 const mprEnc = d => d.mprStatut==='Payé' ? mprMontant(d) : 0;
 const racMontant = d => d.statut==='Annulé' ? 0 : n0(d.rac);
@@ -921,7 +1101,7 @@ const NUM_FIELDS = new Set(['materiel','pose','frais','bonusApporteur','commissi
 let cur=null; // {id, orig}
 
 function blankDossier(){ return { occupant:'proprietaire', client:{}, proprietaire:{}, statut:'En attente', datePose:'', commercial:'', fournisseur:'', marque:'', modele:'', materiel:null, pose:null, poseur:'',
-  frais:null, fraisDetail:'', ceeReel:null, mprReel:null, rac:null, racPaye:null, ceeCouleur:'', ceeStatut:'En attente', mprCouleur:'', mprStatut:'À faire', bonusApporteur:null, commission:null, apporteur2:'', commission2:null, regie:'', regieMontant:null, regieMontantMPR:null, tech:{}, notes:'', infos:'' }; }
+  frais:null, fraisDetail:'', ceeReel:null, mprReel:null, rac:null, racPaye:null, ceeCouleur:'', ceeStatut:'En attente', mprCouleur:'', mprStatut:'Non concerné', bonusApporteur:null, commission:null, apporteur2:'', commission2:null, regie:'', regieMontant:null, regieMontantMPR:null, tech:{}, notes:'', infos:'' }; }
 function opt(list,val,empty='—'){ const l=[...list]; if(val && !l.includes(val)) l.push(val); return `<option value="">${empty}</option>`+l.map(x=>`<option ${x===val?'selected':''}>${esc(x)}</option>`).join(''); }
 function personFields(prefix,o){ return PERSON.map(([k,l,c])=>`<div class="f ${c||''}"><label for="f-${prefix}-${k}">${l}</label><input class="inp" id="f-${prefix}-${k}" data-f="${prefix}.${k}" value="${esc(o?.[k])}" ${k==='tel'?'inputmode="tel" autocomplete="off"':''} ${k==='email'?'type="email" autocomplete="off"':''} ${k==='cp'?'inputmode="numeric"':''}></div>`).join(''); }
 function selAdd(id,field,list,val,what){ return `<div class="sel-add"><select class="inp" id="${id}" data-f="${field}">${opt(list,val)}</select><button type="button" class="btn" data-add="${what}" data-target="${id}" title="Ajouter ${what}" aria-label="Ajouter ${what}">${ic('plus')}</button></div><div class="addrow" data-addrow="${id}" hidden><input class="inp" placeholder="Nouveau nom"><button type="button" class="btn sm primary">Ajouter</button></div>`; }
@@ -979,8 +1159,9 @@ function openDossier(id){
         <div class="f c2"><label for="f-ceest">Statut CEE</label><select class="inp" id="f-ceest" data-f="ceeStatut">${CEE_STATUTS.map(s=>`<option ${s===o.ceeStatut?'selected':''}>${s}</option>`).join('')}</select></div>
         <div class="f c2"><label for="f-ceer">Montant CEE réel (€)</label><input class="inp num" id="f-ceer" data-f="ceeReel" inputmode="decimal" value="${o.ceeReel??''}" placeholder="Vide = barème automatique"></div>
         <div class="f c4"><span class="calc" id="cee-calc"></span></div>
+        <div class="f c4"><div class="g26" id="g26"></div></div>
       </div></fieldset>
-      <fieldset ${ro}><legend>MaPrimeRénov’</legend><div class="fg">
+      <fieldset ${ro}><legend>MaPrimeRénov’</legend><p class="hint" style="margin:0 0 10px">MaPrimeRénov’ est arrêtée depuis le 10/12/2026 : seuls les dossiers dont la demande est faite (Demande faite, Accord, Payé) comptent dans le CA.</p><div class="fg">
         <div class="f c4"><label>Couleur MPR</label>${colorPick('mprCouleur',o.mprCouleur)}</div>
         <div class="f c2"><label for="f-mprst">Statut MPR</label><select class="inp" id="f-mprst" data-f="mprStatut">${MPR_STATUTS.map(s=>`<option ${s===o.mprStatut?'selected':''}>${s}</option>`).join('')}</select></div>
         <div class="f c2"><label for="f-mprr">Montant MPR réel (€)</label><input class="inp num" id="f-mprr" data-f="mprReel" inputmode="decimal" value="${o.mprReel??''}" placeholder="Vide = barème automatique"></div>
@@ -992,12 +1173,12 @@ function openDossier(id){
         <div class="f c2" style="justify-content:flex-end"><button type="button" class="btn sm" id="rac-all">Tout est payé</button><span class="calc" id="rac-calc"></span></div>
       </div></fieldset>
       <fieldset ${ro}><legend>Rémunérations</legend><div class="fg">
-        <div class="f c2"><label for="f-bonus">Bonus apporteur MPR (€)</label><input class="inp num" id="f-bonus" data-f="bonusApporteur" inputmode="decimal" value="${o.bonusApporteur??''}"><span class="hint">Acquis au commercial quand le MPR est payé.</span></div>
-        <div class="f c2"><label for="f-comm">Commission commerciale CEE (€)</label><input class="inp num" id="f-comm" data-f="commission" inputmode="decimal" value="${o.commission??''}"><span class="hint" id="comm-hint">Acquise quand le dossier est installé.</span></div>
+        <div class="f c2"><label for="f-comm">Commission commerciale (€)</label><input class="inp num" id="f-comm" data-f="commission" inputmode="decimal" value="${o.commission??''}"><span class="hint" id="comm-hint">Acquise quand le dossier est installé.</span></div>
         <div class="f c2"><label for="f-app2">Apporteur supplémentaire</label>${selAdd('f-app2','apporteur2',C.commerciaux.map(c=>c.nom),o.apporteur2,'commercial')}<span class="hint">Facultatif. Ex. : EITHAN sur un dossier de CANO.</span></div>
         <div class="f c2"><label for="f-regie">Régie</label>${selAdd('f-regie','regie',C.regies.map(c=>c.nom),o.regie,'regie')}<span class="hint">${o.regie&&o.createdBy&&S.membres[o.createdBy]?'Dossier saisi par la régie.':'Facultatif : dossier apporté par une régie.'}</span></div>
-        <div class="f c2"><label for="f-regm">Commission régie CEE (€)</label><input class="inp num" id="f-regm" data-f="regieMontant" inputmode="decimal" value="${o.regieMontant??''}"><span class="hint">Due à la régie quand le dossier est installé. La régie ne voit pas ses commissions.</span></div>
-        <div class="f c2"><label for="f-regm2">Commission régie MPR (€)</label><input class="inp num" id="f-regm2" data-f="regieMontantMPR" inputmode="decimal" value="${o.regieMontantMPR??''}"></div>
+        <div class="f c2"><label for="f-regm">Commission régie (€)</label><input class="inp num" id="f-regm" data-f="regieMontant" inputmode="decimal" value="${o.regieMontant??''}" placeholder="Vide = grille régies"><span class="hint" id="regm-hint">Due à la régie quand le dossier est installé. La régie ne voit pas ses commissions.</span></div>
+        <div class="f c2" ${n0(o.regieMontantMPR)?'':'hidden'}><label for="f-regm2">Ancienne commission régie MPR (€)</label><input class="inp num" id="f-regm2" data-f="regieMontantMPR" inputmode="decimal" value="${o.regieMontantMPR??''}"></div>
+        <div class="f c2" ${n0(o.bonusApporteur)?'':'hidden'}><label for="f-bonus">Bonus apporteur MPR (€)</label><input class="inp num" id="f-bonus" data-f="bonusApporteur" inputmode="decimal" value="${o.bonusApporteur??''}"><span class="hint">Ancien bonus, seulement sur les dossiers avec demande MPR.</span></div>
         <div class="f c2"><label for="f-comm2">Sa commission (€)</label><input class="inp num" id="f-comm2" data-f="commission2" inputmode="decimal" value="${o.commission2??''}"><span class="hint">Montant libre, acquis quand le dossier est installé.</span></div>
       </div></fieldset>
       <fieldset ${ro}><legend>Notes</legend><textarea class="inp" id="f-notes" data-f="notes" rows="3">${esc(o.notes)}</textarea></fieldset>
@@ -1008,14 +1189,14 @@ function openDossier(id){
   </div>`;
   const sh=$('#sheet'); sh.hidden=false; document.body.style.overflow='hidden';
   const form=$('#dform');
-  bindTech(form); bindDup(d);
+  bindTech(form); bindDup(d); bindCouleurAuto(form,'ceeCouleur');
   form.addEventListener('submit',e=>{ e.preventDefault(); saveDossier(); });
   $('#sh-save')?.addEventListener('click',e=>{ e.preventDefault(); saveDossier(); });
   $('#sh-close').onclick=$('#sh-cancel').onclick=closeSheet;
   sh.onclick=e=>{ if(e.target===sh) closeSheet(); };
   $$('input[name="occupant"]',form).forEach(r=>r.onchange=()=>{ const l=form.occupant.value==='locataire'; $('#fs-prop').hidden=!l; $('#cee-hint').hidden=!l; $('#lg-client').textContent=l?'Locataire':'Propriétaire-occupant'; });
   $('#f-com').addEventListener('change',e=>{ const c=S.cfg.commerciaux.find(x=>x.nom===e.target.value); if(!c) return; const inp=$('#f-comm'), b=$('#f-bonus');
-    if(inp.value==='' && n0(c.parDossier)) inp.value=c.parDossier; if(b.value==='' && n0(c.bonusMPR)) b.value=c.bonusMPR; updCalc(); });
+    if(inp.value==='' && n0(c.parDossier)) inp.value=c.parDossier; updCalc(); });
   $('#f-regie').addEventListener('change',e=>{ const r=S.cfg.regies.find(x=>x.nom===e.target.value); const inp=$('#f-regm'), inp2=$('#f-regm2'); if(r && inp.value==='' && n0(r.parDossier)) inp.value=r.parDossier; if(r && inp2.value==='' && n0(r.parDossierMPR)) inp2.value=r.parDossierMPR; updCalc(); });
   $('#f-statut').addEventListener('change',e=>{ const t=$('#f-tostock'); if(t && e.target.value==='Annulé') t.checked=true; });
   $('#f-tostock')?.addEventListener('change',e=>{ S.formDirty=true; if(e.target.checked && $('#f-statut').value!=='Annulé'){ $('#f-mat').value=''; toast('Saisissez le nouveau matériel du dossier'); updCalc(); } });
@@ -1056,6 +1237,8 @@ function updCalc(){
   const o=readForm();
   $('#cee-calc').innerHTML = (o.ceeCouleur||o.ceeReel!=null)? `${dotC(o.ceeCouleur)} ${o.ceeReel!=null?'Montant réel':'Barème'} : ${eur(ceeMontant(o))} ${o.ceeStatut==='Payé'?'<span class="paid">· encaissé</span>':'<span class="muted">· prévisionnel</span>'}`:'<span class="muted">Choisissez une couleur</span>';
   $('#mpr-calc').innerHTML = (o.mprCouleur||o.mprReel!=null)? `${dotC(o.mprCouleur)} ${o.mprReel!=null?'Montant réel':'Barème'} : ${eur(mprMontant(o))} ${o.mprStatut==='Payé'?'<span class="paid">· encaissé</span>':'<span class="muted">· prévisionnel</span>'}`:'<span class="muted">Choisissez une couleur</span>';
+  const gb=$('#g26'); if(gb) gb.innerHTML=g26Box(o,false);
+  const rh=$('#regm-hint'); if(rh){ const g=grille26(o); rh.innerHTML = o.regie ? (nouveauBareme(o) ? (g ? (g.retenu ? `Grille régies : <b>${eur(g.regie)}</b>${n0(o.regieMontant)?' (montant saisi utilisé)':' (utilisée si le champ est vide)'}` : '<span class="neg">Dossier non retenu par la grille régies</span>') : 'Grille régies : renseignez couleur, zone et surface.') : 'Dossier posé avant le 11/12 : montant saisi.') : 'Due à la régie quand le dossier est installé. La régie ne voit pas ses commissions.'; }
   const rc=$('#rac-calc'); if(rc){ const r=n0(o.rac), p=n0(o.racPaye); rc.innerHTML = r ? (p>=r ? '<span class="paid">Reste à charge soldé</span>' : `Reste à encaisser : <b>${eur(r-p)}</b>`) : ''; }
   const sum=$('#sum'); if(sum){ const ca=caPrev(o), cs=couts(o), enc=ceeEnc(o)+mprEnc(o)+racEnc(o);
     sum.innerHTML=`<div><span class="label">CA prévu</span><b>${eur(ca)}</b></div><div><span class="label">Encaissé</span><b class="${enc?'pos':''}">${eur(enc)}</b></div><div><span class="label">Coûts</span><b>${eur(cs)}</b></div><div><span class="label">Marge</span><b class="${ca-cs<0?'neg':''}">${eur(ca-cs)}</b></div>`; }
@@ -1474,6 +1657,28 @@ function zoneDuCP(cp){
   if(!/^\d\d$/.test(dep) || +dep<1 || +dep>95) return '';
   return ZONE_H1.includes(dep)?'H1':ZONE_H3.includes(dep)?'H3':'H2';
 }
+function g26Box(o, regie){
+  const auto=couleurAuto(o), z=zoneOf(o), t=trancheOf(o), g=grille26(o);
+  if(!nouveauBareme(o)) return `<div class="g26-in old"><b>Ancien barème</b><span>Dossier posé avant le 11/12/2026.</span></div>`;
+  const items=[];
+  items.push(`<span class="g26-k">Zone</span><b>${z||'?'}</b>`);
+  items.push(`<span class="g26-k">Surface</span><b>${t==null?'?':TRANCHES[t]}</b>`);
+  items.push(`<span class="g26-k">Couleur</span><b>${g?dotC(g.couleur)+' '+g.couleur:'?'}</b>${auto?`<span class="small muted">d’après le revenu</span>`:''}`);
+  let verdict='', cls='';
+  if(!g) { verdict='Renseignez le code postal, la surface, le revenu fiscal et le nombre de personnes.'; cls='wait'; }
+  else if(!g.retenu) { verdict='Dossier non retenu par le cahier des charges'+(g.couleur==='Rose'?' (ménage Rose)':''); cls='ko'; }
+  else { verdict = regie ? 'Dossier retenu' : `Prime CEE ${eur(g.cee)} ${g.mode}`; cls='ok'; }
+  const warn = g && t==null ? `<span class="small">Surface non renseignée : calcul sur « 90 m² et plus ».</span>` : '';
+  return `<div class="g26-in ${cls}"><div class="g26-h"><span>Barème 2026</span><b>${verdict}</b></div><div class="g26-r">${items.map(x=>`<div>${x}</div>`).join('')}</div>${warn}</div>`;
+}
+function bindCouleurAuto(form, name){
+  const set=()=>{ const o={client:{cp:form.querySelector('#f-client-cp')?.value}, tech:{rfr:form.querySelector('#f-tech-rfr')?.value, personnes:form.querySelector('#f-tech-personnes')?.value}};
+    const c=couleurAuto(o); if(!c) return; const cur=form.querySelector(`input[name="${name}"]:checked`);
+    if(cur && cur.value && form.dataset.autoc!=='1') return;
+    const r=form.querySelector(`input[name="${name}"][value="${c}"]`); if(r){ r.checked=true; form.dataset.autoc='1'; r.dispatchEvent(new Event('change',{bubbles:true})); } };
+  ['#f-client-cp','#f-tech-rfr','#f-tech-personnes'].forEach(id=>form.querySelector(id)?.addEventListener('input',set));
+  form.querySelectorAll(`input[name="${name}"]`).forEach(r=>r.addEventListener('click',()=>{ form.dataset.autoc='0'; }));
+}
 function techFields(t){
   t=t||{};
   return TECH.map(([k,l,ty,opts])=>{ const id='f-tech-'+k, v=t[k]??'';
@@ -1548,6 +1753,28 @@ window.addEventListener('hashchange',openFromHash);
 
 // une fois par session : les dossiers déjà annulés perdent leur date de pose
 let annulesNettoyes=false;
+// une seule fois : fin du MPR (sauf demandes faites), bonus MPR retirés, grille régies sur les poses à partir du 11/12, régie renommée
+let migr26=false;
+async function migration2026(){
+  if(migr26 || !S.loaded || !S.canWrite || isRegie() || S.cfg.migr2026 || !window.SAYOR_WRITE) return;
+  migr26=true;
+  const OLD='ISRAËL COHEN', NEW='ÉTANCHE ET TOIT', ops=[];
+  for(const d of S.dossiers){ const up={};
+    if(!MPR_DEMANDE.includes(d.mprStatut)){
+      if(d.mprStatut!=='Non concerné') up.mprStatut='Non concerné';
+      if(n0(d.bonusApporteur)) up.bonusApporteur=0;
+      if(d.regie && d.regie!==NEW && d.regie!==OLD && n0(d.regieMontantMPR)) up.regieMontantMPR=0; }
+    if(d.regie && d.regie!==NEW && d.regie!==OLD && !['Installé','Annulé'].includes(d.statut) && nouveauBareme(d) && n0(d.regieMontant)) up.regieMontant=null;
+    if(d.regie===OLD) up.regie=NEW;
+    if(Object.keys(up).length) ops.push({op:'update',col:'dossiers',id:d.id,data:up}); }
+  try{
+    for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12));
+    S.cfg.regies=(S.cfg.regies||[]).filter(r=>r.nom!==OLD); if(!S.cfg.regies.some(r=>r.nom===NEW)) S.cfg.regies.push({nom:NEW,parDossier:0});
+    S.cfg.commerciaux=(S.cfg.commerciaux||[]).filter(c=>c.nom!==NEW);
+    S.cfg.ceeMode=S.cfg.ceeMode||'TTC'; S.cfg.migr2026=true; await saveCfg();
+    toast('CRM mis à jour : nouveau barème et fin du MPR appliqués ('+ops.length+' dossiers)');
+  }catch(e){ migr26=false; toast('Mise à jour des dossiers interrompue : '+(e.message||e.code)); }
+}
 async function nettoieAnnules(){
   if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && isRegie())) return;
   annulesNettoyes=true;
@@ -1559,14 +1786,15 @@ async function nettoieAnnules(){
 /* ============ Régies : stats côté Sayor ============ */
 const REGIE_STATUTS = STATUTS;
 const isRegie = () => !!S.me.regie;
-const regieCout = d => d.regie ? n0(d.regieMontant)+n0(d.regieMontantMPR) : 0;
+const regieCom = d => n0(d.regieMontant)>0 ? n0(d.regieMontant) : (d.regie && nouveauBareme(d) ? (grille26(d)?.regie||0) : 0);
+const regieCout = d => d.regie ? regieCom(d)+n0(d.regieMontantMPR) : 0;
 function regieStats(r){
   const ds=S.dossiers.filter(d=>d.regie===r.nom);
   const act=ds.filter(actif), inst=act.filter(d=>d.statut==='Installé');
-  const duCEE=inst.reduce((a,d)=>a+n0(d.regieMontant),0), duMPR=inst.reduce((a,d)=>a+n0(d.regieMontantMPR),0);
+  const duCEE=inst.reduce((a,d)=>a+regieCom(d),0), duMPR=inst.reduce((a,d)=>a+n0(d.regieMontantMPR),0);
   const du=duCEE+duMPR;
   const avenir=act.filter(d=>d.statut!=='Installé').reduce((a,d)=>a+regieCout(d),0);
-  const sansCom=act.filter(d=>(d.regieMontant==null||d.regieMontant==='')&&(d.regieMontantMPR==null||d.regieMontantMPR==='')).length;
+  const sansCom=act.filter(d=>!regieCom(d)&&!n0(d.regieMontantMPR)).length;
   const pays=S.paiements.filter(p=>p.type==='regie'&&p.cible===r.nom);
   const payeCEE=pays.filter(p=>p.objet!=='MPR').reduce((a,p)=>a+n0(p.montant),0), payeMPR=pays.filter(p=>p.objet==='MPR').reduce((a,p)=>a+n0(p.montant),0);
   const paye=payeCEE+payeMPR;
@@ -1647,10 +1875,11 @@ function openDossierRegie(id){
       <fieldset><legend>Suivi</legend><div class="fg">
         ${libre?`<div class="f c2"><label for="f-statut">Statut</label><select class="inp" id="f-statut" data-f="statut">${REGIE_STATUTS.map(s=>`<option ${s===o.statut?'selected':''}>${s}</option>`).join('')}</select><span class="hint">Passez le dossier en « Docs reçus » quand tous les documents sont dans le CRM.</span></div>`
           :`<div class="f c2"><span class="label">Statut</span><div style="margin-top:6px">${badge(o.statut)}</div><span class="hint">Dossier pris en charge par Sayor Groupe.</span></div>`}
-        <div class="f c2"><span class="label">Date de pose</span><div style="margin-top:6px"><b>${o.datePose?fmtDate(o.datePose,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Pas encore fixée'}</b></div></div>
+        <div class="f c2"><label for="f-date">Date de pose</label><input class="inp" type="date" id="f-date" data-f="datePose" value="${esc(o.datePose||'')}"><span class="hint">Si vous fixez la pose avec le client, indiquez la date et passez le dossier en « Pose fixée ».</span></div>
       </div></fieldset>
       <fieldset><legend>Informations du dossier</legend><div class="fg">
-        <div class="f c4"><label>Couleur du client (catégorie de revenus)</label>${colorPick('couleur',o.ceeCouleur||o.mprCouleur)}</div>
+        <div class="f c4"><label>Couleur du client (catégorie de revenus)</label>${colorPick('couleur',o.ceeCouleur||o.mprCouleur)}<span class="hint">Se remplit toute seule avec le revenu fiscal et le nombre de personnes (rubrique « Logement et foyer »).</span></div>
+        <div class="f c4"><div class="g26" id="g26"></div></div>
         <div class="f"><label for="f-rac">Reste à charge client (€)</label><input class="inp num" id="f-rac" data-f="rac" inputmode="decimal" value="${o.rac??''}" placeholder="0"><span class="hint">Ce que le client paie lui-même. Laissez vide s’il n’y en a pas.</span></div>
         <div class="f"><label for="f-marque">Marque de PAC souhaitée</label><select class="inp" id="f-marque" data-f="marque"><option value="">Pas de préférence</option>${[...new Set([...(S.cfg.marques||[]),o.marque].filter(Boolean))].map(m=>`<option ${m===o.marque?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
         <div class="f c2"><label for="f-modele">Modèle / puissance</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele||'')}" placeholder="Ex. : 12 kW"></div>
@@ -1678,7 +1907,10 @@ function openDossierRegie(id){
   $('#sh-close').onclick=$('#sh-cancel').onclick=closeSheet;
   sh.onclick=e=>{ if(e.target===sh) closeSheet(); };
   $$('input[name="occupant"]',form).forEach(r=>r.onchange=()=>{ const l=form.occupant.value==='locataire'; $('#fs-prop').hidden=!l; $('#lg-client').textContent=l?'Locataire':'Propriétaire-occupant'; });
-  bindTech(form);
+  bindTech(form); bindCouleurAuto(form,'couleur');
+  const upd26=()=>{ const o2={client:{cp:$('#f-client-cp')?.value}, tech:{zone:$('#f-tech-zone')?.value, surface:$('#f-tech-surface')?.value, rfr:$('#f-tech-rfr')?.value, personnes:$('#f-tech-personnes')?.value}, ceeCouleur:form.couleur.value, datePose:$('#f-date')?.value};
+    $('#g26').innerHTML=g26Box(o2,true); };
+  form.addEventListener('input',upd26); form.addEventListener('change',upd26); upd26();
   if(d){ loadHistory(d.id); renderDocs(d.id); }
   else setTimeout(()=>$('#f-client-nom')?.focus(),60);
 }
@@ -1694,7 +1926,7 @@ async function saveDossierRegie(){
   if(o.proprietaire?.nom) o.proprietaire.nom=o.proprietaire.nom.toUpperCase();
   if(!o.client.nom){ msg.textContent='Indiquez au moins le nom du client.'; msg.className='msg neg'; $('#f-client-nom').focus(); return; }
   if(o.occupant!=='locataire') o.proprietaire={};
-  const keep=['occupant','client','proprietaire','statut','ceeCouleur','mprCouleur','rac','marque','modele','tech','notes','infos'];
+  const keep=['occupant','client','proprietaire','statut','datePose','ceeCouleur','mprCouleur','rac','marque','modele','tech','notes','infos'];
   const changes = cur.id? diff(cur.orig,o).filter(c=>keep.includes(c.champ.split('.')[0])) : [];
   if(cur.id && !changes.length){ closeSheet(); return; }
   const data={}; keep.forEach(k=>{ if(o[k]!==undefined) data[k]=o[k]; });
@@ -1798,12 +2030,14 @@ function vParametres(v){
       <button class="btn primary" type="submit" ${S.me.id&&S.canWrite?'':'disabled'}>Enregistrer mon nom</button>
       <div style="margin-top:14px"><span class="label">Équipe</span><div class="list">${Object.entries(S.membres).map(([id,m])=>`<div class="li" style="cursor:default"><div class="grow">${esc(m.nom||'Utilisateur')}</div>${id===S.me.id?'<span class="tag">Vous</span>':''}</div>`).join('')||'<div class="muted small">Personne pour l’instant.</div>'}</div></div>
     </form>
-    <form class="panel" id="bar-form"><div class="panel-head"><h2>Barèmes automatiques</h2></div>
+    <form class="panel" id="bar-form"><div class="panel-head"><h2>Ancien barème (poses avant le 11/12/2026)</h2></div>
       <div class="fg" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         ${COULEURS.map(c=>`<div class="f"><label for="bc-${c}">${dotC(c)} CEE ${c} (€)</label><input class="inp num" id="bc-${c}" data-bc="${c}" inputmode="decimal" value="${n0(C.baremeCEE[c])}" ${S.canWrite?'':'disabled'}></div>`).join('')}
         ${COULEURS.map(c=>`<div class="f"><label for="bm-${c}">${dotC(c)} MPR ${c} (€)</label><input class="inp num" id="bm-${c}" data-bm="${c}" inputmode="decimal" value="${n0(C.baremeMPR[c])}" ${S.canWrite?'':'disabled'}></div>`).join('')}
       </div><div style="margin-top:12px"><button class="btn primary" type="submit" ${S.canWrite?'':'disabled'}>Enregistrer les barèmes</button></div></form>
   </div>
+  <div style="height:14px"></div>
+  ${grillesPanel()}
   <div style="height:14px"></div>
   <div class="panel"><div class="panel-head"><h2>Importer des dossiers</h2></div>
     <p class="small muted" style="margin-top:0">Exportez votre Google Sheet ou votre ancien CRM en CSV ou Excel, puis choisissez le fichier. Colonnes reconnues : NOM, PRENOM, ADRESSE, CP, VILLE, TELEPHONE, EMAIL, STATUT, COMMERCIAL, NOTES, DATE POSE, POSEUR, FOURNISSEUR, MARQUE, MATERIEL, POSE, APPORTEUR, CEE ou INFINITY, MPR, COULEUR CEE, COULEUR MPR. Les dossiers déjà présents (même nom, prénom et CP) sont ignorés, rien n’est supprimé.</p>
@@ -1815,11 +2049,23 @@ function vParametres(v){
   if(window.SAYOR_SITE) window.SAYOR_SITE.renderAccounts($('#site-accounts'), S.cfg.regies.map(r=>r.nom));
   $('#me-form').addEventListener('submit',async e=>{ e.preventDefault(); const n=$('#me-nom').value.trim().toUpperCase(); if(!n||!S.me.id) return; try{ await db.collection('membres').doc(S.me.id).set({nom:n,since:S.membres[S.me.id]?.since||new Date().toISOString()}); toast('Nom enregistré'); }catch(err){ toast('Nom non enregistré'); } });
   $('#bar-form').addEventListener('submit',e=>{ e.preventDefault(); $$('[data-bc]').forEach(i=>C.baremeCEE[i.dataset.bc]=num(i.value)||0); $$('[data-bm]').forEach(i=>C.baremeMPR[i.dataset.bm]=num(i.value)||0); saveCfg(); toast('Barèmes enregistrés'); });
+  $('#cee-mode')?.addEventListener('change',e=>{ C.ceeMode=e.target.value; saveCfg(); toast('Montants CEE en '+C.ceeMode); renderView(); });
   let rows=null;
   $('#imp-file').addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f) return; const msg=$('#imp-msg');
     try{ if(/\.xlsx?$/i.test(f.name)){ msg.textContent='Lecture du fichier Excel…'; await loadXLSX(); const wb=XLSX.read(await f.arrayBuffer()); rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}); }
       else rows=parseCSV(await f.text()); previewImport(rows); }catch(err){ msg.textContent='Fichier illisible : '+err.message; } });
   $('#imp-prev').onclick=()=>{ rows=parseCSV($('#imp-txt').value); previewImport(rows); };
+}
+function grillesPanel(){
+  const mode=S.cfg.ceeMode==='HT'?'HT':'TTC';
+  const tab=(title,fn)=>`<div class="g-tab"><h3>${title}</h3><div class="table-wrap"><table class="gtable"><thead><tr><th></th>${['H1','H2','H3'].map(z=>`<th colspan="3">${z}</th>`).join('')}</tr><tr><th></th>${['H1','H2','H3'].map(()=>TRANCHES.map(t=>`<th class="small">${t.replace(' m²','')}</th>`).join('')).join('')}</tr></thead>
+    <tbody>${COUL4.map(c=>`<tr><th>${dotC(c)} ${c}</th>${['H1','H2','H3'].map(z=>[0,1,2].map(i=>{ const v=fn(c,z,i); return `<td class="num ${v==null?'nr':''}">${v==null?'—':eur(v)}</td>`; }).join('')).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="panel"><div class="panel-head"><h2>Barème 2026 · poses à partir du 11/12/2026</h2>
+    <label class="small" style="display:flex;align-items:center;gap:8px">Montants CEE comptés en <select class="inp" id="cee-mode" style="width:auto;min-height:34px;padding:4px 8px" ${S.canWrite?'':'disabled'}><option ${mode==='TTC'?'selected':''}>TTC</option><option ${mode==='HT'?'selected':''}>HT</option></select></label></div>
+    <p class="small muted" style="margin-top:0">Prime CEE et commission régie calculées toutes seules d’après la couleur (revenu fiscal + nombre de personnes, barème Anah 2026), la zone (code postal) et la surface chauffée. Un montant saisi dans le dossier reste prioritaire.</p>
+    ${tab('Prime CEE par dossier ('+mode+')',(c,z,i)=>CEE26[mode][c][z][i])}
+    ${tab('Rémunération régie par dossier · — = non retenu',(c,z,i)=>REG26[c][z][i])}
+  </div>`;
 }
 function loadXLSX(){ return window.XLSX? Promise.resolve() : new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=()=>rej(new Error('bibliothèque Excel indisponible, exportez en CSV')); document.head.appendChild(s); }); }
 function parseCSV(txt){
@@ -1883,7 +2129,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||''}; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(migration2026,1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists) S.cfg=mergeCfg(s.data()); refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
