@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 00h02";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 00h19";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -862,9 +862,11 @@ const couts = d => n0(d.materiel)+n0(d.pose)+n0(d.frais)+n0(d.bonusApporteur)+n0
 const caPrev = d => actif(d) ? ceeMontant(d)+mprMontant(d)+racMontant(d) : 0;
 const margePrev = d => caPrev(d) - (actif(d)?couts(d):0);
 
+// un dossier compte dans les chiffres prévisionnels seulement une fois la pose fixée (ou installé)
+const effectif = d => actif(d) && ['Pose fixée','Installé'].includes(d.statut);
 function totals(list=S.dossiers, global=(list===S.dossiers)){
   const t={ceeEnc:0,ceePrev:0,mprEnc:0,mprPrev:0,racEnc:0,racPrev:0,materiel:0,pose:0,frais:0,bonus:0,commission:0,divers:0,surcom:0,regie:0};
-  list.filter(actif).forEach(d=>{ t.ceeEnc+=ceeEnc(d); t.ceePrev+=ceeMontant(d); t.mprEnc+=mprEnc(d); t.mprPrev+=mprMontant(d); t.racEnc+=racEnc(d); t.racPrev+=racMontant(d);
+  list.filter(effectif).forEach(d=>{ t.ceeEnc+=ceeEnc(d); t.ceePrev+=ceeMontant(d); t.mprEnc+=mprEnc(d); t.mprPrev+=mprMontant(d); t.racEnc+=racEnc(d); t.racPrev+=racMontant(d);
     t.materiel+=n0(d.materiel); t.pose+=n0(d.pose); t.frais+=n0(d.frais); t.bonus+=n0(d.bonusApporteur); t.commission+=n0(d.commission); t.surcom+=surcomTotal(d); t.regie+=regieCout(d); t.regieMPR=(t.regieMPR||0)+(d.regie?n0(d.regieMontantMPR):0); t.divers+=fraisLies(d); });
   if(global) t.divers+=S.fraisDivers.filter(f=>!f.dossierId || !S.dossiers.some(d=>d.id===f.dossierId)).reduce((a,f)=>a+n0(f.montant),0);
   t.enc=t.ceeEnc+t.mprEnc+t.racEnc; t.prev=t.ceePrev+t.mprPrev+t.racPrev;
@@ -991,7 +993,7 @@ function vDashboard(v){
         <div><span class="label">Marge CEE seule</span><b class="${t.margeCEE<0?'neg':''}">${eur(t.margeCEE)}</b></div>
         <div><span class="label">Coûts engagés</span><b>${eur(t.couts)}</b></div>
       </div>
-      <p class="hint" style="margin:10px 0 0">Marge CEE seule : ce que vous gagnez avec les primes CEE uniquement, sans le MPR ni le reste à charge.</p>
+      <p class="hint" style="margin:10px 0 0">Chiffres calculés sur les dossiers en « Pose fixée » ou « Installé » : les autres dossiers ne comptent qu’une fois la pose fixée (leur marge reste visible dans leur fiche). Marge CEE seule : ce que vous gagnez avec les primes CEE uniquement, sans le MPR ni le reste à charge.</p>
     </div>
   </div>
   <div style="height:14px"></div>
@@ -1407,7 +1409,7 @@ function vFinances(v){
   const t=totals();
   const dec={fournisseur:0,poseur:0,commercial:0,regie:0}; S.paiements.forEach(p=>{ if(dec[p.type]!=null) dec[p.type]+=n0(p.montant); });
   const decTot=dec.fournisseur+dec.poseur+dec.commercial+dec.regie;
-  const byMonth={}; S.dossiers.filter(actif).forEach(d=>{ const k=d.datePose?d.datePose.slice(0,7):'zz'; (byMonth[k] ||= []).push(d); });
+  const byMonth={}; S.dossiers.filter(effectif).forEach(d=>{ const k=d.datePose?d.datePose.slice(0,7):'zz'; (byMonth[k] ||= []).push(d); });
   const rows=Object.keys(byMonth).sort().map(k=>{ const tt=totals(byMonth[k]); const lab=k==='zz'?'Sans date de pose':parseYmd(k+'-01').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
     return `<tr style="cursor:default"><td style="text-transform:capitalize">${lab}</td><td class="r num">${byMonth[k].length}</td><td class="r num">${eur(tt.enc)}</td><td class="r num">${eur(tt.prev)}</td><td class="r num">${eur(tt.couts)}</td><td class="r num ${tt.marge<0?'neg':''}">${eur(tt.marge)}</td></tr>`; }).join('');
   const line=(l,val,cls='')=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${l}</span><b class="num ${cls}">${eur(val)}</b></div>`;
