@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h02";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h45";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -489,13 +489,19 @@ body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(-
 .lot-steps li span{color:var(--muted)}
 .lot details summary{cursor:pointer;font-weight:650;font-size:.9rem;color:var(--accent)}
 .lot-list{display:flex;flex-direction:column;margin-top:8px}
-.lot-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none;border-radius:8px}
+.lot-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) auto auto auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none;border-radius:8px}
 .lot-row:hover{background:var(--surface-2)}
-.lot-row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lots{align-items:start}
+.lot-dts{line-height:1.35}
+.lot-move{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.lot-move select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);max-width:110px}
+.lot-histo{margin-top:18px;padding:14px 16px}.lot-histo>summary{cursor:pointer;list-style:none}.lot-histo details>summary{cursor:pointer;list-style:none}.lot-histo details>.lot-row{padding-left:22px}
+summary.lot-row::-webkit-details-marker,.lot-histo>summary::-webkit-details-marker{display:none}
+.lot-row .t{color:inherit;text-decoration:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .tag.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
 .lot-act{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
-@media (max-width:820px){ .treso-band{grid-template-columns:1fr 1fr} .treso-go{grid-column:1/-1;justify-content:center} .lot-row{grid-template-columns:minmax(0,1fr) auto} .lot-row .small,.lot-row .tag{display:none} }
+@media (max-width:820px){ .treso-band{grid-template-columns:1fr 1fr} .treso-go{grid-column:1/-1;justify-content:center} .lot-row{grid-template-columns:minmax(0,1fr) auto auto} .lot-row .small,.lot-row .tag{display:none} .lot-move span{display:none} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -607,6 +613,14 @@ body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(-
       var statut = o.data.statut !== undefined ? o.data.statut : avant.statut;
       var date = o.data.datePose !== undefined ? o.data.datePose : avant.datePose;
       if (statut === 'Annulé' && date) o.data.datePose = '';
+      // passage en « Dossier déposé » : on note le jour du dépôt (sert à ranger le dossier dans son lot CEE)
+      var cs = o.data.ceeStatut;
+      if (cs !== undefined && cs !== avant.ceeStatut) {
+        var dejaDep = avant.ceeStatut === 'Dossier déposé' || avant.ceeStatut === 'Payé';
+        if (cs === 'Dossier déposé' && !dejaDep && !o.data.dateDepotCEE) { var t = new Date(); o.data.dateDepotCEE = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+        if (cs === 'Payé' && !dejaDep && !o.data.dateDepotCEE && !avant.dateDepotCEE) { var t2 = new Date(); o.data.dateDepotCEE = t2.getFullYear() + '-' + ('0' + (t2.getMonth() + 1)).slice(-2) + '-' + ('0' + t2.getDate()).slice(-2); }
+        if (cs === 'En attente') { o.data.dateDepotCEE = ''; }
+      }
     });
     var cols = {};
     ops.forEach(function (o) {
@@ -929,11 +943,13 @@ const addJ=(s,n)=>{ const d=parseYmd(s); d.setDate(d.getDate()+n); return ymd(d)
 const ecartJ=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
 function deadlineApres(s){ const k=Math.floor(ecartJ(LOT_ANCRE,s)/LOT_PAS)+1; return addJ(LOT_ANCRE,k*LOT_PAS); }
 const lotDates=D=>({depot:D, corrFin:addJ(D,4), aaf:addJ(D,11), virement:addJ(D,14), virementFin:addJ(D,18)});
+const deadlineDu = s => deadlineApres(addJ(s,-1)); // date limite le jour même ou juste après
+const estDepose = d => ['Dossier déposé','Payé'].includes(d.ceeStatut);
 function lotAuto(d){
-  if(!actif(d) || !['Installé','Pose fixée'].includes(d.statut) || !d.datePose) return null;
-  let D=deadlineApres(d.datePose);
-  if(!['Dossier déposé','Payé'].includes(d.ceeStatut) && D<TODAY()) D=deadlineApres(addJ(TODAY(),-1));
-  return D;
+  if(!actif(d)) return null;
+  if(estDepose(d)) return d.dateDepotCEE ? deadlineDu(d.dateDepotCEE) : null; // rangé selon le jour où il est passé « déposé »
+  if(!['Installé','Pose fixée'].includes(d.statut) || !d.datePose) return null;
+  return deadlineDu(d.datePose>TODAY()?d.datePose:TODAY()); // prévision : prochain dépôt possible
 }
 const lotOf = d => (actif(d) && d.lotCEE) ? d.lotCEE : lotAuto(d);
 function lotEtape(D){ const t=TODAY(), x=lotDates(D);
@@ -1246,6 +1262,7 @@ function openDossier(id){
         <div class="f c2"><label for="f-ceer">Montant CEE réel (€)</label><input class="inp num" id="f-ceer" data-f="ceeReel" inputmode="decimal" value="${o.ceeReel??''}" placeholder="Vide = barème automatique"></div>
         <div class="f c4"><span class="calc" id="cee-calc"></span></div>
         <div class="f c4"><div class="g26" id="g26"></div></div>
+        <div class="f c2"><label for="f-depd">Déposé le</label><input class="inp" type="date" id="f-depd" data-f="dateDepotCEE" value="${esc(o.dateDepotCEE||'')}"></div>
         <div class="f c2"><label for="f-lot">Lot de dépôt CEE</label><select class="inp" id="f-lot" data-f="lotCEE">${lotOptions(o)}</select><span class="hint" id="lot-hint"></span></div>
       </div></fieldset>
       <fieldset ${ro}><legend>MaPrimeRénov’</legend><p class="hint" style="margin:0 0 10px">MaPrimeRénov’ est arrêtée depuis le 10/12/2026 : seuls les dossiers dont la demande est faite (Demande faite, Accord, Payé) comptent dans le CA.</p><div class="fg">
@@ -1291,6 +1308,7 @@ function openDossier(id){
     const setSel=(id,val)=>{ const sel=$('#'+id); if(!val||!sel) return; if(![...sel.options].some(op=>op.value===val)) sel.add(new Option(val,val)); sel.value=val; };
     setSel('f-four',x.fournisseur); setSel('f-marque',x.marque); if(x.modele) $('#f-modele').value=x.modele; $('#f-mat').value=x.montant??''; updCalc(); });
   $('#rac-all')?.addEventListener('click',()=>{ $('#f-racp').value=$('#f-rac').value; updCalc(); });
+  $('#f-ceest')?.addEventListener('change',e=>{ const dd=$('#f-depd'); if(!dd) return; if(e.target.value==='Dossier déposé' && !dd.value) dd.value=TODAY(); if(e.target.value==='En attente') dd.value=''; });
   form.addEventListener('change',updCalc); form.addEventListener('input',e=>{ if(NUM_FIELDS.has(e.target.dataset.f)) updCalc(); });
   $$('[data-add]',form).forEach(b=>b.onclick=()=>{ const row=form.querySelector(`[data-addrow="${b.dataset.target}"]`); row.hidden=!row.hidden; if(!row.hidden) row.querySelector('input').focus(); });
   $$('[data-addrow]',form).forEach(row=>{ const inp=row.querySelector('input'); const btn=row.querySelector('button');
@@ -1326,7 +1344,7 @@ function updCalc(){
   $('#mpr-calc').innerHTML = (o.mprCouleur||o.mprReel!=null)? `${dotC(o.mprCouleur)} ${o.mprReel!=null?'Montant réel':'Barème'} : ${eur(mprMontant(o))} ${o.mprStatut==='Payé'?'<span class="paid">· encaissé</span>':'<span class="muted">· prévisionnel</span>'}`:'<span class="muted">Choisissez une couleur</span>';
   const gb=$('#g26'); if(gb) gb.innerHTML=g26Box(o,false);
   const pt=$('#pac-tip'); if(pt) pt.innerHTML=`<span class="pac-k">PAC conseillée</span> ${pacTexte(o)}`;
-  const lh=$('#lot-hint'); if(lh){ const D=lotOf(o); lh.innerHTML = D ? (()=>{ const x=lotDates(D); return `Dépôt avant le <b>${fmtDate(D,{day:'numeric',month:'short'})}</b> · AAF vers le ${fmtDate(x.aaf,{day:'numeric',month:'short'})} · virement semaine du ${fmtDate(x.virement,{day:'numeric',month:'short'})}`; })() : 'Le lot se calcule quand la pose est fixée.'; }
+  const lh=$('#lot-hint'); if(lh){ const o2=(estDepose(o)&&!o.dateDepotCEE)?{...o,dateDepotCEE:TODAY()}:o, D=lotOf(o2), h=D&&aafDuLot(D); if(h){ lh.innerHTML=`${esc(h.ref)} · AAF reçue le ${fmtDate(h.aaf,{day:'numeric',month:'short'})}`; } else lh.innerHTML = D ? (()=>{ const x=lotDates(D); return `Dépôt avant le <b>${fmtDate(D,{day:'numeric',month:'short'})}</b> · AAF vers le ${fmtDate(x.aaf,{day:'numeric',month:'short'})} · virement semaine du ${fmtDate(x.virement,{day:'numeric',month:'short'})}`; })() : 'Le lot se calcule quand la pose est fixée.'; }
   const rh=$('#regm-hint'); if(rh){ const g=grille26(o); rh.innerHTML = o.regie ? (nouveauBareme(o) ? (g ? (g.retenu ? `Grille régies : <b>${eur(g.regie)}</b>${n0(o.regieMontant)?' (montant saisi utilisé)':' (utilisée si le champ est vide)'}` : (n0(o.rac)>0 ? 'Hors grille, retenu avec reste à charge : saisissez la commission.' : '<span class="neg">Hors grille : retenu seulement avec un reste à charge</span>')) : 'Grille régies : renseignez couleur, zone et surface.') : 'Dossier posé avant le 11/12 : montant saisi.') : 'Due à la régie quand le dossier est installé. La régie ne voit pas ses commissions.'; }
   const rc=$('#rac-calc'); if(rc){ const r=n0(o.rac), p=n0(o.racPaye); rc.innerHTML = r ? (p>=r ? '<span class="paid">Reste à charge soldé</span>' : `Reste à encaisser : <b>${eur(r-p)}</b>`) : ''; }
   const sum=$('#sum'); if(sum){ const ca=caPrev(o), cs=couts(o), enc=ceeEnc(o)+mprEnc(o)+racEnc(o);
@@ -1865,6 +1883,21 @@ async function migration2026(){
     toast('CRM mis à jour : nouveau barème et fin du MPR appliqués ('+ops.length+' dossiers)');
   }catch(e){ migr26=false; toast('Mise à jour des dossiers interrompue : '+(e.message||e.code)); }
 }
+const AAF_HIST={"2026-06-26": {"ref": "DRP-SAYOR-05", "aaf": "2026-07-07", "ids": ["imp-belarbi-mohammed"]}, "2026-07-10": {"ref": "DRP-SAYOR-06", "aaf": "2026-07-21", "ids": ["imp-benabed-hamid", "imp-lekbir-hamza", "imp-dutertre-martine"]}, "2026-07-31": {"ref": "DRP-SAYOR-07", "aaf": "2026-08-11", "ids": ["imp-insalaco-jonathan"]}, "2026-08-23": {"ref": "DRP-SAYOR-09", "aaf": "2026-09-03", "ids": ["imp-toumi-omrane", "imp-depauw-valerie", "imp-cano-gaetan", "imp-delommez-jacky"]}, "2026-09-04": {"ref": "DRP-SAYOR-11", "aaf": "2026-09-15", "ids": ["imp-grasso-marie-francoise", "imp-fernandes-lana", "imp-bridier-anthony", "imp-nogueira-rosa", "imp-nogueira-aurelie"]}, "2026-09-21": {"ref": "AAF-SAYORGROUPE-0002", "aaf": "2026-10-02", "ids": ["imp-ribeiro-cedric", "imp-nogueira-jeremy", "imp-bednarz-delphine"]}, "2026-10-02": {"ref": "AAF-SAYORGROUPE-0006", "aaf": "2026-10-13", "ids": ["imp-bulidon-thomas", "imp-pereira-melanie", "imp-de-ponte-teixeira-teresa", "imp-kitoko-julien", "imp-francois-philippe", "imp-mionet-laura"]}, "2026-10-24": {"ref": "AAF-SAYORGROUPE-0008", "aaf": "2026-11-04", "ids": ["imp-mian-zulfiqar-ahmed", "qojvvpuem0cydr80hjtn", "jma9zqwwan770ttsjy7z", "imp-breuil-ludivine"]}, "2026-11-05": {"ref": "AAF-SAYORGROUPE-0011", "aaf": "2026-11-16", "ids": ["imp-castro-philippe", "imp-perrot-monsieur"]}, "2026-11-15": {"ref": "AAF-SAYORGROUPE-0015", "aaf": "2026-11-26", "ids": ["19dpylenhqy14wcew9og", "0hmyzdmgk88s9ru2xyn9", "imp-da-ponte-fernanda", "rrknrarhcasfvaqeylh1", "imp-thierry-isabelle", "xorx2jeve61ib7vth7lv", "56sc3uc0x6jzaqx8sex5", "imp-abdallah-bennekrouf"]}};
+const aafDuLot = D => Object.prototype.hasOwnProperty.call(AAF_HIST,D) ? AAF_HIST[D] : null;
+// une seule fois : AAF déjà reçues -> lots historiques ; dossiers déjà déposés sans date -> date estimée
+let migrLots=false;
+async function migrationLots(){
+  if(migrLots || !S.loaded || !S.canWrite || isRegie() || S.cfg.migrLots || !S.cfg.migr2026 || !window.SAYOR_WRITE) return;
+  migrLots=true; const ops=[], vus=new Set();
+  for(const [D,h] of Object.entries(AAF_HIST)) for(const id of h.ids){ const d=S.dossiers.find(x=>x.id===id); if(!d) continue; vus.add(id);
+    ops.push({op:'update',col:'dossiers',id,data:{lotCEE:D,dateDepotCEE:D,aafRef:h.ref}}); }
+  for(const d of S.dossiers){ if(vus.has(d.id) || !actif(d) || d.dateDepotCEE || d.lotCEE) continue;
+    if(d.ceeStatut==='Dossier déposé') ops.push({op:'update',col:'dossiers',id:d.id,data:{dateDepotCEE:(d.datePose && d.datePose<='2026-11-30')?'2026-11-30':TODAY()}}); }
+  try{ for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12));
+    S.cfg.migrLots=true; await saveCfg(); toast('Lots CEE rangés ('+ops.length+' dossiers)');
+  }catch(e){ migrLots=false; toast('Rangement des lots interrompu : '+(e.message||e.code)); }
+}
 async function nettoieAnnules(){
   if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && isRegie())) return;
   annulesNettoyes=true;
@@ -2132,21 +2165,25 @@ function tresoBand(){
 }
 function vTresorerie(v){
   const m=lotsData(), t=TODAY(), prochain=deadlineApres(addJ(t,-1));
-  const keys=new Set(Object.keys(m).filter(D=>D>=addJ(t,-25) || m[D].some(d=>d.ceeStatut!=='Payé')));
+  const histo=Object.keys(m).filter(D=>aafDuLot(D) && !m[D].some(d=>d.ceeStatut!=='Payé')).sort().reverse();
+  const keys=new Set(Object.keys(m).filter(D=>!histo.includes(D) && (D>=addJ(t,-25) || m[D].some(d=>d.ceeStatut!=='Payé'))));
   for(let i=0;i<6;i++) keys.add(addJ(prochain,i*LOT_PAS));
   const lots=[...keys].sort();
   const somme=(L,f=()=>true)=>L.filter(f).reduce((a,d)=>a+ceeMontant(d),0);
   const fd=(s,o={day:'numeric',month:'short'})=>fmtDate(s,o);
   const totalAVenir=lots.reduce((a,D)=>a+somme(m[D]||[],d=>d.ceeStatut!=='Payé'),0);
+  const moveOpts=d=>{ const cur=lotOf(d), base=deadlineApres(addJ(t,-29)), o=[]; for(let i=0;i<6;i++) o.push(addJ(base,i*LOT_PAS)); if(cur&&!o.includes(cur)) o.unshift(cur);
+    return `<option value="">Automatique</option>`+o.map(D=>`<option value="${D}" ${D===cur&&d.lotCEE?'selected':''}>${fd(D)}</option>`).join(''); };
+  const row=d=>`<div class="lot-row"><a href="#" class="t" data-open="${d.id}">${esc(fullName(d))}</a><span class="small muted lot-dts">${d.datePose?'posé '+fmtDate(d.datePose,{day:'2-digit',month:'2-digit'}):''}${d.dateDepotCEE&&!aafDuLot(lotOf(d))?'<br>déposé '+fmtDate(d.dateDepotCEE,{day:'2-digit',month:'2-digit'}):''}</span><span class="tag ${d.ceeStatut==='Payé'?'ok':d.ceeStatut==='Dossier déposé'?'':'warn'}">${esc(d.ceeStatut||'En attente')}</span><b class="num">${eur(ceeMontant(d))}</b>${S.canWrite&&d.ceeStatut!=='Payé'?`<label class="lot-move"><span>Lot</span><select data-lotmove="${d.id}" aria-label="Déplacer vers un autre lot">${moveOpts(d)}</select></label>`:''}</div>`;
   const card=D=>{ const L=(m[D]||[]).slice().sort((a,b)=>(a.datePose||'').localeCompare(b.datePose||'')), x=lotDates(D), e=lotEtape(D);
     const nonPaye=L.filter(d=>d.ceeStatut!=='Payé'), depos=L.filter(d=>['Dossier déposé','Payé'].includes(d.ceeStatut)).length;
     const steps=[['Dépôt',fd(x.depot)],['Corrections',fd(x.depot)+' → '+fd(x.corrFin)],['AAF',fd(x.aaf)],['Virement','sem. du '+fd(x.virement)]];
     const paye=L.length && !nonPaye.length;
     return `<article class="lot ${D===prochain?'lot-now':''} ${paye?'lot-paid':''}">
-      <header class="lot-h"><div><span class="label">Lot · dépôt avant le</span><h3>${fmtDate(D,{weekday:'long',day:'numeric',month:'long'})}</h3><span class="small muted">${paye?'Virement reçu':e.txt}</span></div>
+      <header class="lot-h"><div><span class="label">${aafDuLot(D)?esc(aafDuLot(D).ref)+' · déposé vers le':'Lot · dépôt avant le'}</span><h3>${fmtDate(D,{weekday:'long',day:'numeric',month:'long'})}</h3><span class="small muted">${paye?'Virement reçu':aafDuLot(D)?'AAF reçue le '+fd(aafDuLot(D).aaf):e.txt}</span></div>
         <div class="lot-amt"><b class="num">${eur(somme(L,d=>d.ceeStatut!=='Payé'))}</b><span class="small muted">${L.length} dossier${L.length>1?'s':''}${L.length?` · ${depos} déposé${depos>1?'s':''}`:''}</span></div></header>
       <ol class="lot-steps">${steps.map(([l,dt],i)=>`<li class="${paye||i<e.k?'done':i===e.k?'cur':''}"><i></i><b>${l}</b><span>${dt}</span></li>`).join('')}</ol>
-      ${L.length?`<details ${D===prochain?'open':''}><summary>Voir les dossiers</summary><div class="lot-list">${L.map(d=>`<a href="#" class="lot-row" data-open="${d.id}"><span class="t">${esc(fullName(d))}</span><span class="small muted">${d.datePose?fd(d.datePose):''} · ${esc(d.statut)}</span><span class="tag ${d.ceeStatut==='Payé'?'ok':d.ceeStatut==='Dossier déposé'?'':'warn'}">${esc(d.ceeStatut||'En attente')}</span><b class="num">${eur(ceeMontant(d))}</b></a>`).join('')}</div>
+      ${L.length?`<details ${D===prochain?'open':''}><summary>Voir les dossiers</summary><div class="lot-list">${L.map(row).join('')}</div>
         ${S.canWrite&&nonPaye.length?`<div class="lot-act">${L.some(d=>(d.ceeStatut||'En attente')==='En attente'&&d.statut==='Installé')?`<button class="btn sm" data-lotdep="${D}">Tout marquer « déposé »</button>`:''}${t>=x.aaf?`<button class="btn sm primary" data-lotpaye="${D}">Virement reçu</button>`:''}</div>`:''}</details>`:'<p class="small muted" style="margin:0">Aucun dossier pour l’instant : les poses fixées avant cette date viendront ici.</p>'}
     </article>`; };
   v.innerHTML = topBar('Lots & paiements CEE')+`
@@ -2156,8 +2193,11 @@ function vTresorerie(v){
       <div class="kpi"><span class="label">CEE à recevoir</span><span class="v num">${eur(totalAVenir)}</span><span class="s">tous lots confondus</span></div>
       <div class="kpi"><span class="label">Rythme</span><span class="v">2 sem.</span><span class="s">AAF ~11 j après le dépôt</span></div>
     </div>
-    <p class="hint" style="margin:14px 0">Chaque dossier en « Pose fixée » ou « Installé » entre automatiquement dans le lot dont la date limite de dépôt suit sa pose. Un dossier pas encore déposé dont la date est passée glisse au lot suivant. Vous pouvez choisir un autre lot dans la fiche du dossier (rubrique CEE). Montants TTC.</p>
-    <div class="lots">${lots.map(card).join('')}</div>`;
+    <p class="hint" style="margin:14px 0">Un dossier entre dans un lot le jour où vous le passez en « Dossier déposé » : il va dans le lot dont la date limite suit ce jour-là (le jour même compte). Tant qu’il n’est pas déposé, il apparaît en prévision dans le prochain lot possible. Pour le changer de lot, utilisez le menu « Lot » sur sa ligne ou dans sa fiche. Montants TTC.</p>
+    <div class="lots">${lots.map(card).join('')}</div>
+    ${histo.length?`<details class="card lot-histo"><summary><b>Historique des AAF reçues</b> <span class="small muted">· ${histo.length} dépôts · ${eur(histo.reduce((a,D)=>a+somme(m[D]),0))}</span></summary>
+      <div class="lot-list">${histo.map(D=>{ const h=aafDuLot(D), L=m[D]; return `<details><summary class="lot-row"><span class="t">${esc(h.ref)}</span><span class="small muted">AAF du ${fd(h.aaf,{day:'numeric',month:'short',year:'numeric'})}</span><span class="tag ok">Payé</span><b class="num">${eur(somme(L))}</b></summary>${L.map(row).join('')}</details>`; }).join('')}</div></details>`:''}`;
+  $$('[data-lotmove]',v).forEach(sel=>sel.onchange=async()=>{ try{ await window.SAYOR_WRITE([{op:'update',col:'dossiers',id:sel.dataset.lotmove,data:{lotCEE:sel.value}}]); toast(sel.value?'Dossier déplacé dans le lot du '+fd(sel.value):'Lot automatique'); }catch(e){ toast('Non enregistré'); } refresh(); });
   $$('[data-lotdep]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer'; return; } const L=(m[b.dataset.lotdep]||[]).filter(d=>(d.ceeStatut||'En attente')==='En attente'&&d.statut==='Installé');
     b.disabled=true; try{ await window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Dossier déposé'}}))); toast(L.length+' dossier(s) marqué(s) déposé(s)'); }catch(e){ toast('Non enregistré'); } refresh(); });
   $$('[data-lotpaye]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer : tout le lot est payé'; return; } const L=(m[b.dataset.lotpaye]||[]).filter(d=>d.ceeStatut!=='Payé');
@@ -2278,7 +2318,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||''}; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(migration2026,1500); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); migrationLots(); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists) S.cfg=mergeCfg(s.data()); refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
