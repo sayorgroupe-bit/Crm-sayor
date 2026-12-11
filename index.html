@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h35";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h45";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -472,7 +472,7 @@ body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(-
 .treso-go{display:flex;flex-direction:row!important;align-items:center;gap:8px;font-weight:650;background:rgba(255,255,255,.16);padding:9px 12px;border-radius:11px;white-space:nowrap}
 .treso-go svg{width:18px;height:18px;flex:none}
 .treso-band:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-.lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px}
+.lots{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .lot{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .lot-now{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent),var(--shadow)}
 .lot-paid{opacity:.72}
@@ -492,6 +492,7 @@ body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(-
 .lot-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) auto auto auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none;border-radius:8px}
 .lot-row:hover{background:var(--surface-2)}
 .lots{align-items:start}
+.lot-sec{font-size:18px;margin:26px 0 12px;font-weight:700}
 .lot-dts{line-height:1.35}
 .lot-move{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .lot-move select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);max-width:110px}
@@ -947,13 +948,22 @@ const deadlineDu = s => deadlineApres(addJ(s,-1)); // date limite le jour même 
 const estDepose = d => ['Dossier déposé','Payé'].includes(d.ceeStatut);
 const LOT_1ER_NOUVEAU='2026-12-28'; // nouvelle valo PAC (poses à partir du 11/12) : pas avant le lot du 28/12
 const auPlusTot = (d,D) => (D && d.datePose && nouveauBareme(d) && D<LOT_1ER_NOUVEAU) ? LOT_1ER_NOUVEAU : D;
+function dateDepotDe(d){ // jour du passage en « Dossier déposé » ; à défaut, estimation pour les anciens dossiers
+  if(d.dateDepotCEE) return d.dateDepotCEE;
+  if(d.ceeStatut!=='Dossier déposé') return null;
+  if(LOT_3011.includes(d.id)) return '2026-11-30';
+  if(LOT_1412.includes(d.id)) return '2026-12-11';
+  return (d.datePose && d.datePose<='2026-11-30') ? '2026-11-30' : '2026-12-11';
+}
+function lotHisto(d){ for(const [D,h] of Object.entries(AAF_HIST)) if(h.ids.includes(d.id)) return D; return null; }
 function lotAuto(d){
   if(!actif(d)) return null;
-  if(estDepose(d)) return d.dateDepotCEE ? auPlusTot(d,deadlineDu(d.dateDepotCEE)) : null; // rangé selon le jour où il est passé « déposé »
+  const H=lotHisto(d); if(H) return H; // dossier présent sur une AAF déjà reçue
+  if(estDepose(d)){ const dd=dateDepotDe(d); return dd ? auPlusTot(d,deadlineDu(dd)) : null; } // rangé selon le jour où il est passé « déposé »
   if(!['Installé','Pose fixée'].includes(d.statut) || !d.datePose) return null;
   return auPlusTot(d,deadlineDu(d.datePose>TODAY()?d.datePose:TODAY())); // prévision : prochain dépôt possible
 }
-const lotOf = d => (actif(d) && d.lotCEE) ? d.lotCEE : lotAuto(d);
+const lotOf = d => (actif(d) && d.lotCEE && !lotHisto(d)) ? d.lotCEE : lotAuto(d);
 function lotEtape(D){ const t=TODAY(), x=lotDates(D);
   if(t<x.depot) return {k:0,txt:`Dépôt avant le ${fmtDate(x.depot,{day:'numeric',month:'long'})}`};
   if(t<x.aaf) return {k:1,txt:'Corrections en cours'};
@@ -2195,9 +2205,9 @@ function vTresorerie(v){
     const paye=L.length && !nonPaye.length;
     return `<article class="lot ${D===prochain?'lot-now':''} ${paye?'lot-paid':''}">
       <header class="lot-h"><div><span class="label">${aafDuLot(D)?esc(aafDuLot(D).ref)+' · déposé vers le':'Lot · dépôt avant le'}</span><h3>${fmtDate(D,{weekday:'long',day:'numeric',month:'long'})}</h3><span class="small muted">${paye?'Virement reçu':aafDuLot(D)?'AAF reçue le '+fd(aafDuLot(D).aaf):e.txt}</span></div>
-        <div class="lot-amt"><b class="num">${eur(somme(L,d=>d.ceeStatut!=='Payé'))}</b><span class="small muted">${L.length} dossier${L.length>1?'s':''}${L.length?` · ${depos} déposé${depos>1?'s':''}`:''}</span></div></header>
+        <div class="lot-amt"><b class="num">${eur(paye?somme(L):somme(L,d=>d.ceeStatut!=='Payé'))}</b><span class="small muted">${L.length} dossier${L.length>1?'s':''}${L.length?` · ${depos} déposé${depos>1?'s':''}`:''}</span></div></header>
       <ol class="lot-steps">${steps.map(([l,dt],i)=>`<li class="${paye||i<e.k?'done':i===e.k?'cur':''}"><i></i><b>${l}</b><span>${dt}</span></li>`).join('')}</ol>
-      ${L.length?`<details ${D===prochain?'open':''}><summary>Voir les dossiers</summary><div class="lot-list">${L.map(row).join('')}</div>
+      ${L.length?`<details open><summary>Dossiers du lot</summary><div class="lot-list">${L.map(row).join('')}</div>
         ${S.canWrite&&nonPaye.length?`<div class="lot-act">${L.some(d=>(d.ceeStatut||'En attente')==='En attente'&&d.statut==='Installé')?`<button class="btn sm" data-lotdep="${D}">Tout marquer « déposé »</button>`:''}${t>=x.aaf?`<button class="btn sm primary" data-lotpaye="${D}">Virement reçu</button>`:''}</div>`:''}</details>`:'<p class="small muted" style="margin:0">Aucun dossier pour l’instant : les poses fixées avant cette date viendront ici.</p>'}
     </article>`; };
   v.innerHTML = topBar('Lots & paiements CEE')+`
@@ -2209,8 +2219,8 @@ function vTresorerie(v){
     </div>
     <p class="hint" style="margin:14px 0">Un dossier entre dans un lot le jour où vous le passez en « Dossier déposé » : il va dans le lot dont la date limite suit ce jour-là (le jour même compte). Tant qu’il n’est pas déposé, il apparaît en prévision dans le prochain lot possible. Pour le changer de lot, utilisez le menu « Lot » sur sa ligne ou dans sa fiche. Montants TTC.</p>
     <div class="lots">${lots.map(card).join('')}</div>
-    ${histo.length?`<details class="card lot-histo"><summary><b>Historique des AAF reçues</b> <span class="small muted">· ${histo.length} dépôts · ${eur(histo.reduce((a,D)=>a+somme(m[D]),0))}</span></summary>
-      <div class="lot-list">${histo.map(D=>{ const h=aafDuLot(D), L=m[D]; return `<details><summary class="lot-row"><span class="t">${esc(h.ref)}</span><span class="small muted">AAF du ${fd(h.aaf,{day:'numeric',month:'short',year:'numeric'})}</span><span class="tag ok">Payé</span><b class="num">${eur(somme(L))}</b></summary>${L.map(row).join('')}</details>`; }).join('')}</div></details>`:''}`;
+    ${histo.length?`<h2 class="lot-sec">AAF déjà reçues <span class="small muted">· ${histo.length} dépôts · ${eur(histo.reduce((a,D)=>a+somme(m[D]),0))} encaissés</span></h2>
+      <div class="lots">${histo.map(card).join('')}</div>`:''}`;
   $$('[data-lotmove]',v).forEach(sel=>sel.onchange=async()=>{ try{ await window.SAYOR_WRITE([{op:'update',col:'dossiers',id:sel.dataset.lotmove,data:{lotCEE:sel.value}}]); toast(sel.value?'Dossier déplacé dans le lot du '+fd(sel.value):'Lot automatique'); }catch(e){ toast('Non enregistré'); } refresh(); });
   $$('[data-lotdep]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer'; return; } const L=(m[b.dataset.lotdep]||[]).filter(d=>(d.ceeStatut||'En attente')==='En attente'&&d.statut==='Installé');
     b.disabled=true; try{ await window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Dossier déposé'}}))); toast(L.length+' dossier(s) marqué(s) déposé(s)'); }catch(e){ toast('Non enregistré'); } refresh(); });
