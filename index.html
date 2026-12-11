@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h30";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h35";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -945,11 +945,13 @@ function deadlineApres(s){ const k=Math.floor(ecartJ(LOT_ANCRE,s)/LOT_PAS)+1; re
 const lotDates=D=>({depot:D, corrFin:addJ(D,4), aaf:addJ(D,11), virement:addJ(D,14), virementFin:addJ(D,18)});
 const deadlineDu = s => deadlineApres(addJ(s,-1)); // date limite le jour même ou juste après
 const estDepose = d => ['Dossier déposé','Payé'].includes(d.ceeStatut);
+const LOT_1ER_NOUVEAU='2026-12-28'; // nouvelle valo PAC (poses à partir du 11/12) : pas avant le lot du 28/12
+const auPlusTot = (d,D) => (D && d.datePose && nouveauBareme(d) && D<LOT_1ER_NOUVEAU) ? LOT_1ER_NOUVEAU : D;
 function lotAuto(d){
   if(!actif(d)) return null;
-  if(estDepose(d)) return d.dateDepotCEE ? deadlineDu(d.dateDepotCEE) : null; // rangé selon le jour où il est passé « déposé »
+  if(estDepose(d)) return d.dateDepotCEE ? auPlusTot(d,deadlineDu(d.dateDepotCEE)) : null; // rangé selon le jour où il est passé « déposé »
   if(!['Installé','Pose fixée'].includes(d.statut) || !d.datePose) return null;
-  return deadlineDu(d.datePose>TODAY()?d.datePose:TODAY()); // prévision : prochain dépôt possible
+  return auPlusTot(d,deadlineDu(d.datePose>TODAY()?d.datePose:TODAY())); // prévision : prochain dépôt possible
 }
 const lotOf = d => (actif(d) && d.lotCEE) ? d.lotCEE : lotAuto(d);
 function lotEtape(D){ const t=TODAY(), x=lotDates(D);
