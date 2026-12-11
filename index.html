@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 00h19";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h02";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -459,8 +459,44 @@ body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(-
   .g26-r{grid-template-columns:1fr 1fr 1fr}
   body::before{height:180px}
 }
+/* PAC conseillée */
+.pac-tip{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface));border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.5}
+.pac-k{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--accent);margin-right:6px}
+/* trésorerie */
+.treso-band{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:center;padding:16px 20px;border-radius:var(--r);color:#fff;
+  background:linear-gradient(120deg,#0B7A65,#0FA37F 55%,#F2A93B 140%);box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 28%,transparent)}
+.treso-band>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.treso-band .label{color:rgba(255,255,255,.8)}
+.treso-band b{font-family:var(--f-display);font-size:1.25rem;letter-spacing:-.02em}
+.treso-band .small{color:rgba(255,255,255,.9)}
+.treso-go{display:flex;flex-direction:row!important;align-items:center;gap:8px;font-weight:650;background:rgba(255,255,255,.16);padding:9px 12px;border-radius:11px;white-space:nowrap}
+.treso-go svg{width:18px;height:18px;flex:none}
+.treso-band:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px}
+.lot{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.lot-now{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent),var(--shadow)}
+.lot-paid{opacity:.72}
+.lot-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.lot-h h3{margin:2px 0;font-size:1.05rem;text-transform:capitalize}
+.lot-amt{text-align:right;display:flex;flex-direction:column;gap:2px}
+.lot-amt b{font-family:var(--f-display);font-size:1.35rem;letter-spacing:-.02em;color:var(--accent)}
+.lot-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:s}
+.lot-steps li{display:flex;flex-direction:column;gap:2px;font-size:.78rem;position:relative;padding-top:14px;min-width:0}
+.lot-steps li i{position:absolute;top:0;left:0;right:0;height:6px;border-radius:99px;background:var(--surface-2)}
+.lot-steps li.done i{background:var(--accent)}
+.lot-steps li.cur i{background:linear-gradient(90deg,var(--accent) 50%,var(--surface-2) 50%)}
+.lot-steps li b{font-size:.82rem}
+.lot-steps li span{color:var(--muted)}
+.lot details summary{cursor:pointer;font-weight:650;font-size:.9rem;color:var(--accent)}
+.lot-list{display:flex;flex-direction:column;margin-top:8px}
+.lot-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none;border-radius:8px}
+.lot-row:hover{background:var(--surface-2)}
+.lot-row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.lot-act{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+@media (max-width:820px){ .treso-band{grid-template-columns:1fr 1fr} .treso-go{grid-column:1/-1;justify-content:center} .lot-row{grid-template-columns:minmax(0,1fr) auto} .lot-row .small,.lot-row .tag{display:none} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-
 </style>
 </head>
 <body>
@@ -862,6 +898,51 @@ const couts = d => n0(d.materiel)+n0(d.pose)+n0(d.frais)+n0(d.bonusApporteur)+n0
 const caPrev = d => actif(d) ? ceeMontant(d)+mprMontant(d)+racMontant(d) : 0;
 const margePrev = d => caPrev(d) - (actif(d)?couts(d):0);
 
+/* ---- PAC conseillée : déperditions = G × volume × ΔT (méthode simplifiée) ---- */
+const PAC_KW=[8,10,12,14,16];
+const TBASE={H1:-9,H2:-6,H3:-3};
+function pacConseil(d){
+  const t=d?.tech||{}, surf=n0(t.surface), z=zoneOf(d)||'H1', an=n0(t.anneeConstruction);
+  const G = !an ? 1.2 : an<1975 ? 1.4 : an<1990 ? 1.0 : an<2005 ? 0.8 : 0.65;
+  const r={compteur:t.compteur||'', zone:z, manque:[]};
+  if(!surf){ r.manque.push('surface'); }
+  if(!r.compteur) r.manque.push('compteur');
+  if(surf){ const besoin=G*surf*2.5*(19-TBASE[z])/1000; r.besoin=Math.round(besoin*10)/10;
+    r.kw = PAC_KW.find(k=>k>=besoin) || 16; r.trop = besoin>16.8; r.anneeInconnue=!an; }
+  return r;
+}
+function pacTexte(d){
+  const p=pacConseil(d), qui=d.regie?'la régie '+d.regie:d.commercial?'le commercial '+d.commercial:'le client';
+  const kw=p.kw?`PAC ${p.kw} kW`:'Puissance à définir';
+  const ph=p.compteur?p.compteur.toLowerCase():'';
+  const bits=[`<b>${kw}${ph?' · '+ph:''}</b>`];
+  if(p.kw) bits.push(`besoin estimé ${String(p.besoin).replace('.',',')} kW (zone ${p.zone}${p.anneeInconnue?', année de construction inconnue':''})`);
+  if(p.trop) bits.push('besoin au-dessus de 16 kW : à vérifier (appoint ou 2 PAC)');
+  if(p.compteur==='Monophasé' && p.kw>=14) bits.push('vérifier l’abonnement (12 kVA conseillé)');
+  if(p.manque.length) bits.push(`à confirmer avec ${qui} : ${p.manque.map(m=>m==='surface'?'surface chauffée':'compteur mono ou triphasé').join(' et ')}`);
+  return bits.join(' · ');
+}
+
+/* ---- Lots CEE : dépôt toutes les 2 semaines, AAF ~11 jours après, virement la semaine suivante ---- */
+const LOT_ANCRE='2026-12-14', LOT_PAS=14;
+const addJ=(s,n)=>{ const d=parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); };
+const ecartJ=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
+function deadlineApres(s){ const k=Math.floor(ecartJ(LOT_ANCRE,s)/LOT_PAS)+1; return addJ(LOT_ANCRE,k*LOT_PAS); }
+const lotDates=D=>({depot:D, corrFin:addJ(D,4), aaf:addJ(D,11), virement:addJ(D,14), virementFin:addJ(D,18)});
+function lotAuto(d){
+  if(!actif(d) || !['Installé','Pose fixée'].includes(d.statut) || !d.datePose) return null;
+  let D=deadlineApres(d.datePose);
+  if(!['Dossier déposé','Payé'].includes(d.ceeStatut) && D<TODAY()) D=deadlineApres(addJ(TODAY(),-1));
+  return D;
+}
+const lotOf = d => (actif(d) && d.lotCEE) ? d.lotCEE : lotAuto(d);
+function lotEtape(D){ const t=TODAY(), x=lotDates(D);
+  if(t<x.depot) return {k:0,txt:`Dépôt avant le ${fmtDate(x.depot,{day:'numeric',month:'long'})}`};
+  if(t<x.aaf) return {k:1,txt:'Corrections en cours'};
+  if(t<x.virement) return {k:2,txt:'Appel à facturation (AAF)'};
+  if(t<=x.virementFin) return {k:3,txt:'Virement attendu cette semaine'};
+  return {k:4,txt:'⚠ Virement en retard ou pas encore marqué payé'}; }
+
 // un dossier compte dans les chiffres prévisionnels seulement une fois la pose fixée (ou installé)
 const effectif = d => actif(d) && ['Pose fixée','Installé'].includes(d.statut);
 function totals(list=S.dossiers, global=(list===S.dossiers)){
@@ -916,7 +997,7 @@ const nameOf = id => (S.membres[id]?.nom) || S.profiles[id] || 'Utilisateur';
 const VIEWS = [
   ['dashboard','Tableau de bord','home'],['dossiers','Dossiers','folder'],['planning','Planning','cal'],
   ['fournisseurs','Fournisseurs','truck'],['poseurs','Poseurs','tool'],['commerciaux','Commerciaux','users'],['regies','Régies','users'],
-  ['stock','Stock','box'],['frais','Frais divers','receipt'],['finances','Finances','euro'],['sav','SAV','sav'],['rappels','Rappels','bell'],['parametres','Paramètres','gear']];
+  ['stock','Stock','box'],['frais','Frais divers','receipt'],['finances','Finances','euro'],['tresorerie','Lots & paiements','cal'],['sav','SAV','sav'],['rappels','Rappels','bell'],['parametres','Paramètres','gear']];
 const TABS = [['dashboard','Accueil','home'],['dossiers','Dossiers','folder'],['planning','Planning','cal'],['finances','Finances','euro'],['plus','Plus','dots']];
 
 function renderNav(){
@@ -957,7 +1038,7 @@ function renderBanner(){
 function renderView(){
   const v=$('#view');
   if(isRegie()){ ({dashboard:vRDash,dossiers:vRDossiers,planning:vPlanning,parametres:vRCompte}[S.view]||vRDash)(v); return; }
-  const fn = {dashboard:vDashboard,dossiers:vDossiers,planning:vPlanning,fournisseurs:()=>vEntites('fournisseur'),frais:vFrais,stock:vStock,poseurs:()=>vEntites('poseur'),commerciaux:()=>vEntites('commercial'),regies:()=>vEntites('regie'),finances:vFinances,sav:vSAV,rappels:vRappels,parametres:vParametres,plus:vPlus}[S.view]||vDashboard;
+  const fn = {dashboard:vDashboard,dossiers:vDossiers,planning:vPlanning,fournisseurs:()=>vEntites('fournisseur'),frais:vFrais,stock:vStock,poseurs:()=>vEntites('poseur'),commerciaux:()=>vEntites('commercial'),regies:()=>vEntites('regie'),finances:vFinances,tresorerie:vTresorerie,sav:vSAV,rappels:vRappels,parametres:vParametres,plus:vPlus}[S.view]||vDashboard;
   fn(v);
 }
 const topBar = (title, extra='') => `<div class="top"><h1>${title}</h1>${extra}${S.canWrite?`<button class="btn primary hide-m" data-new>${ic('plus')}Nouveau dossier</button>`:''}</div>`;
@@ -979,6 +1060,8 @@ function vDashboard(v){
     <div class="kpi"><span class="label">Poses prévues</span><span class="v">${prochaines.length}</span><span class="s">${prochaines[0]?'Prochaine : '+fmtDate(prochaines[0].datePose):'Aucune date fixée'}</span></div>
     <div class="kpi"><span class="label">À planifier</span><span class="v">${aPlanifier.length}</span><span class="s">sans date de pose</span></div>
   </div>
+  <div style="height:14px"></div>
+  ${tresoBand()}
   <div style="height:14px"></div>
   ${moneyBlock(t)}
   <div style="height:14px"></div>
@@ -1146,6 +1229,7 @@ function openDossier(id){
       <fieldset ${ro}><legend>PAC et installation</legend><div class="fg">
         <div class="f c2"><label for="f-marque">Marque PAC</label>${selAdd('f-marque','marque',C.marques,o.marque,'marque')}</div>
         <div class="f c2"><label for="f-modele">Modèle (facultatif)</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele)}"></div>
+        <div class="f c4"><div class="pac-tip" id="pac-tip"></div></div>
         ${stockPick(o,d)}
         <div class="f"><label for="f-mat">Matériel TTC (€)</label><input class="inp num" id="f-mat" data-f="materiel" inputmode="decimal" value="${o.materiel??''}"></div>
         <div class="f"><label for="f-pose">Pose TTC (€)</label><input class="inp num" id="f-pose" data-f="pose" inputmode="decimal" value="${o.pose??''}"></div>
@@ -1162,6 +1246,7 @@ function openDossier(id){
         <div class="f c2"><label for="f-ceer">Montant CEE réel (€)</label><input class="inp num" id="f-ceer" data-f="ceeReel" inputmode="decimal" value="${o.ceeReel??''}" placeholder="Vide = barème automatique"></div>
         <div class="f c4"><span class="calc" id="cee-calc"></span></div>
         <div class="f c4"><div class="g26" id="g26"></div></div>
+        <div class="f c2"><label for="f-lot">Lot de dépôt CEE</label><select class="inp" id="f-lot" data-f="lotCEE">${lotOptions(o)}</select><span class="hint" id="lot-hint"></span></div>
       </div></fieldset>
       <fieldset ${ro}><legend>MaPrimeRénov’</legend><p class="hint" style="margin:0 0 10px">MaPrimeRénov’ est arrêtée depuis le 10/12/2026 : seuls les dossiers dont la demande est faite (Demande faite, Accord, Payé) comptent dans le CA.</p><div class="fg">
         <div class="f c4"><label>Couleur MPR</label>${colorPick('mprCouleur',o.mprCouleur)}</div>
@@ -1240,6 +1325,8 @@ function updCalc(){
   $('#cee-calc').innerHTML = (o.ceeCouleur||o.ceeReel!=null)? `${dotC(o.ceeCouleur)} ${o.ceeReel!=null?'Montant réel':'Barème'} : ${eur(ceeMontant(o))} ${o.ceeStatut==='Payé'?'<span class="paid">· encaissé</span>':'<span class="muted">· prévisionnel</span>'}`:'<span class="muted">Choisissez une couleur</span>';
   $('#mpr-calc').innerHTML = (o.mprCouleur||o.mprReel!=null)? `${dotC(o.mprCouleur)} ${o.mprReel!=null?'Montant réel':'Barème'} : ${eur(mprMontant(o))} ${o.mprStatut==='Payé'?'<span class="paid">· encaissé</span>':'<span class="muted">· prévisionnel</span>'}`:'<span class="muted">Choisissez une couleur</span>';
   const gb=$('#g26'); if(gb) gb.innerHTML=g26Box(o,false);
+  const pt=$('#pac-tip'); if(pt) pt.innerHTML=`<span class="pac-k">PAC conseillée</span> ${pacTexte(o)}`;
+  const lh=$('#lot-hint'); if(lh){ const D=lotOf(o); lh.innerHTML = D ? (()=>{ const x=lotDates(D); return `Dépôt avant le <b>${fmtDate(D,{day:'numeric',month:'short'})}</b> · AAF vers le ${fmtDate(x.aaf,{day:'numeric',month:'short'})} · virement semaine du ${fmtDate(x.virement,{day:'numeric',month:'short'})}`; })() : 'Le lot se calcule quand la pose est fixée.'; }
   const rh=$('#regm-hint'); if(rh){ const g=grille26(o); rh.innerHTML = o.regie ? (nouveauBareme(o) ? (g ? (g.retenu ? `Grille régies : <b>${eur(g.regie)}</b>${n0(o.regieMontant)?' (montant saisi utilisé)':' (utilisée si le champ est vide)'}` : (n0(o.rac)>0 ? 'Hors grille, retenu avec reste à charge : saisissez la commission.' : '<span class="neg">Hors grille : retenu seulement avec un reste à charge</span>')) : 'Grille régies : renseignez couleur, zone et surface.') : 'Dossier posé avant le 11/12 : montant saisi.') : 'Due à la régie quand le dossier est installé. La régie ne voit pas ses commissions.'; }
   const rc=$('#rac-calc'); if(rc){ const r=n0(o.rac), p=n0(o.racPaye); rc.innerHTML = r ? (p>=r ? '<span class="paid">Reste à charge soldé</span>' : `Reste à encaisser : <b>${eur(r-p)}</b>`) : ''; }
   const sum=$('#sum'); if(sum){ const ca=caPrev(o), cs=couts(o), enc=ceeEnc(o)+mprEnc(o)+racEnc(o);
@@ -1886,6 +1973,7 @@ function openDossierRegie(id){
         <div class="f"><label for="f-rac">Reste à charge client (€)</label><input class="inp num" id="f-rac" data-f="rac" inputmode="decimal" value="${o.rac??''}" placeholder="0"><span class="hint">Ce que le client paie lui-même. Laissez vide s’il n’y en a pas.</span></div>
         <div class="f"><label for="f-marque">Marque de PAC souhaitée</label><select class="inp" id="f-marque" data-f="marque"><option value="">Pas de préférence</option>${[...new Set([...(S.cfg.marques||[]),o.marque].filter(Boolean))].map(m=>`<option ${m===o.marque?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
         <div class="f c2"><label for="f-modele">Modèle / puissance</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele||'')}" placeholder="Ex. : 12 kW"></div>
+        <div class="f c4"><div class="pac-tip" id="pac-tip"></div></div>
       </div></fieldset>
       <fieldset><legend>Occupant</legend>
         <div class="toggle" role="radiogroup" aria-label="Type d’occupant">
@@ -1912,7 +2000,9 @@ function openDossierRegie(id){
   $$('input[name="occupant"]',form).forEach(r=>r.onchange=()=>{ const l=form.occupant.value==='locataire'; $('#fs-prop').hidden=!l; $('#lg-client').textContent=l?'Locataire':'Propriétaire-occupant'; });
   bindTech(form); bindCouleurAuto(form,'couleur');
   const upd26=()=>{ const o2={client:{cp:$('#f-client-cp')?.value}, tech:{zone:$('#f-tech-zone')?.value, surface:$('#f-tech-surface')?.value, rfr:$('#f-tech-rfr')?.value, personnes:$('#f-tech-personnes')?.value}, ceeCouleur:form.couleur.value, datePose:$('#f-date')?.value, rac:num($('#f-rac')?.value)};
-    $('#g26').innerHTML=g26Box(o2,true); };
+    $('#g26').innerHTML=g26Box(o2,true);
+    o2.tech.anneeConstruction=$('#f-tech-anneeConstruction')?.value; o2.tech.compteur=$('#f-tech-compteur')?.value; o2.regie=S.me.regie;
+    const pt=$('#pac-tip'); if(pt) pt.innerHTML=`<span class="pac-k">PAC conseillée</span> ${pacTexte(o2).replace(/à confirmer avec la régie [^:]*:/,'à compléter :')}`; };
   form.addEventListener('input',upd26); form.addEventListener('change',upd26); upd26();
   if(d){ loadHistory(d.id); renderDocs(d.id); }
   else setTimeout(()=>$('#f-client-nom')?.focus(),60);
@@ -2017,6 +2107,62 @@ function vRappels(v){
 }
 
 /* ============ Plus (mobile) ============ */
+function lotOptions(o){
+  const auto=lotAuto(o), base=deadlineApres(addJ(TODAY(),-29)), opts=[];
+  for(let i=0;i<10;i++) opts.push(addJ(base,i*LOT_PAS));
+  if(o.lotCEE && !opts.includes(o.lotCEE)) opts.unshift(o.lotCEE);
+  const lab=D=>'Dépôt avant le '+fmtDate(D,{day:'numeric',month:'short',year:'numeric'});
+  return `<option value="">Automatique${auto?' · '+lab(auto):''}</option>`+opts.map(D=>`<option value="${D}" ${o.lotCEE===D?'selected':''}>${lab(D)}</option>`).join('');
+}
+function lotsData(){
+  const m={};
+  S.dossiers.forEach(d=>{ const D=lotOf(d); if(!D) return; (m[D] ||= []).push(d); });
+  return m;
+}
+function tresoBand(){
+  const m=lotsData(), t=TODAY(), keys=Object.keys(m).sort();
+  const prochainDepot=deadlineApres(addJ(t,-1));
+  const aRecevoir=keys.filter(D=>m[D].some(d=>d.ceeStatut!=='Payé') && D<t);
+  const vir=aRecevoir.find(D=>lotDates(D).virementFin>=t), retard=aRecevoir.filter(D=>lotDates(D).virementFin<t), dep=m[prochainDepot]||[];
+  const somme=L=>L.filter(d=>d.ceeStatut!=='Payé').reduce((a,d)=>a+ceeMontant(d),0);
+  return `<button class="treso-band" data-go="tresorerie">
+    <div><span class="label">Prochain dépôt CEE</span><b>${fmtDate(prochainDepot,{weekday:'short',day:'numeric',month:'short'})}</b><span class="small">J-${Math.max(0,ecartJ(t,prochainDepot))} · ${dep.length} dossier${dep.length>1?'s':''} · ${eur(somme(dep))}</span></div>
+    <div><span class="label">${vir?'Prochain virement':'Virement'}</span><b>${vir?'Semaine du '+fmtDate(lotDates(vir).virement,{day:'numeric',month:'short'}):'Rien en attente'}</b><span class="small">${vir?eur(somme(m[vir]))+' · AAF le '+fmtDate(lotDates(vir).aaf,{day:'numeric',month:'short'}):''}${retard.length?` · ⚠ ${retard.length} ancien${retard.length>1?'s':''} lot${retard.length>1?'s':''} pas encore marqué${retard.length>1?'s':''} payé${retard.length>1?'s':''}`:''}</span></div>
+    <div class="treso-go">Voir les lots et le calendrier ${ic('cal')}</div></button>`;
+}
+function vTresorerie(v){
+  const m=lotsData(), t=TODAY(), prochain=deadlineApres(addJ(t,-1));
+  const keys=new Set(Object.keys(m).filter(D=>D>=addJ(t,-25) || m[D].some(d=>d.ceeStatut!=='Payé')));
+  for(let i=0;i<6;i++) keys.add(addJ(prochain,i*LOT_PAS));
+  const lots=[...keys].sort();
+  const somme=(L,f=()=>true)=>L.filter(f).reduce((a,d)=>a+ceeMontant(d),0);
+  const fd=(s,o={day:'numeric',month:'short'})=>fmtDate(s,o);
+  const totalAVenir=lots.reduce((a,D)=>a+somme(m[D]||[],d=>d.ceeStatut!=='Payé'),0);
+  const card=D=>{ const L=(m[D]||[]).slice().sort((a,b)=>(a.datePose||'').localeCompare(b.datePose||'')), x=lotDates(D), e=lotEtape(D);
+    const nonPaye=L.filter(d=>d.ceeStatut!=='Payé'), depos=L.filter(d=>['Dossier déposé','Payé'].includes(d.ceeStatut)).length;
+    const steps=[['Dépôt',fd(x.depot)],['Corrections',fd(x.depot)+' → '+fd(x.corrFin)],['AAF',fd(x.aaf)],['Virement','sem. du '+fd(x.virement)]];
+    const paye=L.length && !nonPaye.length;
+    return `<article class="lot ${D===prochain?'lot-now':''} ${paye?'lot-paid':''}">
+      <header class="lot-h"><div><span class="label">Lot · dépôt avant le</span><h3>${fmtDate(D,{weekday:'long',day:'numeric',month:'long'})}</h3><span class="small muted">${paye?'Virement reçu':e.txt}</span></div>
+        <div class="lot-amt"><b class="num">${eur(somme(L,d=>d.ceeStatut!=='Payé'))}</b><span class="small muted">${L.length} dossier${L.length>1?'s':''}${L.length?` · ${depos} déposé${depos>1?'s':''}`:''}</span></div></header>
+      <ol class="lot-steps">${steps.map(([l,dt],i)=>`<li class="${paye||i<e.k?'done':i===e.k?'cur':''}"><i></i><b>${l}</b><span>${dt}</span></li>`).join('')}</ol>
+      ${L.length?`<details ${D===prochain?'open':''}><summary>Voir les dossiers</summary><div class="lot-list">${L.map(d=>`<a href="#" class="lot-row" data-open="${d.id}"><span class="t">${esc(fullName(d))}</span><span class="small muted">${d.datePose?fd(d.datePose):''} · ${esc(d.statut)}</span><span class="tag ${d.ceeStatut==='Payé'?'ok':d.ceeStatut==='Dossier déposé'?'':'warn'}">${esc(d.ceeStatut||'En attente')}</span><b class="num">${eur(ceeMontant(d))}</b></a>`).join('')}</div>
+        ${S.canWrite&&nonPaye.length?`<div class="lot-act">${L.some(d=>(d.ceeStatut||'En attente')==='En attente'&&d.statut==='Installé')?`<button class="btn sm" data-lotdep="${D}">Tout marquer « déposé »</button>`:''}${t>=x.aaf?`<button class="btn sm primary" data-lotpaye="${D}">Virement reçu</button>`:''}</div>`:''}</details>`:'<p class="small muted" style="margin:0">Aucun dossier pour l’instant : les poses fixées avant cette date viendront ici.</p>'}
+    </article>`; };
+  v.innerHTML = topBar('Lots & paiements CEE')+`
+    <div class="grid kpis">
+      <div class="kpi"><span class="label">Prochain dépôt</span><span class="v">${fd(prochain)}</span><span class="s">J-${Math.max(0,ecartJ(t,prochain))} · ${(m[prochain]||[]).length} dossier(s)</span></div>
+      <div class="kpi"><span class="label">Dans ce lot</span><span class="v num">${eur(somme(m[prochain]||[],d=>d.ceeStatut!=='Payé'))}</span><span class="s">virement semaine du ${fd(lotDates(prochain).virement)}</span></div>
+      <div class="kpi"><span class="label">CEE à recevoir</span><span class="v num">${eur(totalAVenir)}</span><span class="s">tous lots confondus</span></div>
+      <div class="kpi"><span class="label">Rythme</span><span class="v">2 sem.</span><span class="s">AAF ~11 j après le dépôt</span></div>
+    </div>
+    <p class="hint" style="margin:14px 0">Chaque dossier en « Pose fixée » ou « Installé » entre automatiquement dans le lot dont la date limite de dépôt suit sa pose. Un dossier pas encore déposé dont la date est passée glisse au lot suivant. Vous pouvez choisir un autre lot dans la fiche du dossier (rubrique CEE). Montants TTC.</p>
+    <div class="lots">${lots.map(card).join('')}</div>`;
+  $$('[data-lotdep]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer'; return; } const L=(m[b.dataset.lotdep]||[]).filter(d=>(d.ceeStatut||'En attente')==='En attente'&&d.statut==='Installé');
+    b.disabled=true; try{ await window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Dossier déposé'}}))); toast(L.length+' dossier(s) marqué(s) déposé(s)'); }catch(e){ toast('Non enregistré'); } refresh(); });
+  $$('[data-lotpaye]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer : tout le lot est payé'; return; } const L=(m[b.dataset.lotpaye]||[]).filter(d=>d.ceeStatut!=='Payé');
+    b.disabled=true; try{ await window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Payé'}}))); toast('Lot marqué payé ('+L.length+' dossiers)'); }catch(e){ toast('Non enregistré'); } refresh(); });
+}
 function vPlus(v){
   v.innerHTML = `<div class="top"><h1>Plus</h1></div><div class="more-grid">${VIEWS.filter(([k])=>!['dashboard','dossiers','planning','finances'].includes(k)).map(([k,l,i])=>`<button data-go="${k}">${ic(i)}${l}</button>`).join('')}</div>`;
 }
