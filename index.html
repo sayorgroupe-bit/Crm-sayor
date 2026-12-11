@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h45";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h30";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -1898,6 +1898,18 @@ async function migrationLots(){
     S.cfg.migrLots=true; await saveCfg(); toast('Lots CEE rangés ('+ops.length+' dossiers)');
   }catch(e){ migrLots=false; toast('Rangement des lots interrompu : '+(e.message||e.code)); }
 }
+// une seule fois : lot du 30/11 confirmé par Monsieur Attoun ; Blanc, Gunlu, Deboise -> lot du 14/12
+const LOT_3011=['ri22ch3ee0lgujm7l8cq','imp-rabatet-sylvie','vghxte6qy2p9a9rvx1ti','23zyga6qjbl05zztmvaa','imp-renaudet-marie','imp-durli-delphine','8bgpfn69df1ghcdo1w16','uvh4tmtmujhmqql9lccw','kie4yas30ptmgcn4vp3m'];
+const LOT_1412=['imp-blanc-stephane','imp-gunlu-salih','yva9w9573icrcsa1o6d2'];
+let migrLots2=false;
+async function migrationLots2(){
+  if(migrLots2 || !S.loaded || !S.canWrite || isRegie() || S.cfg.migrLots2 || !S.cfg.migrLots || !window.SAYOR_WRITE) return;
+  migrLots2=true; const ops=[];
+  for(const d of S.dossiers){ if(d.ceeStatut!=='Dossier déposé') continue;
+    if(LOT_3011.includes(d.id)) ops.push({op:'update',col:'dossiers',id:d.id,data:{dateDepotCEE:'2026-11-30',lotCEE:''}});
+    if(LOT_1412.includes(d.id)) ops.push({op:'update',col:'dossiers',id:d.id,data:{dateDepotCEE:'2026-12-11',lotCEE:''}}); }
+  try{ if(ops.length) await window.SAYOR_WRITE(ops); S.cfg.migrLots2=true; await saveCfg(); }catch(e){ migrLots2=false; }
+}
 async function nettoieAnnules(){
   if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && isRegie())) return;
   annulesNettoyes=true;
@@ -2318,7 +2330,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||''}; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); migrationLots(); },1500); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); await migrationLots(); migrationLots2(); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists) S.cfg=mergeCfg(s.data()); refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
