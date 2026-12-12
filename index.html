@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "11/12 11h45";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "12/12 23h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -848,7 +848,7 @@ const setP = (o,p,v) => { const ks=p.split('.'); let t=o; ks.slice(0,-1).forEach
 const badge = s => `<span class="badge" style="--c:var(${STATUT_VAR[s]||'--s-attente'})">${esc(s||'—')}</span>`;
 const dotC = c => c? `<span class="dot" style="background:var(${COUL_VAR[c]})" title="${esc(c)}"></span>` : `<span class="dot" title="Couleur non renseignée"></span>`;
 function poseurColor(nom){ const i=S.cfg.poseurs.findIndex(p=>p.nom===nom); return i<0?'var(--muted)':POSEUR_COLORS[i%POSEUR_COLORS.length]; }
-function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,2600); }
+function toast(t,ms){ const el=$("#toast"); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,ms||2600); }
 
 /* ============ Calculs ============ */
 const actif = d => d.statut!=='Annulé';
@@ -880,7 +880,10 @@ const zoneOf = d => d?.tech?.zone || zoneDuCP(d?.client?.cp) || '';
 const trancheOf = d => { const v=n0(d?.tech?.surface); return !v ? null : v>=90 ? 0 : v>=70 ? 1 : 2; };
 function couleurAuto(d){
   const r=num(d?.tech?.rfr), p=Math.round(n0(d?.tech?.personnes)), dep=depOf(d);
-  if(r==null || !p || !/^\d\d$/.test(dep)) return '';
+  if(r==null) return '';
+  // revenu sous le plafond « bleu » d'une personne seule (hors IDF, le plus bas) : bleu quel que soit le foyer
+  if((!p || !/^\d\d$/.test(dep)) && r<=(/^\d\d$/.test(dep)&&DEP_IDF.includes(dep)?ANAH.idf:ANAH.autre)[0][0]) return 'Bleu';
+  if(!p || !/^\d\d$/.test(dep)) return '';
   const idf=DEP_IDF.includes(dep), T=idf?ANAH.idf:ANAH.autre, X=idf?ANAH.idfPlus:ANAH.autrePlus;
   const lim = p<=5 ? T[p-1] : T[4].map((v,i)=>v+X[i]*(p-5));
   return r<=lim[0]?'Bleu' : r<=lim[1]?'Jaune' : r<=lim[2]?'Violet' : 'Rose';
@@ -1382,13 +1385,17 @@ async function saveDossier(){
   delete o.id;
   btn.disabled=true; saveDossier.busy=true; msg.className='msg muted'; msg.textContent='Enregistrement…';
   try{
+    // affichage immédiat : le Google Sheet est mis à jour en arrière-plan (un seul appel au serveur)
     const ref = cur.id? db.collection('dossiers').doc(cur.id) : db.collection('dossiers').doc();
-    await ref.set(o);
-    try{ await syncStock(ref.id, cur.orig, o, toStock); }catch(e){ toast('Stock non mis à jour : '+(e.message||e.code)); }
-    try{ await db.collection('historique').add({dossierId:ref.id, at:now, by:S.me.id||null, type:cur.id?'modif':'creation', changes:changes.map(c=>({...c, label:LABELS[c.champ]}))}); }catch(e){}
+    const id=ref.id, orig=JSON.parse(JSON.stringify(cur.orig||{})), nom=o.client.nom, wasNew=!cur.id;
+    const ops=[{op:'set',col:'dossiers',id,data:JSON.parse(JSON.stringify(o))},
+      {op:'set',col:'historique',id:db.collection('historique').doc().id,data:{dossierId:id, at:now, by:S.me.id||null, type:wasNew?'creation':'modif', changes:changes.map(c=>({...c, label:LABELS[c.champ]}))}}];
+    const p=window.SAYOR_WRITE(ops);
     saveDossier.busy=false;
-    toast(cur.id?'Modifications enregistrées':'Dossier créé et enregistré');
+    toast(wasNew?'Dossier créé':'Modifications enregistrées');
     closeSheet();
+    p.then(()=>syncStock(id, orig, o, toStock).catch(e=>toast('Stock non mis à jour : '+(e.message||e.code))),
+           e=>toast('⚠ '+nom+' : enregistrement impossible ('+(e.message||e.code)+'). Refaites la modification.',8000));
   }catch(e){
     saveDossier.busy=false; btn.disabled=false; msg.className='msg neg';
     msg.textContent = e.code==='invalid_argument' ? 'Enregistrement refusé : vous n’avez pas les droits d’écriture sur ce CRM.' : 'Enregistrement impossible ('+(e.message||e.code)+'). Vos saisies sont conservées, réessayez.';
@@ -2083,6 +2090,9 @@ async function saveDossierRegie(){
   btn.disabled=true; saveDossierRegie.busy=true; msg.className='msg muted'; msg.textContent='Enregistrement…';
   try{
     const ref = cur.id? db.collection('dossiers').doc(cur.id) : db.collection('dossiers').doc();
+    if(cur.id){ const nom=data.client?.nom||''; const p=ref.set(data); db.collection('historique').add({dossierId:ref.id, type:'modif', changes:changes.map(c=>({...c, label:LABELS[c.champ]}))}).catch(()=>{});
+      saveDossierRegie.busy=false; toast('Modifications enregistrées'); closeSheet();
+      p.catch(e=>toast('⚠ '+nom+' : enregistrement impossible ('+(e.message||e.code)+'). Refaites la modification.',8000)); return; }
     await ref.set(data);
     try{ await db.collection('historique').add({dossierId:ref.id, type:cur.id?'modif':'creation', changes:changes.map(c=>({...c, label:LABELS[c.champ]}))}); }catch(e){}
     saveDossierRegie.busy=false;
@@ -2221,11 +2231,14 @@ function vTresorerie(v){
     <div class="lots">${lots.map(card).join('')}</div>
     ${histo.length?`<h2 class="lot-sec">AAF déjà reçues <span class="small muted">· ${histo.length} dépôts · ${eur(histo.reduce((a,D)=>a+somme(m[D]),0))} encaissés</span></h2>
       <div class="lots">${histo.map(card).join('')}</div>`:''}`;
-  $$('[data-lotmove]',v).forEach(sel=>sel.onchange=async()=>{ try{ await window.SAYOR_WRITE([{op:'update',col:'dossiers',id:sel.dataset.lotmove,data:{lotCEE:sel.value}}]); toast(sel.value?'Dossier déplacé dans le lot du '+fd(sel.value):'Lot automatique'); }catch(e){ toast('Non enregistré'); } refresh(); });
+  $$('[data-lotmove]',v).forEach(sel=>sel.onchange=()=>{ const val=sel.value; sel.blur();
+    const p=window.SAYOR_WRITE([{op:'update',col:'dossiers',id:sel.dataset.lotmove,data:{lotCEE:val}}]);
+    pending=false; renderView(); toast(val?'Dossier déplacé dans le lot du '+fd(val):'Lot automatique');
+    p.catch(()=>toast('⚠ Déplacement non enregistré, réessayez',6000)); });
   $$('[data-lotdep]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer'; return; } const L=(m[b.dataset.lotdep]||[]).filter(d=>(d.ceeStatut||'En attente')==='En attente'&&d.statut==='Installé');
-    b.disabled=true; try{ await window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Dossier déposé'}}))); toast(L.length+' dossier(s) marqué(s) déposé(s)'); }catch(e){ toast('Non enregistré'); } refresh(); });
+    b.disabled=true; const p=window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Dossier déposé'}}))); toast(L.length+' dossier(s) marqué(s) déposé(s)'); pending=false; renderView(); p.catch(()=>toast('⚠ Non enregistré, réessayez',6000)); });
   $$('[data-lotpaye]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer : tout le lot est payé'; return; } const L=(m[b.dataset.lotpaye]||[]).filter(d=>d.ceeStatut!=='Payé');
-    b.disabled=true; try{ await window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Payé'}}))); toast('Lot marqué payé ('+L.length+' dossiers)'); }catch(e){ toast('Non enregistré'); } refresh(); });
+    b.disabled=true; const p=window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Payé'}}))); toast('Lot marqué payé ('+L.length+' dossiers)'); pending=false; renderView(); p.catch(()=>toast('⚠ Non enregistré, réessayez',6000)); });
 }
 function vPlus(v){
   v.innerHTML = `<div class="top"><h1>Plus</h1></div><div class="more-grid">${VIEWS.filter(([k])=>!['dashboard','dossiers','planning','finances'].includes(k)).map(([k,l,i])=>`<button data-go="${k}">${ic(i)}${l}</button>`).join('')}</div>`;
