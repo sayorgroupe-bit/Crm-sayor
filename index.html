@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "15/12 10h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "15/12 10h20";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -615,8 +615,6 @@ summary.lot-row::-webkit-details-marker,.lot-histo>summary::-webkit-details-mark
       var statut = o.data.statut !== undefined ? o.data.statut : avant.statut;
       var date = o.data.datePose !== undefined ? o.data.datePose : avant.datePose;
       if (statut === 'Annulé' && date) o.data.datePose = '';
-      // date de pose changée : les infos client sont à renvoyer au sous-traitant
-      if (o.data.datePose !== undefined && avant.datePose && o.data.datePose !== avant.datePose && avant.infosEnvoyees && (o.data.infosEnvoyees === undefined || o.data.infosEnvoyees === avant.infosEnvoyees)) o.data.infosEnvoyees = '';
       // passage en « Dossier déposé » : on note le jour du dépôt (sert à ranger le dossier dans son lot CEE)
       var cs = o.data.ceeStatut;
       if (cs !== undefined && cs !== avant.ceeStatut) {
@@ -1878,6 +1876,12 @@ const infosTag = d => (!isRegie() && infosAEnvoyer(d)) ? ` <span class="tag" sty
 const blOk = d => !S.fBL || (S.fBL==='manque' ? manqueBL(d) : !manqueBL(d) && d.statut!=='Annulé');
 /* ============ Lien direct vers un dossier (#dossier-ID, utilisé dans les mails) ============ */
 function openFromHash(){
+  // bouton « J'ai envoyé les infos » du mail : on coche directement dans le CRM
+  const mi=String(location.hash||'').match(/^#infos-(.+)$/);
+  if(mi && S.loaded && !isRegie()){ const id=decodeURIComponent(mi[1]), d=S.dossiers.find(x=>x.id===id); if(!d) return;
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    if(!d.infosEnvoyees){ const p=window.SAYOR_WRITE([{op:'update',col:'dossiers',id,data:{infosEnvoyees:TODAY()}}]); p.catch(()=>toast('⚠ Non enregistré, réessayez',6000)); }
+    toast('✅ Infos client envoyées : '+fullName(d),5000); return; }
   const m=String(location.hash||'').match(/^#dossier-(.+)$/); if(!m || !S.loaded) return;
   const id=decodeURIComponent(m[1]);
   if(!S.dossiers.some(d=>d.id===id)) return;
