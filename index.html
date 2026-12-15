@@ -1038,7 +1038,7 @@ async function nddPDF(d, id){
   const grille=(rows,cols=2)=>{ const cw=(W-2*M)/cols; let i=0;
     rows.filter(r=>r[1]!==''&&r[1]!=null).forEach(r=>{ const cx=M+(i%cols)*cw; if(i%cols===0 && i>0) y+=9;
       doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED); doc.text(r[0].toUpperCase(),cx,y);
-      doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(String(r[1]),cw-4)[0],cx,y+4.6); i++; });
+      doc.setFont('helvetica','bold'); let fs=9.5; doc.setFontSize(fs); while(fs>6.8 && doc.getTextWidth(String(r[1]))>cw-4){ fs-=0.3; doc.setFontSize(fs); } doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(String(r[1]),cw-4)[0],cx,y+4.6); i++; });
     y+=11; };
   titre(1,'Bénéficiaire et logement');
   grille([['Bénéficiaire',[String(c.nom||'').toUpperCase(),c.prenom].filter(Boolean).join(' ')],['Adresse des travaux',x.adresse||[c.adresse,c.cp,c.ville].filter(Boolean).join(', ')],
