@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "15/12 10h20";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "15/12 11h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -364,6 +364,8 @@ h2{letter-spacing:-.015em}
 .brand b{color:#fff}
 .brand span{color:rgba(255,255,255,.82)}
 .brand-mark{background:#fff;color:var(--accent);border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.brand-mark{overflow:hidden}.brand-mark img{height:30px;width:auto;max-width:90%;display:block}
+.brand .brand-mark{width:42px;height:42px;flex:none}
 .nav-btn{padding:10px 12px;border-radius:11px;font-weight:550;transition:background .15s,color .15s}
 .nav-btn svg{opacity:.85}
 .nav-btn:hover{background:var(--surface-2)}
@@ -448,7 +450,7 @@ legend::before{content:"";width:8px;height:8px;border-radius:3px;background:line
 /* connexion */
 body .lg-wrap{background:radial-gradient(800px 400px at 80% 0%,color-mix(in srgb,var(--accent-2) 22%,transparent),transparent 70%),radial-gradient(700px 380px at 0% 100%,color-mix(in srgb,var(--sun) 18%,transparent),transparent 70%),var(--bg)}
 body .lg-card{border-radius:22px;box-shadow:var(--shadow-lg);padding:30px 26px;border:1px solid var(--line)}
-body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+body .lg-brand .brand-mark{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10)}
 
 /* téléphone */
 .tabbar{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -8px 24px rgba(18,32,25,.08)}
@@ -494,6 +496,7 @@ body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(-
 .lots{align-items:start}
 .lot-sec{font-size:18px;margin:26px 0 12px;font-weight:700}
 .lot-dts{line-height:1.35}
+.ndd-btn{margin-top:10px}
 .infos-chk{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;cursor:pointer}.infos-chk input{width:20px;height:20px;accent-color:var(--accent)}
 .lot-move{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .lot-move select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);max-width:110px}
@@ -700,7 +703,7 @@ summary.lot-row::-webkit-details-marker,.lot-histo>summary::-webkit-details-mark
   function showLogin(firstSetup) {
     var w = document.createElement('div'); w.className = 'lg-wrap';
     w.innerHTML = '<form class="lg-card" id="lg-form" autocomplete="on">'
-      + '<div class="lg-brand"><div class="brand-mark">S</div><div><b>Sayor Groupe</b><span>' + (firstSetup ? 'Première connexion : créez le compte administrateur' : 'Espace équipe et partenaires') + '</span></div></div>'
+      + '<div class="lg-brand"><div class="brand-mark"><img src="logo-mark.png" alt="Sayor Groupe" width="24" height="38"></div><div><b>Sayor Groupe</b><span>' + (firstSetup ? 'Première connexion : créez le compte administrateur' : 'Espace équipe et partenaires') + '</span></div></div>'
       + (firstSetup ? '<div class="f"><label for="lg-nom">Votre nom</label><input class="inp" id="lg-nom" required placeholder="Ex. : ATTOUN"></div>' : '')
       + '<div class="f"><label for="lg-id">Identifiant</label><input class="inp" id="lg-id" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>'
       + '<div class="f"><label for="lg-pw">Mot de passe</label><input class="inp" id="lg-pw" type="password" required autocomplete="' + (firstSetup ? 'new-password' : 'current-password') + '"></div>'
@@ -921,13 +924,10 @@ const margePrev = d => caPrev(d) - (actif(d)?couts(d):0);
 const PAC_KW=[8,10,12,14,16];
 const TBASE={H1:-9,H2:-6,H3:-3};
 function pacConseil(d){
-  const t=d?.tech||{}, surf=n0(t.surface), z=zoneOf(d)||'H1', an=n0(t.anneeConstruction);
-  const G = !an ? 1.2 : an<1975 ? 1.4 : an<1990 ? 1.0 : an<2005 ? 0.8 : 0.65;
-  const r={compteur:t.compteur||'', zone:z, manque:[]};
-  if(!surf){ r.manque.push('surface'); }
+  const k=nddCalc(d), r={compteur:k.compteur, zone:k.zone, manque:[]};
+  if(!k.surf) r.manque.push('surface');
   if(!r.compteur) r.manque.push('compteur');
-  if(surf){ const besoin=G*surf*2.5*(19-TBASE[z])/1000; r.besoin=Math.round(besoin*10)/10;
-    r.kw = PAC_KW.find(k=>k>=besoin) || 16; r.trop = besoin>16.8; r.anneeInconnue=!an; }
+  if(k.surf){ r.besoin=Math.round(k.besoin*10)/10; r.kw=k.kw; r.trop=k.trop; r.anneeInconnue=!k.an; r.tbase=k.tbase; }
   return r;
 }
 function pacTexte(d){
@@ -935,11 +935,169 @@ function pacTexte(d){
   const kw=p.kw?`PAC ${p.kw} kW`:'Puissance à définir';
   const ph=p.compteur?p.compteur.toLowerCase():'';
   const bits=[`<b>${kw}${ph?' · '+ph:''}</b>`];
-  if(p.kw) bits.push(`besoin estimé ${String(p.besoin).replace('.',',')} kW (zone ${p.zone}${p.anneeInconnue?', année de construction inconnue':''})`);
+  if(p.kw) bits.push(`besoin estimé ${String(p.besoin).replace('.',',')} kW à ${p.tbase} °C${p.anneeInconnue?', année de construction inconnue':''}`);
   if(p.trop) bits.push('besoin au-dessus de 16 kW : à vérifier (appoint ou 2 PAC)');
   if(p.compteur==='Monophasé' && p.kw>=14) bits.push('vérifier l’abonnement (12 kVA conseillé)');
   if(p.manque.length) bits.push(`à confirmer avec ${qui} : ${p.manque.map(m=>m==='surface'?'surface chauffée':'compteur mono ou triphasé').join(' et ')}`);
   return bits.join(' · ');
+}
+
+/* ============ Note de dimensionnement (NDD) ============ */
+// Température extérieure de base au niveau de la mer, par département (méthode NF EN 12831, annexe nationale)
+const TBASE_DEP={'01':-10,'02':-7,'03':-8,'04':-8,'05':-10,'06':-5,'07':-6,'08':-10,'09':-5,'10':-10,'11':-5,'12':-8,'13':-5,'14':-7,'15':-8,'16':-5,'17':-5,'18':-7,'19':-8,'2A':-2,'2B':-2,'20':-2,'21':-10,'22':-4,'23':-8,'24':-5,'25':-12,'26':-6,'27':-7,'28':-7,'29':-4,'30':-5,'31':-5,'32':-5,'33':-5,'34':-5,'35':-5,'36':-7,'37':-7,'38':-10,'39':-10,'40':-5,'41':-7,'42':-10,'43':-8,'44':-5,'45':-7,'46':-6,'47':-5,'48':-8,'49':-7,'50':-4,'51':-10,'52':-12,'53':-7,'54':-15,'55':-12,'56':-4,'57':-15,'58':-10,'59':-9,'60':-7,'61':-7,'62':-9,'63':-8,'64':-5,'65':-5,'66':-5,'67':-15,'68':-15,'69':-10,'70':-10,'71':-10,'72':-7,'73':-10,'74':-10,'75':-5,'76':-7,'77':-7,'78':-7,'79':-7,'80':-9,'81':-5,'82':-5,'83':-5,'84':-6,'85':-5,'86':-7,'87':-8,'88':-15,'89':-10,'90':-15,'91':-7,'92':-7,'93':-7,'94':-7,'95':-7};
+const NDD_TINT=19, NDD_HSP=2.5;
+const G_ETIQ={A:0.45,B:0.6,C:0.75,D:0.9,E:1.05,F:1.25,G:1.45};
+function gDe(an, etiq){
+  if(etiq && G_ETIQ[etiq]) return {g:G_ETIQ[etiq], src:'étiquette DPE '+etiq};
+  if(!an) return {g:1.15, src:'année de construction inconnue'};
+  const g = an<1975?1.3 : an<1990?1.05 : an<2005?0.85 : an<2013?0.7 : 0.55;
+  return {g, src:'construction '+an};
+}
+function corrAlt(alt){ return (alt==null||alt<=200) ? 0 : -Math.ceil((alt-200)/100); }
+// calcul commun à la fiche, au mail et à la NDD
+function nddCalc(d){
+  const t=d?.tech||{}, x=d?.ndd||{}, dep=depOf(d);
+  const surf = n0(t.surface) || n0(x.dpe?.surface);
+  const an = n0(t.anneeConstruction) || n0(x.dpe?.annee);
+  const etiq = x.dpe?.etiquette || '';
+  const tb0 = TBASE_DEP[dep] ?? TBASE[zoneOf(d)||'H1'], alt = x.alt ?? null, tbase = tb0 + corrAlt(alt);
+  const G=gDe(an, etiq), vol = surf*NDD_HSP, dT = NDD_TINT - tbase;
+  const dep_w = surf ? G.g*vol*dT : 0, besoin = dep_w/1000;
+  const kw = surf ? (PAC_KW.find(k=>k>=besoin) || 16) : null;
+  const em = String(t.emetteurs||'').toLowerCase();
+  const regime = /plancher/.test(em) ? {t:'35 °C', type:'basse température', txt:'plancher chauffant'}
+    : /fonte/.test(em) ? {t:'55 à 65 °C', type:'haute température', txt:'radiateurs en fonte'}
+    : /acier|alu/.test(em) ? {t:'45 à 55 °C', type:'moyenne température', txt:'radiateurs '+(/acier/.test(em)?'en acier':'en aluminium')}
+    : /mixte/.test(em) ? {t:'45 à 55 °C', type:'moyenne température', txt:'émetteurs mixtes'}
+    : {t:'55 °C', type:'moyenne / haute température', txt:'émetteurs non précisés'};
+  const pers = Math.round(n0(t.personnes)) || 0;
+  const ballon = pers>=5 ? '300 L' : pers>=3 ? '200 à 250 L' : pers ? '150 à 200 L' : '200 L';
+  return {surf, an, etiq, dep, zone:zoneOf(d)||'', tb0, alt, tbase, G, vol, dT, dep_w, besoin, kw, trop:besoin>16.8,
+    couverture: kw && besoin ? kw/besoin : null, regime, pers, ballon, compteur:t.compteur||'', kva:t.kva||''};
+}
+// données publiques par l'adresse : adresse officielle (BAN), altitude (IGN), DPE (ADEME)
+async function nddChercher(d){
+  const c=d.client||{}, q=[c.adresse,c.cp,c.ville].filter(Boolean).join(' ');
+  const out={at:new Date().toISOString()};
+  const tm=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('délai')),ms))]);
+  const js=u=>tm(fetch(u).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),9000);
+  try{
+    const g=await js('https://api-adresse.data.gouv.fr/search/?limit=1&q='+encodeURIComponent(q)+(c.cp?'&postcode='+encodeURIComponent(c.cp):''));
+    const f=g.features?.[0]; if(f && f.properties.score>0.45){ out.lon=f.geometry.coordinates[0]; out.lat=f.geometry.coordinates[1]; out.adresse=f.properties.label; out.ban=f.properties.id; out.insee=f.properties.citycode; }
+  }catch(e){}
+  if(out.lat!=null){
+    try{ const a=await js(`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${out.lon}&lat=${out.lat}&resource=ign_rge_alti_wld&zonly=true`); const z=a.elevations?.[0]; if(typeof z==='number' && z>-100) out.alt=Math.round(z); }catch(e){}
+    // base DPE de l'ADEME (nom du jeu de données et des champs selon la version)
+    const key=(o,...re)=>{ for(const r of re){ const k=Object.keys(o).find(k=>r.test(k)); if(k && o[k]!=null && o[k]!=='') return o[k]; } return null; };
+    const lire=l=>({num:key(l,/^numero_dpe$/i,/^n.?dpe$/i), date:String(key(l,/^date_etablissement_dpe$/i,/date.?etablissement/i)||'').slice(0,10), etiquette:key(l,/^etiquette_dpe$/i), ges:key(l,/^etiquette_ges$/i),
+      annee:n0(key(l,/^annee_construction$/i,/ann.e.?construction/i))||null, surface:n0(key(l,/^surface_habitable_logement$/i,/surface.?habitable.?logement/i))||null,
+      energie:key(l,/^type_energie_principale_chauffage$/i,/energie.?principale.?chauffage/i,/energie_n.1$/i)||'', adresse:key(l,/^adresse_ban$/i,/adresse.?\(?ban/i)||''});
+    const urls=[];
+    for(const ds of ['dpe03existant','dpe-v2-logements-existants']){
+      const base=`https://data.ademe.fr/data-fair/api/v1/datasets/${ds}/lines?size=5`;
+      if(out.ban) urls.push(base+'&qs='+encodeURIComponent((ds==='dpe03existant'?'identifiant_ban':'Identifiant__BAN')+':"'+out.ban+'"'));
+      urls.push(base+'&geo_distance='+encodeURIComponent(out.lon+','+out.lat+',30'));
+    }
+    for(const u of urls){
+      try{ const r=await js(u); const l=(r.results||[]).map(lire).filter(x=>x.etiquette).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; if(l){ out.dpe=l; break; } }catch(e){}
+    }
+  }
+  return out;
+}
+let _jspdf=null, _logo=null;
+function chargerJsPDF(){
+  if(window.jspdf) return Promise.resolve(window.jspdf);
+  if(_jspdf) return _jspdf;
+  _jspdf=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=()=>res(window.jspdf); s.onerror=()=>{ _jspdf=null; rej(new Error('jsPDF non chargé')); }; document.head.appendChild(s); });
+  return _jspdf;
+}
+async function logoData(){
+  if(_logo) return _logo;
+  const b=await (await fetch('logo-sayor.png')).blob();
+  _logo=await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(b); });
+  return _logo;
+}
+const nfx=(n,dec=0)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:dec,maximumFractionDigits:dec}).replace(/ | /g,' ');
+async function nddPDF(d, id){
+  const [{jsPDF}, logo] = await Promise.all([chargerJsPDF(), logoData().catch(()=>null)]);
+  const k=nddCalc(d), c=d.client||{}, t=d.tech||{}, x=d.ndd||{};
+  const doc=new jsPDF({unit:'mm',format:'a4'}), W=210, M=16;
+  const NAVY=[13,47,79], GREEN=[47,150,80], BLUE=[31,95,154], MUTED=[96,110,124], LINE=[214,224,232], SOFT=[241,247,244];
+  const ref='NDD-'+TODAY().replace(/-/g,'')+'-'+String(c.nom||'CLIENT').toUpperCase().replace(/[^A-Z]/g,'').slice(0,8);
+  // en-tête
+  if(logo) doc.addImage(logo,'PNG',M,12,44,18.3);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...MUTED);
+  ['SAYOR GROUPE · SAS','55 rue Cartier Bresson, 93500 Pantin','SIRET 989 853 973 00018','07 82 95 71 33 · sayorgroupe@gmail.com'].forEach((l,i)=>doc.text(l,W-M,15+i*4,{align:'right'}));
+  doc.setDrawColor(...GREEN); doc.setLineWidth(0.8); doc.line(M,35,W-M,35);
+  doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(...NAVY); doc.text('Note de dimensionnement',M,45);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(...BLUE); doc.text('Pompe à chaleur air / eau · opération CEE BAR-TH-171',M,51);
+  doc.setFontSize(8.5); doc.setTextColor(...MUTED); doc.text('Réf. '+ref+'   ·   Établie le '+fmtDate(TODAY(),{day:'2-digit',month:'2-digit',year:'numeric'}),M,56.5);
+  let y=61;
+  const titre=(n,s)=>{ doc.setFillColor(...NAVY); doc.roundedRect(M,y,6.5,6.5,1.2,1.2,'F'); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(255,255,255); doc.text(String(n),M+3.25,y+4.6,{align:'center'});
+    doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text(s,M+9.5,y+4.9); y+=9.5; };
+  const grille=(rows,cols=2)=>{ const cw=(W-2*M)/cols; let i=0;
+    rows.filter(r=>r[1]!==''&&r[1]!=null).forEach(r=>{ const cx=M+(i%cols)*cw; if(i%cols===0 && i>0) y+=9;
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED); doc.text(r[0].toUpperCase(),cx,y);
+      doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(String(r[1]),cw-4)[0],cx,y+4.6); i++; });
+    y+=11; };
+  titre(1,'Bénéficiaire et logement');
+  grille([['Bénéficiaire',[String(c.nom||'').toUpperCase(),c.prenom].filter(Boolean).join(' ')],['Adresse des travaux',x.adresse||[c.adresse,c.cp,c.ville].filter(Boolean).join(', ')],
+    ['Type de logement',t.typeLogement||'Maison individuelle'],['Surface chauffée',k.surf?nfx(k.surf)+' m2':'à renseigner'],
+    ['Année de construction',k.an||'non renseignée'],['Niveaux',t.niveaux||''],['Chauffage actuel',t.chauffage||''],['Émetteurs',[t.emetteurs,t.radiateurs?t.radiateurs+' radiateurs':''].filter(Boolean).join(', ')],
+    ['Occupants',k.pers||''],['Compteur électrique',[k.compteur,k.kva?k.kva+' kVA':''].filter(Boolean).join(', ')]]);
+  if(x.dpe){ doc.setFillColor(...SOFT); doc.roundedRect(M,y-4,W-2*M,11,2,2,'F'); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...NAVY);
+    doc.text(doc.splitTextToSize(`DPE ADEME n° ${x.dpe.num} du ${fmtDate(String(x.dpe.date).slice(0,10),{day:'2-digit',month:'2-digit',year:'numeric'})} : étiquette énergie ${x.dpe.etiquette}${x.dpe.ges?', GES '+x.dpe.ges:''}${x.dpe.annee?', construction '+x.dpe.annee:''}${x.dpe.surface?', '+nfx(x.dpe.surface)+' m2':''}${x.dpe.energie?', chauffage '+x.dpe.energie.toLowerCase():''}.`,W-2*M-6),M+3,y+1.6); y+=13; }
+  titre(2,'Données climatiques');
+  grille([['Département',k.dep||'?'],['Zone climatique',k.zone],['Altitude du logement',k.alt!=null?nfx(k.alt)+' m':'non disponible'],
+    ['Température de base',`${nfx(k.tbase)} °C`+(corrAlt(k.alt)?` (${nfx(k.tb0)} °C, altitude ${nfx(corrAlt(k.alt))} °C)`:'')],['Température intérieure',NDD_TINT+' °C'],['Écart de température',nfx(k.dT)+' K']],3);
+  titre(3,'Déperditions thermiques');
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...NAVY);
+  doc.text(`Méthode simplifiée par coefficient volumique : D = G × V × (Ti - Tb)`,M,y); y+=6;
+  const rowsD=[['Coefficient G',nfx(k.G.g,2)+' W/m3.K ('+k.G.src+')'],['Volume chauffé (V)',k.surf?nfx(k.vol)+' m3 ('+nfx(k.surf)+' m2 × '+nfx(NDD_HSP,1)+' m)':'à renseigner'],
+    ['Calcul',k.surf?`${nfx(k.G.g,2)} × ${nfx(k.vol)} × ${nfx(k.dT)} = ${nfx(k.dep_w)} W`:'surface à renseigner']];
+  rowsD.forEach(r=>{ doc.setFont('helvetica','normal'); doc.setTextColor(...MUTED); doc.setFontSize(8.5); doc.text(r[0],M,y); doc.setTextColor(...NAVY); doc.setFont('helvetica','bold'); doc.text(r[1],M+42,y); y+=5; });
+  y+=1; doc.setFillColor(...NAVY); doc.roundedRect(M,y,W-2*M,11,2,2,'F'); doc.setTextColor(255,255,255); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.text('Déperditions à la température de base',M+5,y+7.2);
+  doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text(k.surf?nfx(k.besoin,1)+' kW':'—',W-M-5,y+7.8,{align:'right'}); y+=17;
+  titre(4,'Pompe à chaleur retenue');
+  const pac=[d.marque,d.modele].filter(Boolean).join(' ');
+  doc.setFillColor(...SOFT); doc.roundedRect(M,y-3,W-2*M,22,2,2,'F');
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text('PUISSANCE CALORIFIQUE NOMINALE CONSEILLÉE',M+5,y+2.5); doc.text('TAUX DE COUVERTURE DES DÉPERDITIONS',W/2+4,y+2.5);
+  doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(...GREEN); doc.text(k.kw?k.kw+' kW':'—',M+5,y+12);
+  doc.setTextColor(...NAVY); doc.text(k.couverture?nfx(k.couverture*100)+' %':'—',W/2+4,y+12);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(pac?'Matériel : '+pac:'Gamme du commerce, à choisir parmi 8 / 10 / 12 / 14 / 16 kW',M+5,y+16.8); y+=25;
+  const elec = !k.kw ? '' : k.compteur==='Triphasé' ? 'Triphasé : adapté' : k.kw>=14 ? 'Monophasé : abonnement 12 kVA minimum conseillé (ou passage en triphasé)' : k.compteur==='Monophasé' ? 'Monophasé : adapté (9 kVA minimum conseillé)' : 'à vérifier (mono ou triphasé)';
+  grille([['Régime d’eau de chauffage',k.regime.t+' ('+k.regime.txt+')'],['Type de PAC',k.regime.type],['Alimentation électrique',elec],['Eau chaude sanitaire','ballon '+k.ballon+(k.pers?' pour '+k.pers+' occupant(s)':'')]]);
+  if(k.trop){ doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(180,83,9); doc.text('Déperditions supérieures à 16 kW : prévoir un appoint ou une étude complémentaire.',M,y-2); y+=5; }
+  // réserves + signature
+  if(y>262){ doc.addPage(); y=20; } else y=Math.max(y,252);
+  doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M,y,W-M,y); y+=5;
+  doc.setFont('helvetica','normal'); doc.setFontSize(7.2); doc.setTextColor(...MUTED);
+  const src=['Sources : fiche client Sayor Groupe', x.adresse?'Base Adresse Nationale':'', x.alt!=null?'altimétrie IGN':'', x.dpe?'base DPE de l’ADEME':''].filter(Boolean).join(', ')+'.';
+  doc.text(doc.splitTextToSize(src+' Dimensionnement établi selon une méthode simplifiée (coefficient volumique G, températures de base NF EN 12831). La puissance de la PAC est choisie pour couvrir les déperditions du logement à la température de base ; elle est confirmée par l’installateur après visite technique.',W-2*M-60),M,y+1);
+  doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(...NAVY); doc.text('Établie par Sayor Groupe',W-M,y+1,{align:'right'});
+  doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED); doc.text('Cachet et signature',W-M,y+5.5,{align:'right'});
+  doc.setDrawColor(...LINE); doc.roundedRect(W-M-52,y+8,52,18,2,2);
+  doc.setFontSize(7); const np=doc.getNumberOfPages(); for(let i=1;i<=np;i++){ doc.setPage(i); doc.setFontSize(7); doc.setTextColor(...MUTED); doc.text(ref+' · page '+i+'/'+np,W/2,291,{align:'center'}); }
+  return {doc, ref, k};
+}
+async function lancerNDD(btn){
+  if(!cur) return;
+  const d={...readForm(), id:cur.id}; const lab=btn.textContent;
+  btn.disabled=true; btn.textContent='Recherche des données de la maison…';
+  try{
+    let x=d.ndd; const cle=[d.client?.adresse,d.client?.cp,d.client?.ville].join('|');
+    if(!x || x.cle!==cle){ x={...(await nddChercher(d)), cle}; d.ndd=x; if(cur.id){ window.SAYOR_WRITE([{op:'update',col:'dossiers',id:cur.id,data:{ndd:x}}]).catch(()=>{}); cur.orig.ndd=x; } }
+    btn.textContent='Création du PDF…';
+    const {doc,ref}=await nddPDF(d, cur.id);
+    const nom='NDD '+fullName(d)+'.pdf';
+    doc.save(nom);
+    toast('Note de dimensionnement créée'+(x.dpe?' (DPE trouvé : étiquette '+x.dpe.etiquette+')':' (pas de DPE trouvé pour cette adresse)'),5000);
+    if(cur.id && S.canWrite){ // rangée aussi dans les documents du dossier
+      const data=doc.output('datauristring').split(',')[1], id=cur.id;
+      gs('docUpload',{dossierId:id, nom:fullName(d), name:nom, mime:'application/pdf', data}).then(r=>db.collection('documents').add({dossierId:id, type:'Note de dimensionnement', nom:r.name||nom, fileId:r.fileId, url:r.url||'', taille:r.size||0, mime:'application/pdf', at:new Date().toISOString(), by:S.me.id||null}).then(()=>{ if(cur?.id===id) renderDocs(id); })).catch(()=>{});
+    }
+  }catch(e){ toast('Note non créée : '+(e.message||e),6000); }
+  btn.disabled=false; btn.textContent=lab;
 }
 
 /* ---- Lots CEE : dépôt toutes les 2 semaines, AAF ~11 jours après, virement la semaine suivante ---- */
@@ -1034,7 +1192,7 @@ const TABS = [['dashboard','Accueil','home'],['dossiers','Dossiers','folder'],['
 
 function renderNav(){
   if(isRegie()){
-    $('#side').innerHTML = `<div class="brand"><div class="brand-mark">S</div><div><b>Sayor Groupe</b><span>Espace partenaire · ${esc(S.me.regie)}</span></div></div>`+
+    $('#side').innerHTML = `<div class="brand"><div class="brand-mark"><img src="logo-mark.png" alt="Sayor Groupe" width="24" height="38"></div><div><b>Sayor Groupe</b><span>Espace partenaire · ${esc(S.me.regie)}</span></div></div>`+
       VIEWS_R.map(([k,l,i])=>`<button class="nav-btn" data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')+
       `<div class="side-foot">Connecté : <b>${esc(S.me.name||'')}</b>${window.SAYOR_VERSION?`<div class="small muted" style="margin-top:2px">Version du ${window.SAYOR_VERSION}</div>`:''}</div>`;
     $('#tabbar').innerHTML = VIEWS_R.map(([k,l,i])=>`<button data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${k==='dossiers'?'Dossiers':k==='parametres'?'Compte':k==='planning'?'Planning':'Accueil'}</button>`).join('');
@@ -1042,7 +1200,7 @@ function renderNav(){
     return;
   }
   const nR = autoRappels().length + S.rappels.filter(r=>!r.fait).length;
-  $('#side').innerHTML = `<div class="brand"><div class="brand-mark">S</div><div><b>Sayor Groupe</b><span>CRM · PAC BAR-TH-171</span></div></div>`+
+  $('#side').innerHTML = `<div class="brand"><div class="brand-mark"><img src="logo-mark.png" alt="Sayor Groupe" width="24" height="38"></div><div><b>Sayor Groupe</b><span>CRM · PAC BAR-TH-171</span></div></div>`+
     VIEWS.map(([k,l,i])=>`<button class="nav-btn" data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${l}${k==='rappels'&&nR?`<span class="nav-count">${nR}</span>`:''}</button>`).join('')+
     `<div class="side-foot">${S.me.id? 'Connecté : <b>'+esc(nameOf(S.me.id))+'</b>':'Non connecté'}</div>`;
   const plusActive = !['dashboard','dossiers','planning','finances'].includes(S.view);
@@ -1264,7 +1422,7 @@ function openDossier(id){
       <fieldset ${ro}><legend>PAC et installation</legend><div class="fg">
         <div class="f c2"><label for="f-marque">Marque PAC</label>${selAdd('f-marque','marque',C.marques,o.marque,'marque')}</div>
         <div class="f c2"><label for="f-modele">Modèle (facultatif)</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele)}"></div>
-        <div class="f c4"><div class="pac-tip" id="pac-tip"></div></div>
+        <div class="f c4"><div class="pac-tip" id="pac-tip"></div>${cur?.id||true?`<button type="button" class="btn ndd-btn" id="ndd-btn">📄 Note de dimensionnement (PDF)</button>`:''}</div>
         ${stockPick(o,d)}
         <div class="f"><label for="f-mat">Matériel TTC (€)</label><input class="inp num" id="f-mat" data-f="materiel" inputmode="decimal" value="${o.materiel??''}"></div>
         <div class="f"><label for="f-pose">Pose TTC (€)</label><input class="inp num" id="f-pose" data-f="pose" inputmode="decimal" value="${o.pose??''}"></div>
@@ -1327,6 +1485,7 @@ function openDossier(id){
     const setSel=(id,val)=>{ const sel=$('#'+id); if(!val||!sel) return; if(![...sel.options].some(op=>op.value===val)) sel.add(new Option(val,val)); sel.value=val; };
     setSel('f-four',x.fournisseur); setSel('f-marque',x.marque); if(x.modele) $('#f-modele').value=x.modele; $('#f-mat').value=x.montant??''; updCalc(); });
   $('#rac-all')?.addEventListener('click',()=>{ $('#f-racp').value=$('#f-rac').value; updCalc(); });
+  $('#ndd-btn')?.addEventListener('click',e=>lancerNDD(e.currentTarget));
   $('#f-infos-c')?.addEventListener('change',e=>{ const h=$('#f-infenv'); h.value=e.target.checked?TODAY():''; $('#f-infos-t').textContent=e.target.checked?'Envoyées le '+fmtDate(h.value,{day:'2-digit',month:'2-digit'}):'Pas encore envoyées'; });
   $('#f-ceest')?.addEventListener('change',e=>{ const dd=$('#f-depd'); if(!dd) return; if(e.target.value==='Dossier déposé' && !dd.value) dd.value=TODAY(); if(e.target.value==='En attente') dd.value=''; });
   form.addEventListener('change',updCalc); form.addEventListener('input',e=>{ if(NUM_FIELDS.has(e.target.dataset.f)) updCalc(); });
@@ -1664,7 +1823,7 @@ function vStock(v){
 }
 
 /* ============ Documents clients ============ */
-const DOC_TYPES = ['Avis d’impôt','Taxe foncière','Pièce d’identité','Devis','AH','Facture','Photos','Autre'];
+const DOC_TYPES = ['Avis d’impôt','Taxe foncière','Pièce d’identité','Devis','AH','Facture','Note de dimensionnement','Photos','Autre'];
 const DOC_ESSENTIELS = ['Avis d’impôt','Taxe foncière','Pièce d’identité','Devis','AH','Facture'];
 function docKind(x){ const m=String(x.mime||''), n=String(x.nom||'').toLowerCase(); if(m.indexOf('pdf')>-1 || n.slice(-4)==='.pdf') return 'PDF'; if(m.indexOf('image/')===0) return 'IMG'; return 'DOC'; }
 const fmtSize = n => !n ? '' : n<1024*1024 ? Math.max(1,Math.round(n/1024))+' Ko' : (n/1048576).toFixed(1).replace('.',',')+' Mo';
