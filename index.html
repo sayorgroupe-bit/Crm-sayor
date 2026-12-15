@@ -1002,7 +1002,9 @@ async function nddChercher(d){
       urls.push(base+'&geo_distance='+encodeURIComponent(out.lon+','+out.lat+',30'));
     }
     for(const u of urls){
-      try{ const r=await js(u); const l=(r.results||[]).map(lire).filter(x=>x.etiquette).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; if(l){ out.dpe=l; break; } }catch(e){}
+      const num=(String(out.adresse||c.adresse||'').match(/^\s*(\d+)/)||[])[1];
+      const memeMaison=x=>!num || !x.adresse || (String(x.adresse).match(/^\s*(\d+)/)||[])[1]===num; // pas le DPE du voisin
+      try{ const r=await js(u); const l=(r.results||[]).map(lire).filter(x=>x.etiquette && memeMaison(x)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; if(l){ out.dpe=l; break; } }catch(e){}
     }
   }
   return out;
