@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "12/12 23h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "15/12 10h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -494,6 +494,7 @@ body .lg-brand .brand-mark{background:linear-gradient(135deg,var(--accent),var(-
 .lots{align-items:start}
 .lot-sec{font-size:18px;margin:26px 0 12px;font-weight:700}
 .lot-dts{line-height:1.35}
+.infos-chk{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;cursor:pointer}.infos-chk input{width:20px;height:20px;accent-color:var(--accent)}
 .lot-move{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .lot-move select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);max-width:110px}
 .lot-histo{margin-top:18px;padding:14px 16px}.lot-histo>summary{cursor:pointer;list-style:none}.lot-histo details>summary{cursor:pointer;list-style:none}.lot-histo details>.lot-row{padding-left:22px}
@@ -614,6 +615,8 @@ summary.lot-row::-webkit-details-marker,.lot-histo>summary::-webkit-details-mark
       var statut = o.data.statut !== undefined ? o.data.statut : avant.statut;
       var date = o.data.datePose !== undefined ? o.data.datePose : avant.datePose;
       if (statut === 'Annulé' && date) o.data.datePose = '';
+      // date de pose changée : les infos client sont à renvoyer au sous-traitant
+      if (o.data.datePose !== undefined && avant.datePose && o.data.datePose !== avant.datePose && avant.infosEnvoyees && (o.data.infosEnvoyees === undefined || o.data.infosEnvoyees === avant.infosEnvoyees)) o.data.infosEnvoyees = '';
       // passage en « Dossier déposé » : on note le jour du dépôt (sert à ranger le dossier dans son lot CEE)
       var cs = o.data.ceeStatut;
       if (cs !== undefined && cs !== avant.ceeStatut) {
@@ -1196,20 +1199,20 @@ function renderDList(){
     $('#dtb').innerHTML=`<tr><td colspan="10">${e}</td></tr>`; $('#dcards').innerHTML=e; return; }
   const cat=(c,st,m)=>`<span class="chipcat">${dotC(c)}<span class="${st==='Payé'?'paid':'muted'}">${esc(st||'—')}</span></span>`;
   $('#dtb').innerHTML = list.map(d=>{ const mg=margePrev(d); return `<tr data-open="${d.id}">
-    <td class="client-cell"><b>${esc(fullName(d))}</b>${dupTag(d)}${blTag(d)}<span class="small muted">${esc([d.client?.cp,d.client?.ville].filter(Boolean).join(' '))}${d.occupant==='locataire'?' · Locataire':''}</span></td>
+    <td class="client-cell"><b>${esc(fullName(d))}</b>${dupTag(d)}${blTag(d)}${infosTag(d)}<span class="small muted">${esc([d.client?.cp,d.client?.ville].filter(Boolean).join(' '))}${d.occupant==='locataire'?' · Locataire':''}</span></td>
     <td>${badge(d.statut)}</td><td class="num">${d.datePose?fmtDate(d.datePose,{day:'2-digit',month:'2-digit',year:'numeric'}):'<span class="muted">À planifier</span>'}</td>
     <td>${d.regie?`<span class="tag">Régie</span> ${esc(d.regie)}`:esc(d.commercial||'—')}</td><td>${esc(d.poseur||'—')}</td><td>${esc(d.marque||'—')}</td>
     <td>${cat(d.ceeCouleur,d.ceeStatut)}</td><td>${cat(d.mprCouleur,d.mprStatut)}</td>
     <td class="r num">${eur(caPrev(d))}</td><td class="r num ${mg<0?'neg':''}">${eur(mg)}</td></tr>`; }).join('');
   $('#dcards').innerHTML = list.map(d=>`<div class="dcard" data-open="${d.id}">
-    <div class="l1"><div><b>${esc(fullName(d))}</b>${dupTag(d)}${blTag(d)}<div class="small muted">${esc([d.client?.cp,d.client?.ville].filter(Boolean).join(' '))}</div></div>${badge(d.statut)}</div>
+    <div class="l1"><div><b>${esc(fullName(d))}</b>${dupTag(d)}${blTag(d)}${infosTag(d)}<div class="small muted">${esc([d.client?.cp,d.client?.ville].filter(Boolean).join(' '))}</div></div>${badge(d.statut)}</div>
     <div class="l2"><span>${ic('cal','style="width:14px;height:14px;vertical-align:-2px"')} ${d.datePose?fmtDate(d.datePose):'À planifier'}</span><span>${d.regie?'Régie '+esc(d.regie):esc(d.commercial||'—')}</span>${d.poseur?`<span>${esc(d.poseur)}</span>`:''}
     <span class="chipcat">CEE ${dotC(d.ceeCouleur)} ${esc(d.ceeStatut||'—')}</span><span class="chipcat">MPR ${dotC(d.mprCouleur)} ${esc(d.mprStatut||'—')}</span><span class="num">Marge ${eur(margePrev(d))}</span></div></div>`).join('');
 }
 
 /* ============ Fiche dossier ============ */
 const PERSON = [['nom','Nom'],['prenom','Prénom'],['adresse','Adresse','c2'],['cp','CP'],['ville','Ville'],['tel','Téléphone'],['email','Email']];
-const LABELS = { occupant:'Type d’occupant', statut:'Statut', datePose:'Date de pose', commercial:'Commercial', fournisseur:'Fournisseur', marque:'Marque PAC', modele:'Modèle PAC',
+const LABELS = { infosEnvoyees:'Infos client envoyées', dateDepotCEE:'Déposé le', lotCEE:'Lot CEE', occupant:'Type d’occupant', statut:'Statut', datePose:'Date de pose', commercial:'Commercial', fournisseur:'Fournisseur', marque:'Marque PAC', modele:'Modèle PAC',
   materiel:'Matériel TTC', pose:'Pose TTC', poseur:'Poseur', frais:'Frais supplémentaires', fraisDetail:'Détail des frais', ceeCouleur:'Couleur CEE', ceeStatut:'CEE',
   mprCouleur:'Couleur MPR', mprStatut:'MPR', ceeReel:'Montant CEE réel', mprReel:'Montant MPR réel', rac:'Reste à charge client', racPaye:'RAC déjà payé', bonusApporteur:'Bonus apporteur MPR', commission:'Commission commerciale CEE', apporteur2:'Apporteur supplémentaire', commission2:'Commission apporteur supplémentaire', regie:'Régie', regieMontant:'Commission régie CEE', regieMontantMPR:'Commission régie MPR', stockId:'Matériel pris dans le stock', notes:'Notes', infos:'Informations dossier', 'proprietaire.infos':'Propriétaire — infos MPR' };
 PERSON.forEach(([k,l])=>{ LABELS['client.'+k]=l; LABELS['proprietaire.'+k]='Propriétaire — '+l.toLowerCase(); });
@@ -1253,6 +1256,9 @@ function openDossier(id){
       <fieldset ${ro}><legend>Suivi</legend><div class="fg">
         <div class="f c2"><label for="f-statut">Statut</label><select class="inp" id="f-statut" data-f="statut">${STATUTS.map(s=>`<option ${s===o.statut?'selected':''}>${s}</option>`).join('')}</select></div>
         <div class="f c2"><label for="f-date">Date de pose</label><input class="inp" type="date" id="f-date" data-f="datePose" value="${esc(o.datePose)}"><span class="hint">Une date de pose place le dossier dans le planning.</span></div>
+        <div class="f c2"><label>Infos client au sous-traitant</label><input type="hidden" id="f-infenv" data-f="infosEnvoyees" value="${esc(o.infosEnvoyees||'')}">
+          <label class="chk infos-chk"><input type="checkbox" id="f-infos-c" ${o.infosEnvoyees?'checked':''}> <span id="f-infos-t">${o.infosEnvoyees?'Envoyées le '+fmtDate(o.infosEnvoyees,{day:'2-digit',month:'2-digit'}):'Pas encore envoyées'}</span></label>
+          <span class="hint">Mail automatique dès la « Pose fixée », puis rappel chaque matin tant que ce n’est pas coché.</span></div>
         <div class="f c2"><label for="f-com">Commercial</label>${selAdd('f-com','commercial',C.commerciaux.map(c=>c.nom),o.commercial,'commercial')}</div>
         <div class="f c2"><label for="f-four">Fournisseur</label>${selAdd('f-four','fournisseur',C.fournisseurs.map(c=>c.nom),o.fournisseur,'fournisseur')}</div>
       </div></fieldset>
@@ -1323,6 +1329,7 @@ function openDossier(id){
     const setSel=(id,val)=>{ const sel=$('#'+id); if(!val||!sel) return; if(![...sel.options].some(op=>op.value===val)) sel.add(new Option(val,val)); sel.value=val; };
     setSel('f-four',x.fournisseur); setSel('f-marque',x.marque); if(x.modele) $('#f-modele').value=x.modele; $('#f-mat').value=x.montant??''; updCalc(); });
   $('#rac-all')?.addEventListener('click',()=>{ $('#f-racp').value=$('#f-rac').value; updCalc(); });
+  $('#f-infos-c')?.addEventListener('change',e=>{ const h=$('#f-infenv'); h.value=e.target.checked?TODAY():''; $('#f-infos-t').textContent=e.target.checked?'Envoyées le '+fmtDate(h.value,{day:'2-digit',month:'2-digit'}):'Pas encore envoyées'; });
   $('#f-ceest')?.addEventListener('change',e=>{ const dd=$('#f-depd'); if(!dd) return; if(e.target.value==='Dossier déposé' && !dd.value) dd.value=TODAY(); if(e.target.value==='En attente') dd.value=''; });
   form.addEventListener('change',updCalc); form.addEventListener('input',e=>{ if(NUM_FIELDS.has(e.target.dataset.f)) updCalc(); });
   $$('[data-add]',form).forEach(b=>b.onclick=()=>{ const row=form.querySelector(`[data-addrow="${b.dataset.target}"]`); row.hidden=!row.hidden; if(!row.hidden) row.querySelector('input').focus(); });
@@ -1866,6 +1873,8 @@ function bindDup(d){
 /* ============ Bon de livraison : manque tant que le fournisseur ou la marque de PAC n'est pas renseigné ============ */
 const manqueBL = d => !!d.datePose && !['Installé','Annulé','En attente'].includes(d.statut) && (!d.fournisseur || !d.marque);
 const blTag = d => (!isRegie() && manqueBL(d)) ? ` <span class="tag" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">Manque BL</span>` : '';
+const infosAEnvoyer = d => d.statut==='Pose fixée' && !!d.datePose && !d.infosEnvoyees;
+const infosTag = d => (!isRegie() && infosAEnvoyer(d)) ? ` <span class="tag" style="background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)">Infos à envoyer</span>` : '';
 const blOk = d => !S.fBL || (S.fBL==='manque' ? manqueBL(d) : !manqueBL(d) && d.statut!=='Annulé');
 /* ============ Lien direct vers un dossier (#dossier-ID, utilisé dans les mails) ============ */
 function openFromHash(){
@@ -1928,6 +1937,14 @@ async function migrationLots2(){
     if(LOT_3011.includes(d.id)) ops.push({op:'update',col:'dossiers',id:d.id,data:{dateDepotCEE:'2026-11-30',lotCEE:''}});
     if(LOT_1412.includes(d.id)) ops.push({op:'update',col:'dossiers',id:d.id,data:{dateDepotCEE:'2026-12-11',lotCEE:''}}); }
   try{ if(ops.length) await window.SAYOR_WRITE(ops); S.cfg.migrLots2=true; await saveCfg(); }catch(e){ migrLots2=false; }
+}
+const INFOS_PAS_ENVOYEES=['5mfgi1svp0vx1zjcg7q6','djnimeyh54vntqak4e6m','x1sk5wbdjdxdxbpacvo7','qgowqz7w3nk9q0isyfe7']; // Sonnenmoser, Ghrab Triki, Duquenne, Nassar
+let migrInfos=false;
+async function migrationInfos(){
+  if(migrInfos || !S.loaded || !S.canWrite || isRegie() || S.cfg.migrInfos || !window.SAYOR_WRITE) return;
+  migrInfos=true;
+  const ops=S.dossiers.filter(d=>d.statut==='Pose fixée' && d.datePose && !d.infosEnvoyees && !INFOS_PAS_ENVOYEES.includes(d.id)).map(d=>({op:'update',col:'dossiers',id:d.id,data:{infosEnvoyees:'2026-12-15'}}));
+  try{ for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12)); S.cfg.migrInfos=true; await saveCfg(); }catch(e){ migrInfos=false; }
 }
 async function nettoieAnnules(){
   if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && isRegie())) return;
@@ -2126,6 +2143,7 @@ function autoRappels(){
   const out=[]; const today=TODAY(); const in7=ymd(new Date(Date.now()+7*864e5));
   S.dossiers.filter(actif).forEach(d=>{ const n=fullName(d);
     if(d.statut==='À confirmer') out.push({cat:'Dossiers à confirmer',txt:`Confirmer le dossier ${n}`,id:d.id,c:'var(--s-aconf)'});
+    if(infosAEnvoyer(d)) out.push({cat:'Infos client à envoyer',txt:`${n} : envoyer les infos client à ${d.poseur||'au sous-traitant'} (pose le ${fmtDate(d.datePose,{day:'2-digit',month:'2-digit'})})`,id:d.id,c:'var(--bad)'});
     if(manqueBL(d)) out.push({cat:'BL à faire',txt:`${n} : faire le BL (${!d.fournisseur&&!d.marque?'fournisseur et marque PAC':!d.fournisseur?'fournisseur':'marque PAC'} à renseigner)`,id:d.id,c:'var(--warn)'});
     { const dl=dupsOf(d); if(dl.length && (d.regie || dl.every(x=>!x.regie && x.id<d.id))) out.push({cat:'Doublons possibles',txt:`${n}${d.regie?' ('+d.regie+')':''} : même client qu’un autre dossier`,id:d.id,c:'var(--bad)'}); }
     if(d.statut==='Docs reçus') out.push({cat:'Docs reçus : pose à placer',txt:`${n}${d.regie?' ('+d.regie+')':''} : documents reçus, placer la pose`,id:d.id,c:'var(--s-drecus)'});
@@ -2355,7 +2373,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||''}; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); await migrationLots(); migrationLots2(); },1500); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); await migrationLots(); await migrationLots2(); migrationInfos(); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists) S.cfg=mergeCfg(s.data()); refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
