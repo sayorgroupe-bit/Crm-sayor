@@ -1051,7 +1051,7 @@ async function nddPDF(d, id){
     ['Année de construction',k.an||'non renseignée'],['Niveaux',t.niveaux||''],['Chauffage actuel',t.chauffage||''],['Émetteurs',[t.emetteurs,t.radiateurs?t.radiateurs+' radiateurs':''].filter(Boolean).join(', ')],
     ['Occupants',k.pers||''],['Compteur électrique',[k.compteur,k.kva?k.kva+' kVA':''].filter(Boolean).join(', ')]]);
   if(x.dpe){ doc.setFillColor(...SOFT); doc.roundedRect(M,y-4,W-2*M,11,2,2,'F'); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...NAVY);
-    doc.text(doc.splitTextToSize(`DPE ADEME n° ${x.dpe.num} du ${fmtDate(String(x.dpe.date).slice(0,10),{day:'2-digit',month:'2-digit',year:'numeric'})} : étiquette énergie ${x.dpe.etiquette}${x.dpe.ges?', GES '+x.dpe.ges:''}${x.dpe.annee?', construction '+x.dpe.annee:''}${x.dpe.surface?', '+nfx(x.dpe.surface)+' m2':''}${x.dpe.energie?', chauffage '+x.dpe.energie.toLowerCase():''}.`,W-2*M-6),M+3,y+1.6); y+=13; }
+    doc.text(doc.splitTextToSize(`${x.dpe.num?'DPE ADEME n° '+x.dpe.num:'DPE du logement'+(x.dpe.src?' ('+x.dpe.src+')':'')}${x.dpe.date?' du '+fmtDate(String(x.dpe.date).slice(0,10),{day:'2-digit',month:'2-digit',year:'numeric'}):''} : étiquette énergie ${x.dpe.etiquette}${x.dpe.ges?', GES '+x.dpe.ges:''}${x.dpe.annee?', construction '+x.dpe.annee:''}${x.dpe.surface?', '+nfx(x.dpe.surface)+' m2':''}${x.dpe.energie?', chauffage '+x.dpe.energie.toLowerCase():''}.`,W-2*M-6),M+3,y+1.6); y+=13; }
   titre(2,'Données climatiques');
   grille([['Département',k.dep||'?'],['Zone climatique',k.zone],['Altitude du logement',k.alt!=null?nfx(k.alt)+' m':'non disponible'],
     ['Température de base',`${nfx(k.tbase)} °C`+(corrAlt(k.alt)?` (${nfx(k.tb0)} °C, altitude ${nfx(corrAlt(k.alt))} °C)`:'')],['Température intérieure',NDD_TINT+' °C'],['Écart de température',nfx(k.dT)+' K']],3);
@@ -1070,18 +1070,18 @@ async function nddPDF(d, id){
   doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(...GREEN); doc.text(k.kw?k.kw+' kW':'—',M+5,y+12);
   doc.setTextColor(...NAVY); doc.text(k.couverture?nfx(k.couverture*100)+' %':'—',W/2+4,y+12);
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(pac?'Matériel : '+pac:'Gamme du commerce, à choisir parmi 8 / 10 / 12 / 14 / 16 kW',M+5,y+16.8); y+=25;
-  const elec = !k.kw ? '' : k.compteur==='Triphasé' ? 'Triphasé : adapté' : k.kw>=14 ? 'Monophasé : abonnement 12 kVA minimum conseillé (ou passage en triphasé)' : k.compteur==='Monophasé' ? 'Monophasé : adapté (9 kVA minimum conseillé)' : 'à vérifier (mono ou triphasé)';
+  const elec = !k.kw ? '' : k.compteur==='Triphasé' ? 'Triphasé : adapté' : k.kw>=14 ? 'Monophasé : 12 kVA minimum conseillé' : k.compteur==='Monophasé' ? 'Monophasé : adapté (9 kVA minimum conseillé)' : 'à vérifier (mono ou triphasé)';
   grille([['Régime d’eau de chauffage',k.regime.t+' ('+k.regime.txt+')'],['Type de PAC',k.regime.type],['Alimentation électrique',elec],['Eau chaude sanitaire','ballon '+k.ballon+(k.pers?' pour '+k.pers+' occupant(s)':'')]]);
   if(k.trop){ doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(180,83,9); doc.text('Déperditions supérieures à 16 kW : prévoir un appoint ou une étude complémentaire.',M,y-2); y+=5; }
   // réserves + signature
-  if(y>262){ doc.addPage(); y=20; } else y=Math.max(y,252);
+  if(y>265){ doc.addPage(); y=20; } else y=Math.max(y,252);
   doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M,y,W-M,y); y+=5;
   doc.setFont('helvetica','normal'); doc.setFontSize(7.2); doc.setTextColor(...MUTED);
-  const src=['Sources : fiche client Sayor Groupe', x.adresse?'Base Adresse Nationale':'', x.alt!=null?'altimétrie IGN':'', x.dpe?'base DPE de l’ADEME':''].filter(Boolean).join(', ')+'.';
+  const src=['Sources : fiche client Sayor Groupe', x.adresse?'Base Adresse Nationale':'', x.alt!=null?(x.altSrc||'altimétrie IGN'):'', x.dpe?(x.dpe.src||'base DPE de l’ADEME'):''].filter(Boolean).join(', ')+'.';
   doc.text(doc.splitTextToSize(src+' Dimensionnement établi selon une méthode simplifiée (coefficient volumique G, températures de base NF EN 12831). La puissance de la PAC est choisie pour couvrir les déperditions du logement à la température de base ; elle est confirmée par l’installateur après visite technique.',W-2*M-60),M,y+1);
   doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(...NAVY); doc.text('Établie par Sayor Groupe',W-M,y+1,{align:'right'});
   doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED); doc.text('Cachet et signature',W-M,y+5.5,{align:'right'});
-  doc.setDrawColor(...LINE); doc.roundedRect(W-M-52,y+8,52,18,2,2);
+  doc.setDrawColor(...LINE); doc.roundedRect(W-M-52,y+8,52,15,2,2);
   doc.setFontSize(7); const np=doc.getNumberOfPages(); for(let i=1;i<=np;i++){ doc.setPage(i); doc.setFontSize(7); doc.setTextColor(...MUTED); doc.text(ref+' · page '+i+'/'+np,W/2,291,{align:'center'}); }
   return {doc, ref, k};
 }
