@@ -1091,7 +1091,7 @@ async function lancerNDD(btn){
   btn.disabled=true; btn.textContent='Recherche des données de la maison…';
   try{
     let x=d.ndd; const cle=[d.client?.adresse,d.client?.cp,d.client?.ville].join('|');
-    if(!x || x.cle!==cle){ x={...(await nddChercher(d)), cle}; d.ndd=x; if(cur.id){ window.SAYOR_WRITE([{op:'update',col:'dossiers',id:cur.id,data:{ndd:x}}]).catch(()=>{}); cur.orig.ndd=x; } }
+    if(!x || x.cle!==cle || x.v!==2){ x={...(await nddChercher(d)), cle, v:2}; d.ndd=x; if(cur.id){ window.SAYOR_WRITE([{op:'update',col:'dossiers',id:cur.id,data:{ndd:x}}]).catch(()=>{}); cur.orig.ndd=x; } }
     // résultat hors gamme (> 16 kW) : on suppose une erreur de saisie, pas de note incohérente
     let k=nddCalc(d);
     if(k.trop && x.dpe?.surface && x.dpe.surface<k.surf){ const d2=JSON.parse(JSON.stringify(d)); d2.tech={...(d2.tech||{}), surface:x.dpe.surface}; d2.__surfDPE=true; const k2=nddCalc(d2); if(!k2.trop){ Object.assign(d,{tech:d2.tech,__surfDPE:true}); k=k2; } }
