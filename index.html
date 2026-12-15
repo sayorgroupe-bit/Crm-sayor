@@ -943,7 +943,7 @@ function texteSousTraitant(d){
   const c=d.client||{}, t=d.tech||{}, p=pacConseil(d);
   const jours=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'], mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   const jl=s=>{ const [Y,M,D]=String(s).split('-').map(Number); const dt=new Date(Date.UTC(Y,M-1,D,12)); return jours[dt.getUTCDay()]+' '+D+' '+mois[M-1]; };
-  const pac=[d.marque,d.modele].filter(Boolean).join(' ') || (p.kw?`${p.kw} kW${p.compteur?' '+p.compteur.toLowerCase():''} (puissance conseillée)`:'puissance à confirmer');
+  const pac=[d.marque,d.modele].filter(Boolean).join(' ') || (p.kw&&!p.trop?`${p.kw} kW${p.compteur?' '+p.compteur.toLowerCase():''} (puissance conseillée)`:'puissance à confirmer');
   const L=[['Client',[String(c.nom||'').toUpperCase(),c.prenom].filter(Boolean).join(' ')],['Adresse',c.adresse],['Ville',[c.cp,c.ville].filter(Boolean).join(' ')],['Téléphone',c.tel],['Date de pose',d.datePose?jl(d.datePose):''],
     ['Logement',[t.typeLogement,t.surface?t.surface+' m²':'',t.anneeConstruction?'construit en '+t.anneeConstruction:'',t.niveaux?t.niveaux+' niveau(x)':''].filter(Boolean).join(', ')],
     ['Chauffage actuel',t.chauffage],['Émetteurs',[t.emetteurs,t.radiateurs].filter(Boolean).join(', ')],['Eau chaude',t.eauChaude],['Compteur',[t.compteur,t.kva?t.kva+' kVA':''].filter(Boolean).join(', ')],['PAC',pac]];
