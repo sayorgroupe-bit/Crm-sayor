@@ -924,10 +924,13 @@ const margePrev = d => caPrev(d) - (actif(d)?couts(d):0);
 const PAC_KW=[8,10,12,14,16];
 const TBASE={H1:-9,H2:-6,H3:-3};
 function pacConseil(d){
-  const k=nddCalc(d), r={compteur:k.compteur, zone:k.zone, manque:[]};
-  if(!k.surf) r.manque.push('surface');
+  const t=d?.tech||{}, surf=n0(t.surface), z=zoneOf(d)||'H1', an=n0(t.anneeConstruction);
+  const G = !an ? 1.2 : an<1975 ? 1.4 : an<1990 ? 1.0 : an<2005 ? 0.8 : 0.65;
+  const r={compteur:t.compteur||'', zone:z, manque:[]};
+  if(!surf){ r.manque.push('surface'); }
   if(!r.compteur) r.manque.push('compteur');
-  if(k.surf){ r.besoin=Math.round(k.besoin*10)/10; r.kw=k.kw; r.trop=k.trop; r.anneeInconnue=!k.an; r.tbase=k.tbase; }
+  if(surf){ const besoin=G*surf*2.5*(19-TBASE[z])/1000; r.besoin=Math.round(besoin*10)/10;
+    r.kw = PAC_KW.find(k=>k>=besoin) || 16; r.trop = besoin>16.8; r.anneeInconnue=!an; }
   return r;
 }
 function pacTexte(d){
@@ -935,7 +938,7 @@ function pacTexte(d){
   const kw=p.kw?`PAC ${p.kw} kW`:'Puissance à définir';
   const ph=p.compteur?p.compteur.toLowerCase():'';
   const bits=[`<b>${kw}${ph?' · '+ph:''}</b>`];
-  if(p.kw) bits.push(`besoin estimé ${String(p.besoin).replace('.',',')} kW à ${p.tbase} °C${p.anneeInconnue?', année de construction inconnue':''}`);
+  if(p.kw) bits.push(`besoin estimé ${String(p.besoin).replace('.',',')} kW (zone ${p.zone}${p.anneeInconnue?', année de construction inconnue':''})`);
   if(p.trop) bits.push('besoin au-dessus de 16 kW : à vérifier (appoint ou 2 PAC)');
   if(p.compteur==='Monophasé' && p.kw>=14) bits.push('vérifier l’abonnement (12 kVA conseillé)');
   if(p.manque.length) bits.push(`à confirmer avec ${qui} : ${p.manque.map(m=>m==='surface'?'surface chauffée':'compteur mono ou triphasé').join(' et ')}`);
