@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "15/12 18h45";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "16/12 13h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -497,6 +497,7 @@ body .lg-brand .brand-mark{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10)}
 .lot-sec{font-size:18px;margin:26px 0 12px;font-weight:700}
 .lot-dts{line-height:1.35}
 .ndd-btn{margin-top:10px}
+body.secr .fin{display:none!important}
 .copie-ov{position:fixed;inset:0;background:rgba(10,30,40,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
 .copie-box{background:var(--surface,#fff);border-radius:16px;padding:18px;width:min(560px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .copie-box h3{margin:0 0 10px;font-size:17px}
@@ -688,7 +689,7 @@ summary.lot-row::-webkit-details-marker,.lot-histo>summary::-webkit-details-mark
     can: function () { return Promise.resolve(true); },
     id: function () { return Promise.resolve(me && me.id); },
     name: function () { return Promise.resolve(me ? me.nom : ''); },
-    me: function () { return Promise.resolve({ id: me && me.id, name: me ? me.nom : '', regie: (me && me.regie) || '', email: null, isOwner: !!(me && me.admin), canEdit: true, avatarUrl: '', color: '#0E6A87' }); },
+    me: function () { return Promise.resolve({ id: me && me.id, name: me ? me.nom : '', regie: (me && me.regie) || '', secr: !!(me && me.secretariat), email: null, isOwner: !!(me && me.admin), canEdit: true, avatarUrl: '', color: '#0E6A87' }); },
     profiles: function (ids) {
       var out = {}; [].concat(ids).forEach(function (id) { var u = users.filter(function (x) { return x.id === id; })[0]; out[id] = { id: id, name: u ? u.nom : '', avatarUrl: '', color: '#0E6A87', email: null, isMe: !!(me && id === me.id), guest: false }; });
       return Promise.resolve(out);
@@ -755,12 +756,12 @@ summary.lot-row::-webkit-details-marker,.lot-histo>summary::-webkit-details-mark
       function draw(list) {
         box.innerHTML = '<div class="panel-head"><h2>Comptes d’accès au site</h2><button class="btn sm" type="button" id="acc-out">Se déconnecter</button></div>'
           + '<p class="small muted" style="margin-top:0">Connecté en tant que <b>' + esc(me.nom) + '</b> (' + esc(me.identifiant) + ')' + (me.admin ? ' · administrateur' : '') + '.</p>'
-          + '<div class="list">' + list.map(function (u) { return '<div class="li" style="cursor:default"><div class="grow"><div class="t">' + esc(u.nom) + '</div><div class="small muted">Identifiant : ' + esc(u.identifiant) + (u.admin ? ' · administrateur' : '') + (u.regie ? ' · régie ' + esc(u.regie) : '') + '</div></div>'
+          + '<div class="list">' + list.map(function (u) { return '<div class="li" style="cursor:default"><div class="grow"><div class="t">' + esc(u.nom) + '</div><div class="small muted">Identifiant : ' + esc(u.identifiant) + (u.secretariat ? ' · secrétariat' : '') + (u.admin ? ' · administrateur' : '') + (u.regie ? ' · régie ' + esc(u.regie) : '') + '</div></div>'
             + (me.admin && u.id !== me.id ? '<button class="btn sm ghost" type="button" data-deluser="' + esc(u.id) + '">Supprimer</button>' : (u.id === me.id ? '<span class="tag">Vous</span>' : '')) + '</div>'; }).join('') + '</div>'
           + (me.admin ? '<form id="acc-add" class="fg" style="margin-top:14px"><div class="f"><label for="acc-nom">Nom</label><input class="inp" id="acc-nom" required placeholder="Ex. : EITHAN"></div>'
             + '<div class="f"><label for="acc-id">Identifiant</label><input class="inp" id="acc-id" required autocapitalize="none" autocorrect="off"></div>'
             + '<div class="f"><label for="acc-pw">Mot de passe (6 caractères min.)</label><input class="inp" id="acc-pw" required></div>'
-            + '<div class="f"><label for="acc-role">Accès</label><select class="inp" id="acc-role"><option value="">Équipe Sayor</option><option value="admin">Équipe Sayor + administrateur</option>' + regies.map(function (r) { return '<option value="R:' + esc(r) + '">Régie ' + esc(r) + ' (ses dossiers seulement)</option>'; }).join('') + '</select></div>'
+            + '<div class="f"><label for="acc-role">Accès</label><select class="inp" id="acc-role"><option value="">Équipe Sayor</option><option value="admin">Équipe Sayor + administrateur</option><option value="secretariat">Secrétariat (dossiers, planning, SAV, sans les montants)</option>' + regies.map(function (r) { return '<option value="R:' + esc(r) + '">Régie ' + esc(r) + ' (ses dossiers seulement)</option>'; }).join('') + '</select></div>'
             + '<div class="f c4"><button class="btn primary" type="submit">Créer le compte</button><span class="small" id="acc-msg"></span></div></form>' : '')
           + '<form id="acc-pwd" class="fg" style="margin-top:14px"><div class="f"><label for="pw-old">Mot de passe actuel</label><input class="inp" type="password" id="pw-old" required autocomplete="current-password"></div>'
           + '<div class="f"><label for="pw-new">Nouveau mot de passe</label><input class="inp" type="password" id="pw-new" required autocomplete="new-password"></div>'
@@ -776,7 +777,7 @@ summary.lot-row::-webkit-details-marker,.lot-histo>summary::-webkit-details-mark
         if (add) add.addEventListener('submit', function (e) {
           e.preventDefault(); var m = box.querySelector('#acc-msg'); m.textContent = 'Création…'; m.className = 'small muted';
           var role = add.querySelector('#acc-role').value;
-          call('addUser', { nom: add.querySelector('#acc-nom').value, identifiant: add.querySelector('#acc-id').value, password: add.querySelector('#acc-pw').value, admin: role === 'admin', regie: role.indexOf('R:') === 0 ? role.slice(2) : '' })
+          call('addUser', { nom: add.querySelector('#acc-nom').value, identifiant: add.querySelector('#acc-id').value, password: add.querySelector('#acc-pw').value, admin: role === 'admin', role: role === 'secretariat' ? 'secretariat' : '', regie: role.indexOf('R:') === 0 ? role.slice(2) : '' })
             .then(function () { load(); }, function (err) { m.className = 'small neg'; m.textContent = err.message; });
         });
         var pw = box.querySelector('#acc-pwd');
@@ -1237,6 +1238,15 @@ function renderNav(){
     const fab=$('#fab'); fab.innerHTML=ic('plus'); fab.hidden = !['dashboard','dossiers','planning'].includes(S.view);
     return;
   }
+  if(isSecr()){
+    const VS=VIEWS.filter(([k])=>VIEWS_S.includes(k)).map(x=>x[0]==='parametres'?['parametres','Mon compte','gear']:x);
+    $('#side').innerHTML = `<div class="brand"><div class="brand-mark"><img src="logo-mark.png" alt="Sayor Groupe" width="24" height="38"></div><div><b>Sayor Groupe</b><span>Secrétariat</span></div></div>`+
+      VS.map(([k,l,i])=>`<button class="nav-btn" data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')+
+      `<div class="side-foot">Connecté : <b>${esc(S.me.name||'')}</b></div>`;
+    $('#tabbar').innerHTML = VS.map(([k,l,i])=>`<button data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${k==='parametres'?'Compte':l}</button>`).join('');
+    const fab=$('#fab'); fab.innerHTML=ic('plus'); fab.hidden = !['dossiers','planning'].includes(S.view);
+    return;
+  }
   const nR = autoRappels().length + S.rappels.filter(r=>!r.fait).length;
   $('#side').innerHTML = `<div class="brand"><div class="brand-mark"><img src="logo-mark.png" alt="Sayor Groupe" width="24" height="38"></div><div><b>Sayor Groupe</b><span>CRM · PAC BAR-TH-171</span></div></div>`+
     VIEWS.map(([k,l,i])=>`<button class="nav-btn" data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i)}${l}${k==='rappels'&&nR?`<span class="nav-count">${nR}</span>`:''}</button>`).join('')+
@@ -1266,6 +1276,7 @@ function renderBanner(){
 function renderView(){
   const v=$('#view');
   if(isRegie()){ ({dashboard:vRDash,dossiers:vRDossiers,planning:vPlanning,parametres:vRCompte}[S.view]||vRDash)(v); return; }
+  if(isSecr()){ if(!VIEWS_S.includes(S.view)) S.view='dossiers'; if(S.view==='parametres'){ vSCompte(v); return; } }
   const fn = {dashboard:vDashboard,dossiers:vDossiers,planning:vPlanning,fournisseurs:()=>vEntites('fournisseur'),frais:vFrais,stock:vStock,poseurs:()=>vEntites('poseur'),commerciaux:()=>vEntites('commercial'),regies:()=>vEntites('regie'),finances:vFinances,tresorerie:vTresorerie,sav:vSAV,rappels:vRappels,parametres:vParametres,plus:vPlus}[S.view]||vDashboard;
   fn(v);
 }
@@ -1352,12 +1363,12 @@ function vDossiers(v){
   <div class="toolbar">
     <label class="search">${ic('search')}<input id="q" type="search" placeholder="Rechercher un client, une ville, un téléphone…" value="${esc(S.q)}" autocomplete="off"></label><button type="button" class="btn ftog-m" id="fTog" aria-expanded="false">Filtres${[S.fCom,S.fReg,S.fPay,S.fBL].filter(Boolean).length?' ('+[S.fCom,S.fReg,S.fPay,S.fBL].filter(Boolean).length+')':''}</button>
     <select id="fCom" class="inp" aria-label="Commercial"><option value="">Tous les commerciaux</option>${coms.map(c=>`<option ${S.fCom===c?'selected':''}>${esc(c)}</option>`).join('')}</select>${S.cfg.regies.length?`<select id="fReg" class="inp" aria-label="Régie"><option value="">Toutes les régies</option><option value="*" ${S.fReg==='*'?'selected':''}>Dossiers des régies</option><option value="-" ${S.fReg==='-'?'selected':''}>Hors régies</option>${S.cfg.regies.map(r=>`<option value="${esc(r.nom)}" ${S.fReg===r.nom?'selected':''}>Régie ${esc(r.nom)}</option>`).join('')}</select>`:''}
-    <select id="fPay" class="inp" aria-label="Paiement CEE"><option value="">Paiement CEE : tous</option><option value="np" ${S.fPay==='np'?'selected':''}>Installés · CEE pas encore payé</option><option value="dep" ${S.fPay==='dep'?'selected':''}>… dont dossier déposé</option><option value="nondep" ${S.fPay==='nondep'?'selected':''}>… dont pas encore déposé</option></select>
+    <select id="fPay" class="inp fin" aria-label="Paiement CEE"><option value="">Paiement CEE : tous</option><option value="np" ${S.fPay==='np'?'selected':''}>Installés · CEE pas encore payé</option><option value="dep" ${S.fPay==='dep'?'selected':''}>… dont dossier déposé</option><option value="nondep" ${S.fPay==='nondep'?'selected':''}>… dont pas encore déposé</option></select>
     <select id="fBL" class="inp" aria-label="Bon de livraison"><option value="">BL : tous</option><option value="manque" ${S.fBL==='manque'?'selected':''}>Manque le BL</option><option value="ok" ${S.fBL==='ok'?'selected':''}>BL fait</option></select>
   </div>
   <div class="chips" id="chips"></div>
-  <div id="paysum"></div>
-  <div class="table-wrap dossiers"><table><thead><tr><th>Client</th><th>Statut</th><th>Date de pose</th><th>Commercial</th><th>Poseur</th><th>PAC</th><th>CEE</th><th>MPR</th><th class="r">CA prévu</th><th class="r">Marge</th></tr></thead><tbody id="dtb"></tbody></table></div>
+  <div id="paysum" class="fin"></div>
+  <div class="table-wrap dossiers"><table><thead><tr><th>Client</th><th>Statut</th><th>Date de pose</th><th>Commercial</th><th>Poseur</th><th>PAC</th><th>CEE</th><th>MPR</th><th class="r fin">CA prévu</th><th class="r fin">Marge</th></tr></thead><tbody id="dtb"></tbody></table></div>
   <div class="cards" id="dcards"></div>`;
   $('#q').addEventListener('input',e=>{ S.q=e.target.value; renderDList(); });
   $('#fCom').addEventListener('change',e=>{ S.fCom=e.target.value; renderDList(); });
@@ -1397,11 +1408,11 @@ function renderDList(){
     <td>${badge(d.statut)}</td><td class="num">${d.datePose?fmtDate(d.datePose,{day:'2-digit',month:'2-digit',year:'numeric'}):'<span class="muted">À planifier</span>'}</td>
     <td>${d.regie?`<span class="tag">Régie</span> ${esc(d.regie)}`:esc(d.commercial||'—')}</td><td>${esc(d.poseur||'—')}</td><td>${esc(d.marque||'—')}</td>
     <td>${cat(d.ceeCouleur,d.ceeStatut)}</td><td>${cat(d.mprCouleur,d.mprStatut)}</td>
-    <td class="r num">${eur(caPrev(d))}</td><td class="r num ${mg<0?'neg':''}">${eur(mg)}</td></tr>`; }).join('');
+    <td class="r num fin">${eur(caPrev(d))}</td><td class="r num fin ${mg<0?'neg':''}">${eur(mg)}</td></tr>`; }).join('');
   $('#dcards').innerHTML = list.map(d=>`<div class="dcard" data-open="${d.id}">
     <div class="l1"><div><b>${esc(fullName(d))}</b>${dupTag(d)}${blTag(d)}${infosTag(d)}<div class="small muted">${esc([d.client?.cp,d.client?.ville].filter(Boolean).join(' '))}</div></div>${badge(d.statut)}</div>
     <div class="l2"><span>${ic('cal','style="width:14px;height:14px;vertical-align:-2px"')} ${d.datePose?fmtDate(d.datePose):'À planifier'}</span><span>${d.regie?'Régie '+esc(d.regie):esc(d.commercial||'—')}</span>${d.poseur?`<span>${esc(d.poseur)}</span>`:''}
-    <span class="chipcat">CEE ${dotC(d.ceeCouleur)} ${esc(d.ceeStatut||'—')}</span><span class="chipcat">MPR ${dotC(d.mprCouleur)} ${esc(d.mprStatut||'—')}</span><span class="num">Marge ${eur(margePrev(d))}</span></div></div>`).join('');
+    <span class="chipcat">CEE ${dotC(d.ceeCouleur)} ${esc(d.ceeStatut||'—')}</span><span class="chipcat">MPR ${dotC(d.mprCouleur)} ${esc(d.mprStatut||'—')}</span><span class="num fin">Marge ${eur(margePrev(d))}</span></div></div>`).join('');
 }
 
 /* ============ Fiche dossier ============ */
@@ -1432,7 +1443,7 @@ function openDossier(id){
   $('#sheet').innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="Dossier">
     <div class="sheet-head"><button class="btn ghost" id="sh-close" aria-label="Fermer">${ic('x')}</button><h2 id="sh-title">${d?esc(fullName(d)):'Nouveau dossier'}</h2>${d?badge(d.statut):''}${d&&d.client&&d.client.tel?`<a class="btn sm call-m" href="tel:${esc(String(d.client.tel).replace(/\s/g,''))}">Appeler</a>`:''}</div>
     <form class="sheet-body" id="dform" autocomplete="off">${dupAlert(d)}
-      ${d?`<div class="summary" id="sum"></div>`:''}
+      ${d?`<div class="summary fin" id="sum"></div>`:''}
       <fieldset ${ro}><legend>Occupant</legend>
         <div class="toggle" role="radiogroup" aria-label="Type d’occupant">
           <label><input type="radio" name="occupant" value="proprietaire" ${!loc?'checked':''}>Propriétaire-occupant</label>
@@ -1462,36 +1473,36 @@ function openDossier(id){
         <div class="f c2"><label for="f-modele">Modèle (facultatif)</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele)}"></div>
         <div class="f c4"><div class="pac-tip" id="pac-tip"></div>${cur?.id||true?`<button type="button" class="btn ndd-btn" id="ndd-btn">📄 Note de dimensionnement (PDF)</button>`:''}</div>
         ${stockPick(o,d)}
-        <div class="f"><label for="f-mat">Matériel TTC (€)</label><input class="inp num" id="f-mat" data-f="materiel" inputmode="decimal" value="${o.materiel??''}"></div>
-        <div class="f"><label for="f-pose">Pose TTC (€)</label><input class="inp num" id="f-pose" data-f="pose" inputmode="decimal" value="${o.pose??''}"></div>
+        <div class="fin f"><label for="f-mat">Matériel TTC (€)</label><input class="inp num" id="f-mat" data-f="materiel" inputmode="decimal" value="${o.materiel??''}"></div>
+        <div class="fin f"><label for="f-pose">Pose TTC (€)</label><input class="inp num" id="f-pose" data-f="pose" inputmode="decimal" value="${o.pose??''}"></div>
         <div class="f c2"><label for="f-poseur">Poseur</label>${selAdd('f-poseur','poseur',C.poseurs.map(c=>c.nom),o.poseur,'poseur')}</div>
-        <div class="f"><label for="f-frais">Frais supplémentaires (€)</label><input class="inp num" id="f-frais" data-f="frais" inputmode="decimal" value="${o.frais??''}"></div>
+        <div class="fin f"><label for="f-frais">Frais supplémentaires (€)</label><input class="inp num" id="f-frais" data-f="frais" inputmode="decimal" value="${o.frais??''}"></div>
         ${d&&n0(d.materiel)&&d.fournisseur&&!d.stockId&&!S.stock.some(x=>x.origineId===d.id)?`<div class="f c4"><label class="small" style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" id="f-tostock" style="margin-top:3px"> <span>Mettre en stock la PAC déjà commandée (${esc(d.marque||'PAC')}${d.modele?' '+esc(d.modele):''} · ${esc(d.fournisseur)} · ${eur(d.materiel)})<span class="hint" style="display:block;font-weight:400">À cocher si le client annule ou si la PAC ne sera pas posée chez lui. Elle reste comptée chez le fournisseur et pourra être réutilisée sur un autre dossier.</span></span></label></div>`:''}
         ${d&&S.stock.some(x=>x.origineId===d.id)?`<div class="f c4"><span class="hint">La PAC commandée pour ce dossier est dans le stock.</span></div>`:''}
-        ${d&&fraisLies(d)?`<div class="f c4"><span class="hint">Frais divers rattachés à ce dossier : <b>${eur(fraisLies(d))}</b> (inclus dans les coûts, à gérer dans Frais divers).</span></div>`:''}
-        <div class="f c4"><label for="f-fraisd">Détail des frais</label><input class="inp" id="f-fraisd" data-f="fraisDetail" value="${esc(o.fraisDetail)}" placeholder="Ex. : déplacement + modification installation"></div>
+        ${d&&fraisLies(d)?`<div class="f c4 fin"><span class="hint">Frais divers rattachés à ce dossier : <b>${eur(fraisLies(d))}</b> (inclus dans les coûts, à gérer dans Frais divers).</span></div>`:''}
+        <div class="fin f c4"><label for="f-fraisd">Détail des frais</label><input class="inp" id="f-fraisd" data-f="fraisDetail" value="${esc(o.fraisDetail)}" placeholder="Ex. : déplacement + modification installation"></div>
       </div></fieldset>
       <fieldset ${ro}><legend>CEE</legend><div class="fg">
         <div class="f c4"><label>Couleur CEE</label>${colorPick('ceeCouleur',o.ceeCouleur)}</div>
         <div class="f c2"><label for="f-ceest">Statut CEE</label><select class="inp" id="f-ceest" data-f="ceeStatut">${CEE_STATUTS.map(s=>`<option ${s===o.ceeStatut?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div class="f c2"><label for="f-ceer">Montant CEE réel (€)</label><input class="inp num" id="f-ceer" data-f="ceeReel" inputmode="decimal" value="${o.ceeReel??''}" placeholder="Vide = barème automatique"></div>
-        <div class="f c4"><span class="calc" id="cee-calc"></span></div>
-        <div class="f c4"><div class="g26" id="g26"></div></div>
+        <div class="fin f c2"><label for="f-ceer">Montant CEE réel (€)</label><input class="inp num" id="f-ceer" data-f="ceeReel" inputmode="decimal" value="${o.ceeReel??''}" placeholder="Vide = barème automatique"></div>
+        <div class="f c4 fin"><span class="calc" id="cee-calc"></span></div>
+        <div class="f c4 fin"><div class="g26" id="g26"></div></div>
         <div class="f c2"><label for="f-depd">Déposé le</label><input class="inp" type="date" id="f-depd" data-f="dateDepotCEE" value="${esc(o.dateDepotCEE||'')}"></div>
         <div class="f c2"><label for="f-lot">Lot de dépôt CEE</label><select class="inp" id="f-lot" data-f="lotCEE">${lotOptions(o)}</select><span class="hint" id="lot-hint"></span></div>
       </div></fieldset>
       <fieldset ${ro}><legend>MaPrimeRénov’</legend><p class="hint" style="margin:0 0 10px">MaPrimeRénov’ est arrêtée depuis le 10/12/2026 : seuls les dossiers dont la demande est faite (Demande faite, Accord, Payé) comptent dans le CA.</p><div class="fg">
         <div class="f c4"><label>Couleur MPR</label>${colorPick('mprCouleur',o.mprCouleur)}</div>
         <div class="f c2"><label for="f-mprst">Statut MPR</label><select class="inp" id="f-mprst" data-f="mprStatut">${MPR_STATUTS.map(s=>`<option ${s===o.mprStatut?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div class="f c2"><label for="f-mprr">Montant MPR réel (€)</label><input class="inp num" id="f-mprr" data-f="mprReel" inputmode="decimal" value="${o.mprReel??''}" placeholder="Vide = barème automatique"></div>
-        <div class="f c4"><span class="calc" id="mpr-calc"></span></div>
+        <div class="fin f c2"><label for="f-mprr">Montant MPR réel (€)</label><input class="inp num" id="f-mprr" data-f="mprReel" inputmode="decimal" value="${o.mprReel??''}" placeholder="Vide = barème automatique"></div>
+        <div class="f c4 fin"><span class="calc" id="mpr-calc"></span></div>
       </div></fieldset>
-      <fieldset ${ro}><legend>Reste à charge client</legend><div class="fg">
+      <fieldset class="fin" ${ro}><legend>Reste à charge client</legend><div class="fg">
         <div class="f"><label for="f-rac">Reste à charge (€)</label><input class="inp num" id="f-rac" data-f="rac" inputmode="decimal" value="${o.rac??''}" placeholder="0"></div>
         <div class="f"><label for="f-racp">Déjà payé par le client (€)</label><input class="inp num" id="f-racp" data-f="racPaye" inputmode="decimal" value="${o.racPaye??''}" placeholder="0"></div>
         <div class="f c2" style="justify-content:flex-end"><button type="button" class="btn sm" id="rac-all">Tout est payé</button><span class="calc" id="rac-calc"></span></div>
       </div></fieldset>
-      <fieldset ${ro}><legend>Rémunérations</legend><div class="fg">
+      <fieldset class="fin" ${ro}><legend>Rémunérations</legend><div class="fg">
         <div class="f c2"><label for="f-comm">Commission commerciale (€)</label><input class="inp num" id="f-comm" data-f="commission" inputmode="decimal" value="${o.commission??''}"><span class="hint" id="comm-hint">Acquise quand le dossier est installé.</span></div>
         <div class="f c2"><label for="f-app2">Apporteur supplémentaire</label>${selAdd('f-app2','apporteur2',C.commerciaux.map(c=>c.nom),o.apporteur2,'commercial')}<span class="hint">Facultatif. Ex. : EITHAN sur un dossier de CANO.</span></div>
         <div class="f c2"><label for="f-regie">Régie</label>${selAdd('f-regie','regie',C.regies.map(c=>c.nom),o.regie,'regie')}<span class="hint">${o.regie&&o.createdBy&&S.membres[o.createdBy]?'Dossier saisi par la régie.':'Facultatif : dossier apporté par une régie.'}</span></div>
@@ -1502,7 +1513,7 @@ function openDossier(id){
       </div></fieldset>
       <fieldset ${ro}><legend>Notes</legend><textarea class="inp" id="f-notes" data-f="notes" rows="3">${esc(o.notes)}</textarea></fieldset>
       ${d?`<fieldset><legend>Historique des modifications</legend><div class="hist" id="hist"><div class="muted small">Chargement…</div></div></fieldset>`:''}
-      ${d&&S.canWrite?`<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn danger sm" id="del">Supprimer ce dossier</button><span id="del-confirm" hidden><span class="small">Suppression définitive ?</span> <button type="button" class="btn danger sm" id="del-yes">Oui, supprimer</button> <button type="button" class="btn sm" id="del-no">Non</button></span></div>`:''}
+      ${d&&S.canWrite&&!isSecr()?`<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn danger sm" id="del">Supprimer ce dossier</button><span id="del-confirm" hidden><span class="small">Suppression définitive ?</span> <button type="button" class="btn danger sm" id="del-yes">Oui, supprimer</button> <button type="button" class="btn sm" id="del-no">Non</button></span></div>`:''}
     </form>
     <div class="sheet-foot"><span class="msg muted" id="sh-msg"></span><button class="btn" id="sh-cancel">Fermer</button>${S.canWrite?`<button type="submit" form="dform" class="btn primary" id="sh-save">Enregistrer</button>`:''}</div>
   </div>`;
@@ -1533,7 +1544,7 @@ function openDossier(id){
       const val = what==='marque'? inp.value.trim() : v;
       addRef(what,val); if(![...sel.options].some(o=>o.value===val)) sel.add(new Option(val,val)); sel.value=val; sel.dispatchEvent(new Event('change',{bubbles:true})); inp.value=''; row.hidden=true; };
     btn.onclick=add; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } }; });
-  if(d && S.canWrite){ $('#del').onclick=()=>{ $('#del-confirm').hidden=false; }; $('#del-no').onclick=()=>{ $('#del-confirm').hidden=true; };
+  if(d && S.canWrite && $('#del')){ $('#del').onclick=()=>{ $('#del-confirm').hidden=false; }; $('#del-no').onclick=()=>{ $('#del-confirm').hidden=true; };
     $('#del-yes').onclick=async()=>{ try{ await db.collection('dossiers').doc(d.id).delete(); toast('Dossier supprimé'); closeSheet(); }catch(e){ $('#sh-msg').textContent='Suppression impossible : '+(e.message||e.code); } }; }
   updCalc();
   if(d){ loadHistory(d.id); renderDocs(d.id); }
@@ -1800,6 +1811,7 @@ const stockLib = x => [x.marque||'PAC', x.modele].filter(Boolean).join(' ');
 const stockDosName = id => { const d=S.dossiers.find(x=>x.id===id); return d?fullName(d):'dossier supprimé'; };
 const stockVal = () => S.stock.filter(x=>x.statut!=='Utilisé').reduce((a,x)=>a+n0(x.montant),0);
 function stockPick(o,d){
+  if(isSecr()) return '';
   const items=S.stock.filter(x=>x.statut!=='Utilisé' || x.id===o.stockId);
   if(!items.length) return '';
   return `<div class="f c4"><label for="f-stock">PAC prise dans le stock ?</label><select class="inp" id="f-stock" data-f="stockId"><option value="">Non : matériel commandé pour ce dossier</option>${items.map(x=>`<option value="${x.id}" ${x.id===o.stockId?'selected':''}>${esc(stockLib(x))} · ${esc(x.fournisseur||'—')} · ${eur(x.montant)}${x.lieu?' · chez '+esc(x.lieu):''}</option>`).join('')}</select><span class="hint">Avec une PAC du stock, le matériel n’est pas recompté chez le fournisseur (il l’est déjà dans le stock).</span></div>`;
@@ -2096,7 +2108,7 @@ let annulesNettoyes=false;
 // une seule fois : fin du MPR (sauf demandes faites), bonus MPR retirés, grille régies sur les poses à partir du 11/12, régie renommée
 let migr26=false;
 async function migration2026(){
-  if(migr26 || !S.loaded || !S.canWrite || isRegie() || S.cfg.migr2026 || !window.SAYOR_WRITE) return;
+  if(migr26 || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migr2026 || !window.SAYOR_WRITE) return;
   migr26=true;
   const OLD='ISRAËL COHEN', NEW='ÉTANCHE ET TOIT', ops=[];
   for(const d of S.dossiers){ const up={};
@@ -2120,7 +2132,7 @@ const aafDuLot = D => Object.prototype.hasOwnProperty.call(AAF_HIST,D) ? AAF_HIS
 // une seule fois : AAF déjà reçues -> lots historiques ; dossiers déjà déposés sans date -> date estimée
 let migrLots=false;
 async function migrationLots(){
-  if(migrLots || !S.loaded || !S.canWrite || isRegie() || S.cfg.migrLots || !S.cfg.migr2026 || !window.SAYOR_WRITE) return;
+  if(migrLots || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrLots || !S.cfg.migr2026 || !window.SAYOR_WRITE) return;
   migrLots=true; const ops=[], vus=new Set();
   for(const [D,h] of Object.entries(AAF_HIST)) for(const id of h.ids){ const d=S.dossiers.find(x=>x.id===id); if(!d) continue; vus.add(id);
     ops.push({op:'update',col:'dossiers',id,data:{lotCEE:D,dateDepotCEE:D,aafRef:h.ref}}); }
@@ -2135,7 +2147,7 @@ const LOT_3011=['ri22ch3ee0lgujm7l8cq','imp-rabatet-sylvie','vghxte6qy2p9a9rvx1t
 const LOT_1412=['imp-blanc-stephane','imp-gunlu-salih','yva9w9573icrcsa1o6d2'];
 let migrLots2=false;
 async function migrationLots2(){
-  if(migrLots2 || !S.loaded || !S.canWrite || isRegie() || S.cfg.migrLots2 || !S.cfg.migrLots || !window.SAYOR_WRITE) return;
+  if(migrLots2 || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrLots2 || !S.cfg.migrLots || !window.SAYOR_WRITE) return;
   migrLots2=true; const ops=[];
   for(const d of S.dossiers){ if(d.ceeStatut!=='Dossier déposé') continue;
     if(LOT_3011.includes(d.id)) ops.push({op:'update',col:'dossiers',id:d.id,data:{dateDepotCEE:'2026-11-30',lotCEE:''}});
@@ -2145,13 +2157,13 @@ async function migrationLots2(){
 const INFOS_PAS_ENVOYEES=['5mfgi1svp0vx1zjcg7q6','djnimeyh54vntqak4e6m','x1sk5wbdjdxdxbpacvo7','qgowqz7w3nk9q0isyfe7']; // Sonnenmoser, Ghrab Triki, Duquenne, Nassar
 let migrInfos=false;
 async function migrationInfos(){
-  if(migrInfos || !S.loaded || !S.canWrite || isRegie() || S.cfg.migrInfos || !window.SAYOR_WRITE) return;
+  if(migrInfos || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrInfos || !window.SAYOR_WRITE) return;
   migrInfos=true;
   const ops=S.dossiers.filter(d=>d.statut==='Pose fixée' && d.datePose && !d.infosEnvoyees && !INFOS_PAS_ENVOYEES.includes(d.id)).map(d=>({op:'update',col:'dossiers',id:d.id,data:{infosEnvoyees:'2026-12-15'}}));
   try{ for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12)); S.cfg.migrInfos=true; await saveCfg(); }catch(e){ migrInfos=false; }
 }
 async function nettoieAnnules(){
-  if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && isRegie())) return;
+  if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && (isRegie() || isSecr()))) return;
   annulesNettoyes=true;
   for(const d of S.dossiers.filter(x=>x.statut==='Annulé' && x.datePose)){
     try{ await db.collection('dossiers').doc(d.id).update({datePose:''}); }catch(e){}
@@ -2161,6 +2173,8 @@ async function nettoieAnnules(){
 /* ============ Régies : stats côté Sayor ============ */
 const REGIE_STATUTS = STATUTS;
 const isRegie = () => !!S.me.regie;
+const isSecr = () => !!S.me.secr; // accès secrétariat : dossiers, planning, SAV, sans les montants
+const VIEWS_S = ['dossiers','planning','sav','parametres'];
 const regieCom = d => n0(d.regieMontant)>0 ? n0(d.regieMontant) : (d.regie && nouveauBareme(d) ? (grille26(d)?.regie||0) : 0);
 const regieCout = d => d.regie ? regieCom(d)+n0(d.regieMontantMPR) : 0;
 function regieStats(r){
@@ -2231,6 +2245,10 @@ function rList(){
   $('#dcards').innerHTML=list.map(d=>`<div class="dcard" data-open="${d.id}"><div class="l1"><div><b>${esc(fullName(d))}</b><div class="small muted">${esc([d.client?.cp,d.client?.ville].filter(Boolean).join(' '))}</div></div>${badge(d.statut)}</div>
     <div class="l2"><span>${ic('cal','style="width:14px;height:14px;vertical-align:-2px"')} ${d.datePose?fmtDate(d.datePose):'Pas de date'}</span><span>${nd(d)}</span></div></div>`).join('');
 }
+function vSCompte(v){
+  v.innerHTML = topBar('Mon compte')+`<div class="panel" id="site-accounts"></div>`;
+  if(window.SAYOR_SITE) window.SAYOR_SITE.renderAccounts($('#site-accounts'));
+}
 function vRCompte(v){
   v.innerHTML = topBar('Mon compte')+`<div class="panel" id="site-accounts"></div>
   <p class="hint" style="margin-top:14px">Espace partenaire de <b>${esc(S.me.regie)}</b>. Pour toute question sur un dossier, contactez Sayor Groupe.</p>`;
@@ -2254,7 +2272,7 @@ function openDossierRegie(id){
       </div></fieldset>
       <fieldset><legend>Informations du dossier</legend><div class="fg">
         <div class="f c4"><label>Couleur du client (catégorie de revenus)</label>${colorPick('couleur',o.ceeCouleur||o.mprCouleur)}<span class="hint">Se remplit toute seule avec le revenu fiscal et le nombre de personnes (rubrique « Logement et foyer »).</span></div>
-        <div class="f c4"><div class="g26" id="g26"></div></div>
+        <div class="f c4 fin"><div class="g26" id="g26"></div></div>
         <div class="f"><label for="f-rac">Reste à charge client (€)</label><input class="inp num" id="f-rac" data-f="rac" inputmode="decimal" value="${o.rac??''}" placeholder="0"><span class="hint">Ce que le client paie lui-même. Laissez vide s’il n’y en a pas.</span></div>
         <div class="f"><label for="f-marque">Marque de PAC souhaitée</label><select class="inp" id="f-marque" data-f="marque"><option value="">Pas de préférence</option>${[...new Set([...(S.cfg.marques||[]),o.marque].filter(Boolean))].map(m=>`<option ${m===o.marque?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
         <div class="f c2"><label for="f-modele">Modèle / puissance</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele||'')}" placeholder="Ex. : 12 kW"></div>
@@ -2575,7 +2593,7 @@ async function init(){
   [db,userNs]=await Promise.all([claude.use('db'),claude.use('user')]);
   if(!db){ S.conn='off'; renderBanner(); return; }
   S.conn='on';
-  if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||''}; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
+  if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||'',secr:!!m.secr}; document.body.classList.toggle('secr',S.me.secr); if(S.me.secr && !VIEWS_S.includes(S.view)) S.view='dossiers'; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
   db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); await migrationLots(); await migrationLots2(); migrationInfos(); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists) S.cfg=mergeCfg(s.data()); refresh(); },err);
