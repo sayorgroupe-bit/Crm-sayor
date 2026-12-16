@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "16/12 13h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "16/12 20h15";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -1100,7 +1100,7 @@ async function nddPDF(d, id){
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(pac?'Matériel : '+pac:'Gamme du commerce, à choisir parmi 8 / 10 / 12 / 14 / 16 kW',M+5,y+16.8); y+=25;
   const elec = !k.kw ? '' : k.compteur==='Triphasé' ? 'Triphasé : adapté' : k.kw>=14 ? 'Monophasé : 12 kVA minimum conseillé' : k.compteur==='Monophasé' ? 'Monophasé : adapté (9 kVA minimum conseillé)' : 'à vérifier (mono ou triphasé)';
   grille([['Régime d’eau de chauffage',k.regime.t+' ('+k.regime.txt+')'],['Type de PAC',k.regime.type],['Alimentation électrique',elec],['Eau chaude sanitaire','ballon '+k.ballon+(k.pers?' pour '+k.pers+' occupant(s)':'')]]);
-  if(k.trop){ doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(180,83,9); doc.text('Déperditions supérieures à 16 kW : prévoir un appoint ou une étude complémentaire.',M,y-2); y+=5; }
+  if(k.trop){ doc.setFillColor(253,236,236); doc.setDrawColor(243,180,180); doc.roundedRect(M,y-5,W-2*M,9,1.5,1.5,'FD'); doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(180,35,24); doc.text(`Déperditions de ${nfx(k.besoin,1)} kW, supérieures à la puissance maximale de la gamme (16 kW) : solution complémentaire à étudier.`,M+3,y+0.8); y+=8; }
   // réserves + signature
   if(y>265){ doc.addPage(); y=20; } else y=Math.max(y,252);
   doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M,y,W-M,y); y+=5;
@@ -1123,14 +1123,11 @@ async function lancerNDD(btn){
     // résultat hors gamme (> 16 kW) : on suppose une erreur de saisie, pas de note incohérente
     let k=nddCalc(d);
     if(k.trop && x.dpe?.surface && x.dpe.surface<k.surf){ const d2=JSON.parse(JSON.stringify(d)); d2.tech={...(d2.tech||{}), surface:x.dpe.surface}; d2.__surfDPE=true; const k2=nddCalc(d2); if(!k2.trop){ Object.assign(d,{tech:d2.tech,__surfDPE:true}); k=k2; } }
-    if(k.trop){ const p=pacConseil(d);
-      toast(`Note non créée : le calcul donne ${nfx(k.besoin,1)} kW, au-dessus de 16 kW. Il y a sûrement une erreur dans la fiche (surface chauffée, année). Corrige puis relance. Conseil classique : PAC ${p.kw||16} kW.`,12000);
-      btn.disabled=false; btn.textContent=lab; return; }
     btn.textContent='Création du PDF…';
     const {doc,ref}=await nddPDF(d, cur.id);
     const nom='NDD '+fullName(d)+'.pdf';
     doc.save(nom);
-    toast('Note de dimensionnement créée'+(x.dpe?' (DPE trouvé : étiquette '+x.dpe.etiquette+')':' (pas de DPE trouvé pour cette adresse)'),5000);
+    if(k.trop) toast(`⚠ Note trop élevée : ${nfx(k.besoin,1)} kW, au-delà de 16 kW. Voir ce qu’on peut faire pour ce dossier.`,9000); else toast('Note de dimensionnement créée'+(x.dpe?' (DPE trouvé : étiquette '+x.dpe.etiquette+')':' (pas de DPE trouvé pour cette adresse)'),5000);
     if(cur.id && S.canWrite){ // rangée aussi dans les documents du dossier
       const data=doc.output('datauristring').split(',')[1], id=cur.id;
       gs('docUpload',{dossierId:id, nom:fullName(d), name:nom, mime:'application/pdf', data}).then(r=>db.collection('documents').add({dossierId:id, type:'Note de dimensionnement', nom:r.name||nom, fileId:r.fileId, url:r.url||'', taille:r.size||0, mime:'application/pdf', at:new Date().toISOString(), by:S.me.id||null}).then(()=>{ if(cur?.id===id) renderDocs(id); })).catch(()=>{});
