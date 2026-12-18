@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "16/12 20h15";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "18/12 11h15";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -2159,6 +2159,30 @@ async function migrationInfos(){
   const ops=S.dossiers.filter(d=>d.statut==='Pose fixée' && d.datePose && !d.infosEnvoyees && !INFOS_PAS_ENVOYEES.includes(d.id)).map(d=>({op:'update',col:'dossiers',id:d.id,data:{infosEnvoyees:'2026-12-15'}}));
   try{ for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12)); S.cfg.migrInfos=true; await saveCfg(); }catch(e){ migrInfos=false; }
 }
+// une seule fois (18/12) : nouvelles commissions Gaëtan Cano et remise MPR sautée pour Étanche et Toit
+let migrCom=false;
+async function migrationCommissions(){
+  if(migrCom || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrCom1812 || !window.SAYOR_WRITE) return;
+  migrCom=true; const ops=[];
+  for(const d of S.dossiers){
+    if(d.statut==='Annulé') continue;
+    // Gaëtan Cano : 1 500 € sur le CEE, 1 000 € sur le MPR seulement si la demande MPR a été faite
+    if(String(d.commercial||'').toUpperCase()==='CANO' && n0(d.commission)>0){
+      const bonus = MPR_DEMANDE.includes(d.mprStatut) ? 1000 : 0;
+      if(n0(d.commission)!==1500 || n0(d.bonusApporteur)!==bonus) ops.push({op:'update',col:'dossiers',id:d.id,data:{commission:1500,bonusApporteur:bonus}});
+    }
+    // Étanche et Toit, ancien accord (2 500 € HT avec MPR / 2 000 € HT si le MPR saute) : MPR sauté
+    if(d.regie==='ÉTANCHE ET TOIT' && n0(d.regieMontantMPR)>0 && !MPR_DEMANDE.includes(d.mprStatut)){
+      if(d.statut==='Installé') ops.push({op:'update',col:'dossiers',id:d.id,data:{regieMontant:2400,regieMontantMPR:0}}); // 2 000 € HT = 2 400 € TTC
+      else ops.push({op:'update',col:'dossiers',id:d.id,data:d.id==='g26a3halsu1oh95x7z0b'?{regieMontantMPR:0}:{regieMontant:null,regieMontantMPR:0}}); // pas encore posé : grille régies (Lambert : commission manuelle)
+    }
+  }
+  try{
+    for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12));
+    S.cfg.commerciaux=(S.cfg.commerciaux||[]).map(c=>String(c.nom).toUpperCase()==='CANO'?{...c,parDossier:1500,bonusMPR:1000}:c);
+    S.cfg.migrCom1812=true; await saveCfg(); toast('Commissions mises à jour ('+ops.length+' dossiers)');
+  }catch(e){ migrCom=false; toast('Mise à jour des commissions interrompue : '+(e.message||e.code)); }
+}
 async function nettoieAnnules(){
   if(annulesNettoyes || !S.canWrite || (typeof isRegie==='function' && (isRegie() || isSecr()))) return;
   annulesNettoyes=true;
@@ -2592,7 +2616,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||'',secr:!!m.secr}; document.body.classList.toggle('secr',S.me.secr); if(S.me.secr && !VIEWS_S.includes(S.view)) S.view='dossiers'; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); await migrationLots(); await migrationLots2(); migrationInfos(); },1500); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ await migration2026(); await migrationLots(); await migrationLots2(); await migrationInfos(); migrationCommissions(); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists) S.cfg=mergeCfg(s.data()); refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
