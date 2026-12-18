@@ -2166,20 +2166,17 @@ async function migrationCommissions(){
   migrCom=true; const ops=[];
   for(const d of S.dossiers){
     if(d.statut==='Annulé') continue;
-    // Gaëtan Cano : 1 500 € sur le CEE, 1 000 € sur le MPR seulement si la demande MPR a été faite
-    if(String(d.commercial||'').toUpperCase()==='CANO' && n0(d.commission)>0){
+    // Gaëtan Cano, dossiers posés avant le 11/12 : 1 500 € sur le CEE, 1 000 € sur le MPR seulement si la demande MPR a été faite (après le 11/12 : on ne touche pas)
+    if(String(d.commercial||'').toUpperCase()==='CANO' && n0(d.commission)>0 && d.datePose && d.datePose<'2026-12-11'){
       const bonus = MPR_DEMANDE.includes(d.mprStatut) ? 1000 : 0;
       if(n0(d.commission)!==1500 || n0(d.bonusApporteur)!==bonus) ops.push({op:'update',col:'dossiers',id:d.id,data:{commission:1500,bonusApporteur:bonus}});
     }
-    // Étanche et Toit, ancien accord (2 500 € HT avec MPR / 2 000 € HT si le MPR saute) : MPR sauté
-    if(d.regie==='ÉTANCHE ET TOIT' && n0(d.regieMontantMPR)>0 && !MPR_DEMANDE.includes(d.mprStatut)){
-      if(d.statut==='Installé') ops.push({op:'update',col:'dossiers',id:d.id,data:{regieMontant:2400,regieMontantMPR:0}}); // 2 000 € HT = 2 400 € TTC
-      else ops.push({op:'update',col:'dossiers',id:d.id,data:d.id==='g26a3halsu1oh95x7z0b'?{regieMontantMPR:0}:{regieMontant:null,regieMontantMPR:0}}); // pas encore posé : grille régies (Lambert : commission manuelle)
-    }
+    // Étanche et Toit, posés avant le 11/12 à 3 000 € TTC (2 500 € HT) : MPR sauté -> 2 400 € TTC (2 000 € HT), plus de MPR
+    if(d.regie==='ÉTANCHE ET TOIT' && d.statut==='Installé' && d.datePose && d.datePose<'2026-12-11' && n0(d.regieMontant)===3000 && !MPR_DEMANDE.includes(d.mprStatut))
+      ops.push({op:'update',col:'dossiers',id:d.id,data:{regieMontant:2400,regieMontantMPR:0}});
   }
   try{
     for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12));
-    S.cfg.commerciaux=(S.cfg.commerciaux||[]).map(c=>String(c.nom).toUpperCase()==='CANO'?{...c,parDossier:1500,bonusMPR:1000}:c);
     S.cfg.migrCom1812=true; await saveCfg(); toast('Commissions mises à jour ('+ops.length+' dossiers)');
   }catch(e){ migrCom=false; toast('Mise à jour des commissions interrompue : '+(e.message||e.code)); }
 }
