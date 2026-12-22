@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "22/12 18h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "22/12 19h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -462,6 +462,7 @@ body .lg-brand .brand-mark{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10)}
   body::before{height:180px}
 }
 /* PAC conseillée */
+.autofill{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}.autofill .small{color:var(--muted)}.inp.auto-rempli{border-color:#e8a33d;box-shadow:0 0 0 2px color-mix(in srgb,#e8a33d 25%,transparent)}
 .pac-tip{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface));border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.5}
 .pac-k{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--accent);margin-right:6px}
 /* trésorerie */
@@ -1480,7 +1481,7 @@ function openDossier(id){
         <div class="fg">${personFields('proprietaire',o.proprietaire)}<div class="f c4"><label for="f-pinfos">Informations pour MaPrimeRénov’</label><textarea class="inp" id="f-pinfos" data-f="proprietaire.infos" rows="2">${esc(o.proprietaire.infos)}</textarea></div></div>
         <p class="hint" style="margin:10px 0 0">Le MPR est rattaché au propriétaire.</p>
       </fieldset>
-      <fieldset ${ro}><legend>Logement et foyer</legend><div class="fg">${techFields(o.tech)}</div></fieldset>
+      <fieldset ${ro}><legend>Logement et foyer</legend>${autoBtn()}<div class="fg">${techFields(o.tech)}</div></fieldset>
       <fieldset ${ro}><legend>Suivi</legend><div class="fg">
         <div class="f c2"><label for="f-statut">Statut</label><select class="inp" id="f-statut" data-f="statut">${STATUTS.map(s=>`<option ${s===o.statut?'selected':''}>${s}</option>`).join('')}</select></div>
         <div class="f c2"><label for="f-date">Date de pose</label><input class="inp" type="date" id="f-date" data-f="datePose" value="${esc(o.datePose)}"><span class="hint">Une date de pose place le dossier dans le planning.</span></div>
@@ -2043,6 +2044,33 @@ function bindCouleurAuto(form, name){
   ['#f-client-cp','#f-tech-rfr','#f-tech-personnes'].forEach(id=>form.querySelector(id)?.addEventListener('input',set));
   form.querySelectorAll(`input[name="${name}"]`).forEach(r=>r.addEventListener('click',()=>{ form.dataset.autoc='0'; }));
 }
+// remplir la fiche depuis l'adresse (DPE ADEME, sinon Go Rénove / BDNB) : seulement les cases vides
+const autoBtn=()=>`<div class="autofill"><button type="button" class="btn sm" data-autofill>🔎 Remplir avec l’adresse (DPE / Go Rénove)</button><span class="small" data-autofill-msg>Complète seulement les cases vides : surface, année, chauffage…</span></div>`;
+function chauffageDe(e){ e=String(e||'').toLowerCase(); if(!e) return ''; if(/fioul/.test(e)) return 'Fioul'; if(/gpl|propane|butane/.test(e)) return 'GPL'; if(/gaz/.test(e)) return 'Gaz';
+  if(/charbon/.test(e)) return 'Charbon'; if(/lectri/.test(e)) return 'Électrique'; if(/bois|granul|bûche|buche|plaquette/.test(e)) return 'Bois'; return 'Autre'; }
+async function remplirAuto(btn){
+  const form=btn.closest('form')||document, v=id=>form.querySelector(id)?.value?.trim()||'', msg=btn.parentElement.querySelector('[data-autofill-msg]');
+  const client={adresse:v('#f-client-adresse'), cp:v('#f-client-cp'), ville:v('#f-client-ville')};
+  if(!client.adresse || !(client.cp||client.ville)){ toast('Mettez d’abord l’adresse, le code postal et la ville du client.'); return; }
+  const lab=btn.textContent; btn.disabled=true; btn.textContent='Recherche en cours…';
+  try{
+    const x=await nddChercher({client}), p=x.dpe||{}, b=x.bdnb||{}, faits=[];
+    const mettre=(k,val,txt)=>{ const el=form.querySelector('#f-tech-'+k); if(!el || el.value || val==null || val==='' || val===0) return;
+      if(el.tagName==='SELECT' && ![...el.options].some(o=>o.value===String(val))) el.add(new Option(val,val));
+      el.value=String(val); el.classList.add('auto-rempli'); el.title='Rempli automatiquement ('+(p.src||'DPE ADEME')+') : à vérifier'; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); faits.push(txt); };
+    mettre('surface', p.surface?Math.round(p.surface):'', 'surface'+(p.surfEstimee?' (estimée)':''));
+    mettre('anneeConstruction', p.annee||b.annee||'', 'année');
+    mettre('chauffage', chauffageDe(p.energie||b.energie), 'chauffage');
+    mettre('niveaux', b.niveaux||'', 'niveaux');
+    if(b.nbLog===1) mettre('typeLogement','Maison individuelle','type de logement');
+    if(cur?.id && x.ban){ const nd={...x, cle:[client.adresse,client.cp,client.ville].join('|'), v:3}; window.SAYOR_WRITE([{op:'update',col:'dossiers',id:cur.id,data:{ndd:nd}}]).catch(()=>{}); if(cur.orig) cur.orig.ndd=nd; }
+    const src=x.dpe?(p.src||'DPE ADEME'+(p.etiquette?' (étiquette '+p.etiquette+')':'')):'';
+    const t=faits.length?`Rempli : ${faits.join(', ')} — source ${src}. Vérifiez les cases en orange, puis enregistrez.`:(x.dpe?'Rien de nouveau : les cases étaient déjà remplies.':'Aucune donnée trouvée pour cette adresse.');
+    if(msg) msg.textContent=t; toast(t,7000);
+  }catch(e){ toast('Recherche impossible : '+(e.message||e)); }
+  btn.disabled=false; btn.textContent=lab;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-autofill]'); if(b){ e.preventDefault(); remplirAuto(b); } });
 function techFields(t){
   t=t||{};
   return TECH.map(([k,l,ty,opts])=>{ const id='f-tech-'+k, v=t[k]??'';
@@ -2331,7 +2359,7 @@ function openDossierRegie(id){
         <div class="fg">${personFields('client',o.client)}<div class="f c4"><label for="f-infos">Informations sur le dossier</label><textarea class="inp" id="f-infos" data-f="infos" rows="2">${esc(o.infos)}</textarea></div></div>
       </fieldset>
       <fieldset id="fs-prop" ${loc?'':'hidden'}><legend>Propriétaire</legend><div class="fg">${personFields('proprietaire',o.proprietaire)}</div></fieldset>
-      <fieldset><legend>Logement et foyer</legend><div class="fg">${techFields(o.tech)}</div></fieldset>
+      <fieldset><legend>Logement et foyer</legend>${autoBtn()}<div class="fg">${techFields(o.tech)}</div></fieldset>
       ${d?`<fieldset><legend>Documents du client</legend><div id="docs"></div></fieldset>`:`<fieldset><legend>Documents du client</legend><p class="hint" style="margin:0">Enregistrez d’abord le dossier : vous pourrez ensuite ajouter l’avis d’impôt, la taxe foncière, la pièce d’identité…</p></fieldset>`}
       <fieldset><legend>Notes</legend><textarea class="inp" id="f-notes" data-f="notes" rows="3">${esc(o.notes)}</textarea></fieldset>
       ${d?`<fieldset><legend>Historique</legend><div class="hist" id="hist"><div class="muted small">Chargement…</div></div></fieldset>`:''}
