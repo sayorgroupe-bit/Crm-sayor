@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "22/12 01h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "22/12 18h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -1035,7 +1035,33 @@ async function nddChercher(d){
       try{ const r=await js(u); const l=(r.results||[]).map(lire).filter(x=>x.etiquette && memeMaison(x)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; if(l){ out.dpe=l; break; } }catch(e){}
     }
   }
+  // pas de DPE (ou DPE sans surface) : base nationale des bâtiments, celle de Go Rénove
+  if(out.ban && (!out.dpe || !out.dpe.surface)){
+    const b=await bdnbChercher(out.ban, js);
+    if(b){ out.bdnb=b; if(!out.dpe) out.dpe=b; else { if(!out.dpe.surface && b.surface){ out.dpe.surface=b.surface; out.dpe.surfEstimee=b.surfEstimee; } if(!out.dpe.annee && b.annee) out.dpe.annee=b.annee; if(!out.dpe.energie && b.energie) out.dpe.energie=b.energie; } }
+  }
   return out;
+}
+// Go Rénove / BDNB (CSTB) : surface, année, chauffage, étiquette DPE du bâtiment, par la clé d'adresse BAN
+function bdnbLire(rows){
+  const r=Array.isArray(rows)?rows[0]:rows; if(!r || typeof r!=='object') return null;
+  const key=(...re)=>{ for(const x of re){ const k=Object.keys(r).find(k=>x.test(k)); if(k && r[k]!=null && r[k]!=='') return r[k]; } return null; };
+  const nbLog=n0(key(/^nb_log$/i,/^nb_log_/i)), niv=n0(key(/^nb_niveau$/i)), emprise=n0(key(/^surface_emprise_sol$/i,/^s_geom_groupe$/i));
+  let surface=n0(key(/^surface_habitable_logement$/i,/^surface_habitable_moyenne/i,/^s_habitable/i,/surface_habitable/i)), surfEstimee=false;
+  if(surface && nbLog>1) surface=Math.round(surface/nbLog);
+  if(!surface && emprise && nbLog<=1){ surface=Math.round(emprise*Math.max(niv,1)*0.8); surfEstimee=true; }
+  if(surface && (surface<25 || surface>600)) surface=0;
+  const an=n0(key(/^annee_construction$/i,/^annee_construction_dpe$/i,/annee_construction/i));
+  const etiq=String(key(/^classe_bilan_dpe$/i,/^classe_conso_energie/i)||'').toUpperCase(); const etiquette=/^[A-G]$/.test(etiq)?etiq:'';
+  const energie=String(key(/^type_energie_chauffage$/i,/energie.*chauffage/i)||'');
+  if(!surface && !an && !etiquette && !energie) return null;
+  return {src:'Go Rénove / BDNB', etiquette, annee:an||null, surface:surface||null, surfEstimee, energie, generateur:String(key(/^type_generateur_chauffage$/i)||''), nbLog:nbLog||null, niveaux:niv||null};
+}
+async function bdnbChercher(ban, js){
+  const u='https://api.bdnb.io/v1/bdnb/donnees/batiment_groupe_complet/adresse?cle_interop_adr=eq.'+encodeURIComponent(ban)+'&limit=1';
+  try{ const b=bdnbLire(await js(u)); if(b) return b; }catch(e){}
+  try{ const r=await window.SAYOR_RUN('api',[window.SAYOR_SITE?.token?.()||'','bdnb',{ban}]); if(r && !r.error) return bdnbLire(r.rows||r); }catch(e){}
+  return null;
 }
 let _jspdf=null, _logo=null;
 function chargerJsPDF(){
@@ -1075,11 +1101,11 @@ async function nddPDF(d, id){
     y+=11; };
   titre(1,'Bénéficiaire et logement');
   grille([['Bénéficiaire',[String(c.nom||'').toUpperCase(),c.prenom].filter(Boolean).join(' ')],['Adresse des travaux',x.adresse||[c.adresse,c.cp,c.ville].filter(Boolean).join(', ')],
-    ['Type de logement',t.typeLogement||'Maison individuelle'],['Surface chauffée',k.surf?nfx(k.surf)+' m2'+(d.__surfDPE?' (surface du DPE)':''):'à renseigner'],
-    ['Année de construction',k.an||'non renseignée'],['Niveaux',t.niveaux||''],['Chauffage actuel',t.chauffage||''],['Émetteurs',[t.emetteurs,t.radiateurs?t.radiateurs+' radiateurs':''].filter(Boolean).join(', ')],
+    ['Type de logement',t.typeLogement||'Maison individuelle'],['Surface chauffée',k.surf?nfx(k.surf)+' m2'+(d.__surfDPE?' (surface du DPE)':(!n0(t.surface)&&x.dpe?.src?' (Go Rénove'+(x.dpe.surfEstimee?', estimée':'')+')':'')):'à renseigner'],
+    ['Année de construction',k.an||'non renseignée'],['Niveaux',t.niveaux||''],['Chauffage actuel',t.chauffage||(x.dpe?.energie?String(x.dpe.energie).replace(/^./,m=>m.toUpperCase()):'')],['Émetteurs',[t.emetteurs,t.radiateurs?t.radiateurs+' radiateurs':''].filter(Boolean).join(', ')],
     ['Occupants',k.pers||''],['Compteur électrique',[k.compteur,k.kva?k.kva+' kVA':''].filter(Boolean).join(', ')]]);
   if(x.dpe){ doc.setFillColor(...SOFT); doc.roundedRect(M,y-4,W-2*M,11,2,2,'F'); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...NAVY);
-    doc.text(doc.splitTextToSize(`${x.dpe.num?'DPE ADEME n° '+x.dpe.num:'DPE du logement'+(x.dpe.src?' ('+x.dpe.src+')':'')}${x.dpe.date?' du '+fmtDate(String(x.dpe.date).slice(0,10),{day:'2-digit',month:'2-digit',year:'numeric'}):''} : étiquette énergie ${x.dpe.etiquette}${x.dpe.ges?', GES '+x.dpe.ges:''}${x.dpe.annee?', construction '+x.dpe.annee:''}${x.dpe.surface?', '+nfx(x.dpe.surface)+' m2':''}${x.dpe.energie?', chauffage '+x.dpe.energie.toLowerCase():''}.`,W-2*M-6),M+3,y+1.6); y+=13; }
+    doc.text(doc.splitTextToSize((x.dpe.num?'DPE ADEME n° '+x.dpe.num:(x.dpe.src&&!x.dpe.etiquette?'Données du bâtiment':'DPE du logement')+(x.dpe.src?' ('+x.dpe.src+')':''))+(x.dpe.date?' du '+fmtDate(String(x.dpe.date).slice(0,10),{day:'2-digit',month:'2-digit',year:'numeric'}):'')+' : '+[x.dpe.etiquette?'étiquette énergie '+x.dpe.etiquette:'', x.dpe.ges?'GES '+x.dpe.ges:'', x.dpe.annee?'construction '+x.dpe.annee:'', x.dpe.surface?nfx(x.dpe.surface)+' m2'+(x.dpe.surfEstimee?' (estimée)':''):'', x.dpe.energie?'chauffage '+String(x.dpe.energie).toLowerCase():''].filter(Boolean).join(', ')+'.',W-2*M-6),M+3,y+1.6); y+=13; }
   titre(2,'Données climatiques');
   grille([['Département',k.dep||'?'],['Zone climatique',k.zone],['Altitude du logement',k.alt!=null?nfx(k.alt)+' m':'non disponible'],
     ['Température de base',`${nfx(k.tbase)} °C`+(corrAlt(k.alt)?` (${nfx(k.tb0)} °C, altitude ${nfx(corrAlt(k.alt))} °C)`:'')],['Température intérieure',NDD_TINT+' °C'],['Écart de température',nfx(k.dT)+' K']],3);
@@ -1119,7 +1145,7 @@ async function lancerNDD(btn){
   btn.disabled=true; btn.textContent='Recherche des données de la maison…';
   try{
     let x=d.ndd; const cle=[d.client?.adresse,d.client?.cp,d.client?.ville].join('|');
-    if(!x || x.cle!==cle || x.v!==2){ x={...(await nddChercher(d)), cle, v:2}; d.ndd=x; if(cur.id){ window.SAYOR_WRITE([{op:'update',col:'dossiers',id:cur.id,data:{ndd:x}}]).catch(()=>{}); cur.orig.ndd=x; } }
+    if(!x || x.cle!==cle || (x.v!==3 && !(x.v===2 && x.dpe))){ x={...(await nddChercher(d)), cle, v:3}; d.ndd=x; if(cur.id){ window.SAYOR_WRITE([{op:'update',col:'dossiers',id:cur.id,data:{ndd:x}}]).catch(()=>{}); cur.orig.ndd=x; } }
     // résultat hors gamme (> 16 kW) : on suppose une erreur de saisie, pas de note incohérente
     let k=nddCalc(d);
     if(k.trop && x.dpe?.surface && x.dpe.surface<k.surf){ const d2=JSON.parse(JSON.stringify(d)); d2.tech={...(d2.tech||{}), surface:x.dpe.surface}; d2.__surfDPE=true; const k2=nddCalc(d2); if(!k2.trop){ Object.assign(d,{tech:d2.tech,__surfDPE:true}); k=k2; } }
@@ -1127,7 +1153,7 @@ async function lancerNDD(btn){
     const {doc,ref}=await nddPDF(d, cur.id);
     const nom='NDD '+fullName(d)+'.pdf';
     doc.save(nom);
-    if(k.trop) toast(`⚠ Note trop élevée : ${nfx(k.besoin,1)} kW, au-delà de 16 kW. Voir ce qu’on peut faire pour ce dossier.`,9000); else toast('Note de dimensionnement créée'+(x.dpe?' (DPE trouvé : étiquette '+x.dpe.etiquette+')':' (pas de DPE trouvé pour cette adresse)'),5000);
+    if(k.trop) toast(`⚠ Note trop élevée : ${nfx(k.besoin,1)} kW, au-delà de 16 kW. Voir ce qu’on peut faire pour ce dossier.`,9000); else toast('Note de dimensionnement créée'+(x.dpe?.src?' (données Go Rénove'+(x.dpe.surfEstimee&&!n0(d.tech?.surface)?' : surface '+nfx(x.dpe.surface)+' m² estimée, à vérifier':'')+')':x.dpe?' (DPE trouvé : étiquette '+x.dpe.etiquette+')':' (aucune donnée trouvée pour cette adresse)'),7000);
     if(cur.id && S.canWrite){ // rangée aussi dans les documents du dossier
       const data=doc.output('datauristring').split(',')[1], id=cur.id;
       gs('docUpload',{dossierId:id, nom:fullName(d), name:nom, mime:'application/pdf', data}).then(r=>db.collection('documents').add({dossierId:id, type:'Note de dimensionnement', nom:r.name||nom, fileId:r.fileId, url:r.url||'', taille:r.size||0, mime:'application/pdf', at:new Date().toISOString(), by:S.me.id||null}).then(()=>{ if(cur?.id===id) renderDocs(id); })).catch(()=>{});
