@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 19h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 19h30";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -1251,9 +1251,10 @@ function fournisseurStats(f){
 }
 function poseurStats(p){
   const ds=S.dossiers.filter(d=>actif(d)&&d.poseur===p.nom);
-  const du=ds.filter(d=>d.statut==='Installé').reduce((a,d)=>a+n0(d.pose),0);
+  const fr=S.fraisDivers.filter(x=>x.poseur===p.nom);
+  const du=ds.filter(d=>d.statut==='Installé').reduce((a,d)=>a+n0(d.pose),0)+fr.reduce((a,x)=>a+n0(x.montant),0);
   const avenir=ds.filter(d=>d.statut!=='Installé').reduce((a,d)=>a+n0(d.pose),0);
-  const paye=paidTo('poseur',p.nom); return {ds,du,avenir,paye,reste:du-paye};
+  const paye=paidTo('poseur',p.nom); return {ds,fr,du,avenir,paye,reste:du-paye};
 }
 function commercialStats(c){
   const ds=S.dossiers.filter(d=>actif(d)&&d.commercial===c.nom);
@@ -1792,6 +1793,7 @@ function entCard(type,e,i,s){
       ${type==='regie'?`<div class="toggle" role="radiogroup" aria-label="Paiement de la commission" style="grid-column:1/-1;justify-self:start"><label><input type="radio" name="objet" value="CEE" checked>Commission CEE</label><label><input type="radio" name="objet" value="MPR">Commission MPR</label></div>`:''}
     </form>`:''}
     <details ${pays.length?'':''}><summary>Historique des paiements (${pays.length})</summary><div class="pays">${pays.map(p=>`<div class="pay"><span class="num" style="width:84px">${fmtDate(p.date,{day:'2-digit',month:'2-digit',year:'2-digit'})}</span><span class="grow">${esc(p.note||'Paiement')} ${p.avance?'<span class="tag">Avance</span>':''}${p.type==='regie'?`<span class="tag">${p.objet==='MPR'?'MPR':'CEE'}</span>`:''}</span><b class="num">${eur(p.montant)}</b>${S.canWrite?`<button class="btn sm ghost" data-delpay="${p.id}" aria-label="Supprimer le paiement">Suppr.</button>`:''}</div>`).join('')||'<div class="muted small" style="padding:6px 0">Aucun paiement.</div>'}</div></details>
+    ${type==='poseur'&&s.fr.length?`<details open><summary>Frais d’annulation et déplacements (${s.fr.length}) · ${eur(s.fr.reduce((a,x)=>a+n0(x.montant),0))} <span class="muted">(inclus dans le total dû)</span></summary><div class="list">${s.fr.map(x=>`<div class="li" data-go="frais"><div class="grow"><div class="t">${esc(x.categorie||'Frais')}</div><div class="small muted">${esc(x.libelle||'')}${x.note?' · '+esc(x.note):''}</div></div><b class="num">${eur(x.montant)}</b></div>`).join('')}</div></details>`:''}
     ${type==='fournisseur'&&s.fr.length?`<details><summary>Frais divers (${s.fr.length}) · ${eur(s.fr.reduce((a,x)=>a+n0(x.montant),0))}</summary><div class="list">${s.fr.map(x=>`<div class="li" data-go="frais"><div class="grow"><div class="t">${esc(x.categorie||'Frais')}</div><div class="small muted">${esc(x.libelle||'')}</div></div><b class="num">${eur(x.montant)}</b></div>`).join('')}</div></details>`:''}
     ${type==='fournisseur'&&s.st.length?`<details><summary>Matériel en stock ou réutilisé (${s.st.length}) · ${eur(s.st.reduce((a,x)=>a+n0(x.montant),0))}</summary><div class="list">${s.st.map(x=>`<div class="li" data-go="stock"><div class="grow"><div class="t">${esc(stockLib(x))}</div><div class="small muted">${x.statut==='Utilisé'?'Posé chez '+esc(stockDosName(x.dossierId)):'En stock'+(x.lieu?' · '+esc(x.lieu):'')}</div></div><b class="num">${eur(x.montant)}</b></div>`).join('')}</div></details>`:''}
     ${type==='commercial'&&s.sur.length?`<details><summary>Apporteur supplémentaire sur d’autres dossiers (${s.sur.length}) · ${eur(s.sur.reduce((a,x)=>a+x.montant,0))}</summary><div class="list">${s.sur.map(x=>`<div class="li" data-open="${x.d.id}"><div class="grow"><div class="t">${esc(fullName(x.d))}</div><div class="small muted">Dossier ${esc(x.d.commercial)} · ${esc(couleurDossier(x.d)||'—')}</div></div><b class="num">${eur(x.montant)}</b>${badge(x.d.statut)}</div>`).join('')}</div></details>`:''}
@@ -2263,6 +2265,27 @@ async function migrationSeries(){
     if(Object.keys(data).length) ops.push({op:'update',col:'dossiers',id,data});
   }
   try{ for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12)); S.cfg.migrPac2912=true; S.cfg.migrModeles2912=true; S.cfg.migrSerie2912=true; await saveCfg(); if(ops.length) toast(ops.length+' dossiers complétés : modèle, n° de série et prix des PAC'); }catch(e){ migrSerie=false; toast('Mise à jour des modèles interrompue : '+(e.message||e.code)); }
+}
+let migrPose=false;
+// Prix de pose relevés sur les factures des poseurs (Gmail + relevés A&J Green Power), et frais d'annulation à leur devoir
+const POSE_FACTURES={'mgnlamddhzoqqg5k7gpg':4050,'kie4yas30ptmgcn4vp3m':3660,'s1dvsgynt52al40xzwm2':3700,'imp-blanc-stephane':3490,'imp-bednarz-delphine':3250,
+ 'u4khmgozo6nfqqmrn82h':3200,'rdo3qw0uruogqxukihnn':3200,'mod0vl251slxs7sknixd':3152,'imp-mian-zulfiqar-ahmed':3100,'imp-pereira-melanie':3100,'imp-de-ponte-teixeira-teresa':3000,
+ 'imp-da-ponte-fernanda':2900,'imp-gunlu-salih':2800,'0hmyzdmgk88s9ru2xyn9':2876,'23zyga6qjbl05zztmvaa':2984,'imp-depauw-valerie':2600,'imp-toumi-omrane':2600};
+const FRAIS_POSEURS=[
+ {id:'fp-ajgp-2026-1939',poseur:'AJ GREEN POWER',montant:300,date:'2026-11-16',categorie:'Frais d’annulation',libelle:'HOUSSIN 59 · pose du 16/11 annulée',note:'Facture A&J Green Power 2026-1939',dossierId:'8bgpfn69df1ghcdo1w16'},
+ {id:'fp-ajgp-2026-2043',poseur:'AJ GREEN POWER',montant:300,date:'2026-11-20',categorie:'Frais d’annulation',libelle:'CANO 03 · pose du 20/11 annulée',note:'Facture A&J Green Power 2026-2043',dossierId:null},
+ {id:'fp-ajgp-2026-2049',poseur:'AJ GREEN POWER',montant:300,date:'2026-11-21',categorie:'Frais d’annulation',libelle:'BELLUR NEZIN 03 · pose du 21/11 annulée',note:'Facture A&J Green Power 2026-2049',dossierId:'5ew32olpa62jlzzuipup'},
+ {id:'fp-ecoklim-2026-1652',poseur:'ECO CLIM',montant:500,date:'2026-12-14',categorie:'Frais d’annulation',libelle:'BOZAK (Cimendag) · chantier annulé',note:'Eco Klim F-2026-1642 annulée par l’avoir F-2026-1651, frais F-2026-1652',dossierId:'mjo1tgswucgo3opry1sl'},
+ {id:'fp-avclimat-26090520',poseur:'AV CLIMAT',montant:250,date:'2026-09-23',categorie:'Déplacement',libelle:'MESSAADIA NORA · déplacement sur chantier',note:'Facture AV Climat FACT-26090520',dossierId:'imp-messaadia-nora'}];
+async function migrationPose(){
+  if(migrPose || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrPose2912 || !window.SAYOR_WRITE) return;
+  if(!S.fraisDivers.length) return;
+  migrPose=true; const ops=[];
+  for(const [id,m] of Object.entries(POSE_FACTURES)){ const d=S.dossiers.find(x=>x.id===id); if(d && n0(d.pose)!==m) ops.push({op:'update',col:'dossiers',id,data:{pose:m}}); }
+  for(const f of FRAIS_POSEURS){ if(S.fraisDivers.some(x=>x.id===f.id)) continue; const {id,...data}=f; if(data.dossierId && !S.dossiers.some(x=>x.id===data.dossierId)) data.dossierId=null;
+    ops.push({op:'set',col:'frais',id,data:{...data,quantite:1,fournisseur:'',at:new Date().toISOString(),by:S.me.id||null}}); }
+  try{ for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12)); S.cfg.migrPose2912=true; await saveCfg(); toast('Prix de pose mis à jour d’après les factures ('+ops.length+')'); }
+  catch(e){ migrPose=false; toast('Mise à jour des poses interrompue : '+(e.message||e.code)); }
 }
 let migrHlv=false;
 // Le poseur « LEH » s'appelle HELIOVIE : on renomme partout (Paramètres, dossiers, stock, paiements)
@@ -2786,7 +2809,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||'',secr:!!m.secr}; document.body.classList.toggle('secr',S.me.secr); if(S.me.secr && !VIEWS_S.includes(S.view)) S.view='dossiers'; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ if(!S.cfgLoaded || !S.me || !S.me.id) return; await migration2026(); await migrationLots(); await migrationLots2(); await migrationInfos(); await migrationCommissions(); await migrationSeries(); setTimeout(migrationHeliovie,2500); },1500); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ if(!S.cfgLoaded || !S.me || !S.me.id) return; await migration2026(); await migrationLots(); await migrationLots2(); await migrationInfos(); await migrationCommissions(); await migrationSeries(); setTimeout(async()=>{ await migrationHeliovie(); await migrationPose(); },2500); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists){ S.cfg=mergeCfg(s.data()); S.cfgLoaded=true; } refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
