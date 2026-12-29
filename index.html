@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 12h30";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 14h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -825,7 +825,9 @@ const COULEURS = ['Bleu','Jaune','Violet','Rose'];
 const COUL_VAR = {Bleu:'--cee-bleu',Jaune:'--cee-jaune',Violet:'--cee-violet',Rose:'--cee-rose'};
 const CEE_STATUTS = ['En attente','Dossier déposé','Payé'];
 const MPR_STATUTS = ['Non concerné','À faire','Demande faite','Accord','Payé'];
-const SAV_STATUTS = ['Ouvert','En cours','Résolu'];
+const SAV_STATUTS = ['Nouveau','Transmis au sous-traitant','RDV fixé','Résolu'];
+const SAV_ANCIEN = {'Ouvert':'Nouveau','En cours':'Transmis au sous-traitant'};
+const savStatut = s=>SAV_ANCIEN[s.statut]||s.statut||'Nouveau';
 
 const DEFAULT_CFG = {
   commerciaux:[],
@@ -955,7 +957,7 @@ function texteSousTraitant(d){
 function savMarqueCle(m){ m=String(m||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(/tcl/.test(m)) return 'tcl'; if(/chap/.test(m)) return 'chappee'; if(/intuis/.test(m)) return 'intuis'; if(/domusa/.test(m)) return 'domusa'; if(/tal?h?eos|thaleos/.test(m)) return 'thaleos'; return m?'autre':''; }
 function lienSAV(d){
   const c=d.client||{}, k=savMarqueCle(d.marque), q=new URLSearchParams();
-  q.set('c',[c.prenom,c.nom].filter(Boolean).join(' ')); if(k) q.set('m',k); if(k==='autre') q.set('mn',d.marque); if(d.modele) q.set('mod',d.modele);
+  q.set('c',[c.prenom,c.nom].filter(Boolean).join(' ')); if(d.id) q.set('d',d.id); if(k) q.set('m',k); if(k==='autre') q.set('mn',d.marque); if(d.modele) q.set('mod',d.modele);
   return 'https://crm.sayorgroupe.com/sav.html?'+q.toString();
 }
 function ouvrirLienSAV(d){
@@ -967,9 +969,10 @@ function ouvrirLienSAV(d){
   w.innerHTML=`<div class="copie-box" role="dialog" aria-label="Lien SAV du client"><h3>Lien SAV pour ${esc(c.nom||'le client')}</h3>
     <p class="small" style="margin:0 0 8px">PAC : <b>${esc(d.marque)}${d.modele?' '+esc(d.modele):''}</b> · la page s’ouvre directement sur sa PAC.</p>
     <textarea readonly rows="9">${esc(txt)}</textarea>
-    <div class="copie-act"><button class="btn primary" data-c="copy">📋 Copier le message</button><a class="btn" style="background:#25D366;color:#fff;border-color:#25D366" href="https://wa.me/${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">📲 WhatsApp au client</a><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">👁 Voir la page</a><button class="btn" data-c="close">Fermer</button></div></div>`;
+    <div class="copie-act"><button class="btn primary" data-c="copy">📋 Copier le message</button><a class="btn" style="background:#25D366;color:#fff;border-color:#25D366" href="https://wa.me/${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">📲 WhatsApp au client</a><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">👁 Voir la page</a>${d.id&&S.canWrite?`<button class="btn" data-c="sent">✅ ${d.savLien&&d.savLien!=='a_envoyer'?'Envoyé le '+esc(fmtDate(d.savLien)):'J’ai envoyé le lien'}</button>`:''}<button class="btn" data-c="close">Fermer</button></div></div>`;
   document.body.appendChild(w);
   const ta=$('textarea',w);
+  $('[data-c="sent"]',w)?.addEventListener('click',async()=>{ try{ await window.SAYOR_WRITE([{op:'update',col:'dossiers',id:d.id,data:{savLien:TODAY()}}]); toast('Lien SAV marqué comme envoyé'); w.remove(); }catch(e){ toast('Non enregistré'); } });
   $('[data-c="copy"]',w).onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); toast('Message copié'); }catch(e){ ta.focus(); ta.select(); try{ document.execCommand('copy'); toast('Message copié'); }catch(_){ toast('Sélectionnez le texte et copiez-le'); } } };
   $('[data-c="close"]',w).onclick=()=>w.remove(); w.onclick=e=>{ if(e.target===w) w.remove(); };
 }
@@ -2383,7 +2386,7 @@ function openDossierRegie(id){
       </fieldset>
       <fieldset id="fs-prop" ${loc?'':'hidden'}><legend>Propriétaire</legend><div class="fg">${personFields('proprietaire',o.proprietaire)}</div></fieldset>
       <fieldset><legend>Logement et foyer</legend>${autoBtn()}<div class="fg">${techFields(o.tech)}</div></fieldset>
-      ${d?`<fieldset><legend>Documents du client</legend><div id="docs"></div></fieldset>`:`<fieldset><legend>Documents du client</legend><p class="hint" style="margin:0">Enregistrez d’abord le dossier : vous pourrez ensuite ajouter l’avis d’impôt, la taxe foncière, la pièce d’identité…</p></fieldset>`}
+      ${d?`<fieldset><legend>SAV</legend>${savHistorique(d.id)}</fieldset>`:''}${d?`<fieldset><legend>Documents du client</legend><div id="docs"></div></fieldset>`:`<fieldset><legend>Documents du client</legend><p class="hint" style="margin:0">Enregistrez d’abord le dossier : vous pourrez ensuite ajouter l’avis d’impôt, la taxe foncière, la pièce d’identité…</p></fieldset>`}
       <fieldset><legend>Notes</legend><textarea class="inp" id="f-notes" data-f="notes" rows="3">${esc(o.notes)}</textarea></fieldset>
       ${d?`<fieldset><legend>Historique</legend><div class="hist" id="hist"><div class="muted small">Chargement…</div></div></fieldset>`:''}
     </form>
@@ -2436,23 +2439,71 @@ async function saveDossierRegie(){
 }
 
 /* ============ SAV ============ */
+function savMaj(t, data){
+  const now=new Date().toISOString(), hist=[...(t.historique||[])];
+  if(data.statut && data.statut!==savStatut(t)) hist.push({statut:data.statut, le:now, par:S.me?.nom||''});
+  return window.SAYOR_WRITE([{op:'update',col:'sav',id:t.id,data:{...data, majLe:now, historique:hist}}]);
+}
+function savAge(t){ return Math.floor((Date.now()-(Date.parse(t.majLe||t.at||'')||Date.now()))/36e5); }
+function texteSavPoseur(t,d){
+  const c=d?.client||{};
+  return [`Bonjour,`,``,`Demande SAV pour un client posé${d?.datePose?' le '+fmtDate(d.datePose):''} :`,``,
+    `Client : ${d?fullName(d):t.nom||''}`, `Adresse : ${t.adresse||[c.adresse,c.cp,c.ville].filter(Boolean).join(' ')}`, `Téléphone : ${t.tel||c.tel||''}`,
+    `PAC : ${t.pac||[d?.marque,d?.modele].filter(Boolean).join(' ')}`, t.code?`Code affiché : ${t.code}${t.codeTitre?' ('+t.codeTitre+')':''}`:'',
+    `Problème : ${t.motif||t.notes||''}`, t.desc?`Précisions du client : ${t.desc}`:'', t.depuis?`Depuis : ${t.depuis}`:'', t.dispo?`Disponibilités : ${t.dispo}`:'',
+    (t.photos||[]).length?`Photos : ${(t.photos||[]).map(p=>p.url).join(' ')}`:'', ``, `Merci de me dire quand vous pouvez passer.`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+}
+function savCarte(t){
+  const d=S.dossiers.find(x=>x.id===t.dossierId), st=savStatut(t), age=savAge(t), retard=st!=='Résolu'&&age>=48;
+  const c={'Nouveau':'--bad','Transmis au sous-traitant':'--s-aconf','RDV fixé':'--s-fixee','Résolu':'--s-installe'}[st]||'--muted';
+  const ligne=(k,v)=>v?`<div class="small"><span class="muted">${k} :</span> ${esc(v)}</div>`:'';
+  return `<div class="li" style="cursor:default;align-items:flex-start;flex-wrap:wrap;gap:10px"><div class="grow" style="min-width:220px">
+    <div class="t">${d?`<a href="#" data-open="${d.id}" style="color:inherit">${esc(fullName(d))}</a>`:esc(t.nom||'Client sans dossier')} <span class="badge" style="--c:var(${c})">${esc(st)}</span>${t.source==='client'?' <span class="badge" style="--c:var(--accent)">Formulaire client</span>':''}${retard?` <span class="badge" style="--c:var(--bad)">⏰ ${age>=72?Math.floor(age/24)+' j':age+' h'} sans suivi</span>`:''}</div>
+    <div class="small muted">${fmtDate(t.date,{day:'numeric',month:'long',year:'numeric'})}${d?.poseur?' · posé par '+esc(d.poseur):''}${t.pac?' · '+esc(t.pac):d?.marque?' · '+esc(d.marque):''}</div>
+    <div style="margin-top:4px;font-weight:600">${esc(t.motif||'')}</div>
+    ${ligne('Code',t.code?t.code+(t.codeTitre?' — '+t.codeTitre:''):'')}${ligne('Téléphone',t.tel)}${ligne('Depuis',t.depuis)}${ligne('Disponibilités',t.dispo)}${ligne('Précisions',t.desc)}${ligne('Déjà essayé',(t.essais||[]).join(' · '))}
+    ${(t.photos||[]).length?`<div class="small">📷 ${(t.photos||[]).map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nom)}</a>`).join(' · ')}</div>`:''}
+    ${t.notes?`<div style="margin-top:4px;white-space:pre-wrap">${esc(t.notes)}</div>`:''}
+    ${(t.historique||[]).length>1?`<div class="small muted" style="margin-top:4px">${(t.historique||[]).map(h=>esc(h.statut)+' le '+esc(fmtDate(String(h.le).slice(0,10)))).join(' → ')}</div>`:''}
+  </div>
+  ${S.canWrite?`<div style="display:flex;flex-direction:column;gap:6px;min-width:200px"><select class="inp" data-savst="${t.id}" style="min-height:34px" aria-label="Statut SAV">${SAV_STATUTS.map(x=>`<option ${x===st?'selected':''}>${x}</option>`).join('')}</select>
+    <button class="btn sm" data-savwa="${t.id}">📲 Envoyer à ${esc(d?.poseur||'un sous-traitant')}</button>
+    <button class="btn sm" data-savnote="${t.id}">✏️ Ajouter une note</button></div>`:''}</div>`;
+}
 function vSAV(v){
   const ds=[...S.dossiers].sort((a,b)=>fullName(a).localeCompare(fullName(b)));
-  const list=[...S.sav].sort((a,b)=>(a.statut==='Résolu')-(b.statut==='Résolu') || (b.date||'').localeCompare(a.date||''));
+  const ord={'Nouveau':0,'Transmis au sous-traitant':1,'RDV fixé':2,'Résolu':3};
+  const list=[...S.sav].sort((a,b)=>(ord[savStatut(a)]-ord[savStatut(b)]) || String(b.at||b.date||'').localeCompare(String(a.at||a.date||'')));
+  const ouverts=list.filter(t=>savStatut(t)!=='Résolu'), resolus=list.filter(t=>savStatut(t)==='Résolu');
   v.innerHTML = topBar('SAV')+`
-  ${S.canWrite?`<form class="panel" id="sav-form" style="margin-bottom:14px"><div class="panel-head"><h2>Nouveau SAV</h2></div><div class="fg">
+  <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h2>Tickets SAV</h2><span class="small muted">${ouverts.length} en cours · ${ouverts.filter(t=>savAge(t)>=48).length} sans suivi depuis 48 h</span></div>
+  <div class="list">${ouverts.map(savCarte).join('')||'<div class="empty">Aucun ticket en cours.</div>'}</div></div>
+  ${S.canWrite?`<form class="panel" id="sav-form" style="margin-bottom:14px"><div class="panel-head"><h2>Nouveau ticket (appel d’un client)</h2></div><div class="fg">
     <div class="f c2"><label for="sav-d">Dossier concerné</label><select class="inp" id="sav-d" name="d" required><option value="">Choisir un dossier</option>${ds.map(d=>`<option value="${d.id}">${esc(fullName(d))} — ${esc(d.client?.ville||'')}</option>`).join('')}</select></div>
     <div class="f"><label for="sav-date">Date</label><input class="inp" type="date" id="sav-date" name="date" value="${TODAY()}"></div>
-    <div class="f"><label for="sav-st">Statut</label><select class="inp" id="sav-st" name="st">${SAV_STATUTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
-    <div class="f c4"><label for="sav-n">Notes</label><textarea class="inp" id="sav-n" name="n" rows="2" placeholder="Problème signalé, intervention prévue…"></textarea></div>
-  </div><div style="margin-top:12px"><button class="btn primary" type="submit">Enregistrer le SAV</button></div></form>`:''}
-  <div class="panel"><div class="panel-head"><h2>Suivi SAV</h2><span class="small muted">${S.sav.filter(s=>s.statut!=='Résolu').length} ouvert(s)</span></div>
-  <div class="list">${list.map(s=>{ const d=S.dossiers.find(x=>x.id===s.dossierId); const c={Ouvert:'--s-annule','En cours':'--s-aconf','Résolu':'--s-installe'}[s.statut];
-    return `<div class="li" style="cursor:default;align-items:flex-start"><div class="grow"><div class="t">${d?`<a href="#" data-open="${d.id}" style="color:inherit">${esc(fullName(d))}</a>`:'Dossier supprimé'}</div><div class="small muted">${fmtDate(s.date,{day:'numeric',month:'long',year:'numeric'})}</div><div style="margin-top:4px;white-space:pre-wrap">${esc(s.notes||'')}</div></div>
-      ${S.canWrite?`<select class="inp" data-savst="${s.id}" style="width:auto;min-height:34px" aria-label="Statut SAV">${SAV_STATUTS.map(x=>`<option ${x===s.statut?'selected':''}>${x}</option>`).join('')}</select>`:`<span class="badge" style="--c:var(${c})">${esc(s.statut)}</span>`}</div>`; }).join('')||'<div class="empty">Aucun SAV enregistré.</div>'}</div></div>`;
+    <div class="f"><label for="sav-m">Problème</label><input class="inp" id="sav-m" name="m" placeholder="Ex : plus de chauffage, code E15"></div>
+    <div class="f c4"><label for="sav-n">Notes</label><textarea class="inp" id="sav-n" name="n" rows="2" placeholder="Ce que dit le client, intervention prévue…"></textarea></div>
+  </div><div style="margin-top:12px"><button class="btn primary" type="submit">Créer le ticket</button></div></form>`:''}
+  <details class="panel"><summary style="cursor:pointer;font-weight:600">Tickets résolus (${resolus.length})</summary><div class="list" style="margin-top:10px">${resolus.map(savCarte).join('')||'<div class="empty">Aucun.</div>'}</div></details>`;
   $('#sav-form')?.addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(!f.d.value){ f.d.focus(); return; }
-    try{ await db.collection('sav').add({dossierId:f.d.value,date:f.date.value||TODAY(),statut:f.st.value,notes:f.n.value.trim(),at:new Date().toISOString(),by:S.me.id||null}); toast('SAV enregistré'); f.reset(); f.date.value=TODAY(); }catch(err){ toast('SAV non enregistré'); } refresh(); });
-  $$('[data-savst]',v).forEach(sel=>sel.addEventListener('change',async()=>{ try{ await db.collection('sav').doc(sel.dataset.savst).update({statut:sel.value}); toast('Statut SAV mis à jour'); }catch(e){ toast('Mise à jour impossible'); } sel.blur(); }));
+    const now=new Date().toISOString();
+    try{ await db.collection('sav').add({dossierId:f.d.value,date:f.date.value||TODAY(),statut:'Nouveau',source:'appel',motif:f.m.value.trim(),notes:f.n.value.trim(),at:now,majLe:now,historique:[{statut:'Nouveau',le:now,par:S.me?.nom||''}],by:S.me.id||null}); toast('Ticket créé'); f.reset(); f.date.value=TODAY(); }catch(err){ toast('Ticket non enregistré'); } refresh(); });
+  $$('[data-savst]',v).forEach(sel=>sel.addEventListener('change',async()=>{ const t=S.sav.find(x=>x.id===sel.dataset.savst); sel.blur(); try{ await savMaj(t,{statut:sel.value}); toast('Ticket mis à jour'); }catch(e){ toast('Mise à jour impossible'); } renderView(); }));
+  $$('[data-savwa]',v).forEach(b=>b.addEventListener('click',async()=>{ const t=S.sav.find(x=>x.id===b.dataset.savwa), d=S.dossiers.find(x=>x.id===t.dossierId);
+    const txt=texteSavPoseur(t,d); window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+    try{ await navigator.clipboard.writeText(txt); }catch(e){}
+    if(savStatut(t)==='Nouveau'){ try{ await savMaj(t,{statut:'Transmis au sous-traitant', transmisA:d?.poseur||''}); toast('Ticket passé en « Transmis au sous-traitant »'); }catch(e){} renderView(); } }));
+  $$('[data-savnote]',v).forEach(b=>b.addEventListener('click',()=>{ const t=S.sav.find(x=>x.id===b.dataset.savnote);
+    const w=document.createElement('div'); w.className='copie-ov'; w.innerHTML=`<div class="copie-box" role="dialog" aria-label="Note SAV"><h3>Note sur le ticket</h3><textarea rows="5" placeholder="Ex : RDV jeudi 9h avec LEH, pièce commandée…">${esc(t.notes||'')}</textarea><div class="copie-act"><button class="btn primary" data-c="ok">Enregistrer</button><button class="btn" data-c="close">Annuler</button></div></div>`;
+    document.body.appendChild(w); const ta=$('textarea',w); ta.focus();
+    $('[data-c="ok"]',w).onclick=async()=>{ try{ await savMaj(t,{notes:ta.value.trim()}); toast('Note enregistrée'); }catch(e){ toast('Non enregistré'); } w.remove(); renderView(); };
+    $('[data-c="close"]',w).onclick=()=>w.remove(); }));
+}
+// historique SAV dans la fiche du client
+function savHistorique(id){
+  const l=S.sav.filter(t=>t.dossierId===id).sort((a,b)=>String(b.at||b.date||'').localeCompare(String(a.at||a.date||'')));
+  if(!l.length) return '<p class="small muted" style="margin:0">Aucun SAV pour ce client.</p>';
+  return l.map(t=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(fmtDate(t.date))}</b> · ${esc(savStatut(t))} · ${esc(t.motif||t.notes||'')}${t.code?' · code '+esc(t.code):''}</div>`).join('');
 }
 
 /* ============ Rappels ============ */
@@ -2476,7 +2527,7 @@ function autoRappels(){
     if(d.statut==='Installé' && ['Demande faite','Accord'].includes(d.mprStatut)) out.push({cat:'MPR à encaisser',txt:`MPR ${d.mprStatut.toLowerCase()}, paiement attendu — ${n}`,id:d.id,c:'var(--cee-violet)'});
     if(['Installé','Pose fixée'].includes(d.statut) && (!d.ceeCouleur || (!d.mprCouleur && d.mprStatut!=='Non concerné'))) out.push({cat:'Couleurs à renseigner',txt:`Renseigner la couleur CEE/MPR — ${n}`,id:d.id,c:'var(--muted)'});
   });
-  S.sav.filter(s=>s.statut!=='Résolu').forEach(s=>{ const d=S.dossiers.find(x=>x.id===s.dossierId); out.push({cat:'SAV ouverts',txt:`SAV ${s.statut.toLowerCase()} — ${d?fullName(d):'dossier'}`,id:d?.id,c:'var(--bad)'}); });
+  S.sav.filter(s=>savStatut(s)!=='Résolu').forEach(s=>{ const d=S.dossiers.find(x=>x.id===s.dossierId); out.push({cat:'SAV ouverts',txt:`SAV ${savStatut(s).toLowerCase()} — ${d?fullName(d):(s.nom||'client')}${s.motif?' : '+s.motif:''}`,id:d?.id,c:'var(--bad)'}); });
   S.cfg.fournisseurs.forEach(f=>{ const s=fournisseurStats(f); if(s.reste>0) out.push({cat:'Paiements à faire',txt:`${f.nom} : reste ${eur(s.reste)} à payer`,c:'var(--warn)'}); });
   S.cfg.poseurs.forEach(p=>{ const s=poseurStats(p); if(s.reste>0) out.push({cat:'Paiements à faire',txt:`${p.nom} : reste ${eur(s.reste)} à payer`,c:'var(--warn)'}); });
   S.cfg.regies.forEach(r=>{ const s=regieStats(r); if(s.reste>0) out.push({cat:'Paiements à faire',txt:`Régie ${r.nom} : reste ${eur(s.reste)} à payer`,c:'var(--warn)'}); });
