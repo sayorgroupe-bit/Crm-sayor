@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 14h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 16h30";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -1520,6 +1520,7 @@ function openDossier(id){
       <fieldset ${ro}><legend>PAC et installation</legend><div class="fg">
         <div class="f c2"><label for="f-marque">Marque PAC</label>${selAdd('f-marque','marque',C.marques,o.marque,'marque')}</div>
         <div class="f c2"><label for="f-modele">Modèle (facultatif)</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele)}"></div>
+        <div class="f c2"><label for="f-serie">N° de série de la PAC</label><input class="inp" id="f-serie" data-f="serie" value="${esc(o.serie||'')}" placeholder="Sur l’étiquette de l’unité extérieure"></div>
         <div class="f c4"><div class="pac-tip" id="pac-tip"></div>${cur?.id||true?`<button type="button" class="btn ndd-btn" id="ndd-btn">📄 Note de dimensionnement (PDF)</button>`:''}${d&&!isRegie()?`<button type="button" class="btn ndd-btn" id="sav-lien" style="margin-left:8px">🔧 Lien SAV pour le client</button>`:''}</div>
         ${stockPick(o,d)}
         <div class="fin f"><label for="f-mat">Matériel TTC (€)</label><input class="inp num" id="f-mat" data-f="materiel" inputmode="decimal" value="${o.materiel??''}"></div>
@@ -2241,6 +2242,20 @@ async function migrationInfos(){
 }
 // une seule fois (18/12) : nouvelles commissions Gaëtan Cano et remise MPR sautée pour Étanche et Toit
 let migrCom=false;
+const PAC_PLAQUES = {"imp-belarbi-mohammed": {"modele": "Panasonic WH-UX09HE5", "serie": "5619820979"}, "imp-lekbir-hamza": {"modele": "LG HN1600MC NK1", "serie": ""}, "imp-dutertre-martine": {"modele": "TCL THF-12D/HBpO-AF", "serie": ""}, "imp-benabed-hamid": {"modele": "TCL THF-12D/HBpO-AF", "serie": ""}, "imp-insalaco-jonathan": {"modele": "TCL Tri-thermal, unité intérieure SMKLd-16D", "serie": ""}, "imp-delommez-jacky": {"modele": "Domusa Dual Clima 9 HT PRO", "serie": ""}, "imp-cano-gaetan": {"modele": "Domusa Dual Clima 9 HT PRO", "serie": ""}, "imp-toumi-omrane": {"modele": "TCL THF-10D", "serie": ""}, "imp-nogueira-rosa": {"modele": "TCL THF-10D", "serie": ""}, "imp-bridier-anthony": {"modele": "TCL THF-10D", "serie": ""}, "imp-nogueira-jeremy": {"modele": "TCL THF-12D/HBpQ-BF", "serie": ""}, "imp-mionet-laura": {"modele": "TCL THF-10D/HBpQ-BF", "serie": ""}, "imp-mian-zulfiqar-ahmed": {"modele": "TCL THF-10D/HBpQ-BF", "serie": ""}, "imp-blanc-stephane": {"modele": "Intuis HTi70 (réf. 155060)", "serie": "155060-262757373"}, "imp-renaudet-marie": {"modele": "Chappée Eria-S Plus 8-10 EM R32", "serie": ""}, "imp-durli-delphine": {"modele": "Chappée Eria-S Plus, groupe AWHP2R 8 MR", "serie": "A89892611192"}, "xorx2jeve61ib7vth7lv": {"modele": "Chappée Eria-S Plus, groupe AWHP2R 8 MR", "serie": "A89892521341"}, "qojvvpuem0cydr80hjtn": {"modele": "Intuis, pilote Opus 2", "serie": ""}, "imp-gunlu-salih": {"modele": "Atlantic, groupe extérieur Fujitsu WOYG121MQL", "serie": "R 005574"}, "jma9zqwwan770ttsjy7z": {"modele": "Intuis, pilote Opus 2", "serie": ""}, "rrknrarhcasfvaqeylh1": {"modele": "Thaleos THAHP14M", "serie": ""}, "0hmyzdmgk88s9ru2xyn9": {"modele": "Chappée Eria-S Plus, groupe AWHP2R 10 MR", "serie": "A89892626779"}, "56sc3uc0x6jzaqx8sex5": {"modele": "Thaleos Mont-blanc monobloc", "serie": ""}, "vghxte6qy2p9a9rvx1ti": {"modele": "Thaleos THAHP10M", "serie": ""}, "23zyga6qjbl05zztmvaa": {"modele": "Chappée Eria-S Plus 8-10 EM R32", "serie": ""}, "8bgpfn69df1ghcdo1w16": {"modele": "Thaleos Mont-blanc monobloc", "serie": ""}, "yva9w9573icrcsa1o6d2": {"modele": "Chappée Eria-S Plus, groupe AWHP2R 12 MR", "serie": "A89892631912"}, "ik8wr15j9sc884y82nbi": {"modele": "Chappée Eria-S Plus 8-10 EM R32", "serie": ""}, "jm5z9fdlg60cpu6f7srr": {"modele": "Chappée Eria-S Plus, groupe AWHP2R 12 MR", "serie": "A89862029334"}, "mod0vl251slxs7sknixd": {"modele": "Versati (Gree GRS-CQ10Pd/NhH-E(O))", "serie": ""}, "39zt3v1p59x3lars3eqp": {"modele": "Intuis HTi70 8 kW triphasé", "serie": "155050-263606739"}, "mgnlamddhzoqqg5k7gpg": {"modele": "Chappée Eria-S Plus, groupe AWHP2R 10 MR", "serie": ""}, "444apwbf8vnqphkcht3x": {"modele": "Chappée Eria-S Plus 8-10 EM R32", "serie": ""}, "yux5s9orqv62j612kmy3": {"modele": "Ariston Nimbus WH 80 S R32", "serie": ""}};
+let migrSerie=false;
+async function migrationSeries(){
+  if(migrSerie || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrSerie2912 || !window.SAYOR_WRITE) return;
+  migrSerie=true; const ops=[];
+  for(const [id,x] of Object.entries(PAC_PLAQUES)){
+    const d=S.dossiers.find(y=>y.id===id); if(!d) continue;
+    const data={};
+    if(x.modele && (!d.modele || /^\s*\d+\s*kw\s*$/i.test(d.modele))) data.modele=x.modele;
+    if(x.serie && !d.serie) data.serie=x.serie;
+    if(Object.keys(data).length) ops.push({op:'update',col:'dossiers',id,data});
+  }
+  try{ if(ops.length) await window.SAYOR_WRITE(ops); S.cfg.migrSerie2912=true; await saveCfg(); if(ops.length) toast(ops.length+' dossiers complétés : modèle et n° de série des PAC'); }catch(e){ migrSerie=false; }
+}
 async function migrationCommissions(){
   if(migrCom || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrCom1812 || !window.SAYOR_WRITE) return;
   migrCom=true; const ops=[];
@@ -2746,7 +2761,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||'',secr:!!m.secr}; document.body.classList.toggle('secr',S.me.secr); if(S.me.secr && !VIEWS_S.includes(S.view)) S.view='dossiers'; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ if(!S.cfgLoaded || !S.me || !S.me.id) return; await migration2026(); await migrationLots(); await migrationLots2(); await migrationInfos(); migrationCommissions(); },1500); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ if(!S.cfgLoaded || !S.me || !S.me.id) return; await migration2026(); await migrationLots(); await migrationLots2(); await migrationInfos(); await migrationCommissions(); migrationSeries(); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists){ S.cfg=mergeCfg(s.data()); S.cfgLoaded=true; } refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
