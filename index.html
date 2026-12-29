@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 16h55";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 18h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -954,9 +954,16 @@ function texteSousTraitant(d){
   return L.filter(x=>x[1]).map(x=>x[0]+' : '+x[1]).join('\n');
 }
 // Lien SAV personnel du client : la page SAV sait déjà quelle PAC il a
-function savMarqueCle(m){ m=String(m||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(/tcl/.test(m)) return 'tcl'; if(/chap/.test(m)) return 'chappee'; if(/intuis/.test(m)) return 'intuis'; if(/domusa/.test(m)) return 'domusa'; if(/tal?h?eos|thaleos/.test(m)) return 'thaleos'; return m?'autre':''; }
+function savMarqueCle(marque,modele){
+  const s=String((marque||'')+' '+(modele||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const T=[['tcl',/\btcl\b/],['chappee',/chap/],['intuis',/intuis|\bhti/],['domusa',/domusa|dual clima/],['thaleos',/tal?h?eos|mont.?blanc/],['thomson',/thom(p)?son|hydronis/],
+   ['atlantic',/atlantic|excellia|alfea/],['panasonic',/panasonic|aquarea|t-cap/],['lg',/\blg\b|therma v/],['samsung',/samsung|\behs\b/],['hisense',/hisense|hi-therma/],
+   ['airwell',/airwell|wellea/],['versati',/versati|gree/],['ariston',/ariston|nimbus/]];
+  for(const [k,re] of T) if(re.test(s)) return k;
+  return s.trim()?'autre':'';
+}
 function lienSAV(d){
-  const c=d.client||{}, k=savMarqueCle(d.marque), q=new URLSearchParams();
+  const c=d.client||{}, k=savMarqueCle(d.marque,d.modele), q=new URLSearchParams();
   q.set('c',[c.prenom,c.nom].filter(Boolean).join(' ')); if(d.id) q.set('d',d.id); if(k) q.set('m',k); if(k==='autre') q.set('mn',d.marque); if(d.modele) q.set('mod',d.modele);
   return 'https://crm.sayorgroupe.com/sav.html?'+q.toString();
 }

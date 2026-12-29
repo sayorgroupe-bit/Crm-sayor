@@ -70,82 +70,276 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--vert)}
    Fiches des PAC posées par Sayor Groupe (fiches techniques des mails +
    notices fabricants). Uniquement des gestes autorisés à l'utilisateur.
    ===================================================================== */
-const M = {
- tcl:{ nom:'TCL Tri-thermal', ref:'THF-…D (4 à 16 kW) + unité intérieure SMKLd',
-  type:'Bibloc : unité dehors + unité intérieure murale', fluide:'R32', depart:'jusqu’à 65 °C',
-  interface:'la télécommande murale filaire TCL', app:'TCL Home',
-  pLow:0.8, pOk:'1 à 2 bar', pCible:'1,5 bar', pMax:'3 bar',
-  ouPression:'le manomètre de l’unité intérieure murale (le petit cadran à aiguille)',
-  remplissage:'sous l’unité intérieure murale, sur l’arrivée d’eau froide (robinet ou flexible de remplissage)',
-  appoint:'une résistance électrique de 3 kW dans l’unité intérieure', appointDisj:'le disjoncteur « appoint » ou « résistance » de la PAC',
-  disj:'le disjoncteur de l’unité extérieure et celui de l’unité intérieure',
-  ecs:'Eau chaude réglable de 20 à 60 °C sur la télécommande ; fonction « désinfection » jusqu’à 70 °C.',
-  reset:['Au tableau électrique, baissez le disjoncteur de l’unité extérieure puis celui de l’unité intérieure.','Attendez <b>2 minutes</b>.','Relevez-les (intérieur d’abord) et attendez 10 minutes.'],
-  codeInfo:'Le code s’affiche sur la télécommande murale (par exemple E0, P4, H6). L’historique est aussi visible dans l’appli TCL Home.',
-  codes:{}, plaque:'sur le côté de l’unité extérieure et sur l’unité intérieure murale' },
- chappee:{ nom:'Chappée Eria-S Plus', ref:'Eria-S Plus, Plus Duo ou Plus Fit-in (4 à 16 kW)',
-  type:'Bibloc : groupe dehors + module intérieur', fluide:'R32', depart:'jusqu’à 55-60 °C',
-  interface:'le tableau Ecocontrol+ du module intérieur', app:'My Chappée (thermostat eMO Life)',
-  pLow:1.0, pOk:'1,5 à 2 bar', pCible:'1,8 bar', pMax:'3 bar',
-  ouPression:'l’écran d’accueil de l’Ecocontrol+ (la pression est affichée en bar)',
-  remplissage:'sous le module intérieur (robinet de remplissage ou disconnecteur)',
-  appoint:'un appoint électrique intégré au module intérieur', appointDisj:'le disjoncteur « appoint électrique » de la PAC',
-  disj:'le disjoncteur du groupe extérieur et celui du module intérieur',
-  ecs:'Sur la Duo, le ballon de 180 L est intégré ; sur la Fit-in il est déporté. L’eau chaude se règle sur l’écran « ECS » de l’Ecocontrol+ (tourner le bouton depuis l’accueil).',
-  reset:['Au tableau électrique, baissez les disjoncteurs de la PAC (groupe extérieur et module intérieur).','Attendez <b>2 minutes</b>.','Relevez-les et attendez que l’Ecocontrol+ redémarre.'],
-  codeInfo:'Le code apparaît sur l’Ecocontrol+, écran rouge : il commence par <b>A</b> (avertissement, la PAC continue), <b>H</b> (blocage) ou <b>E</b> (verrouillage), par exemple A02.06 ou H06.38.',
-  codes:{}, plaque:'sur le groupe extérieur et sur le côté du module intérieur' },
- intuis:{ nom:'Intuis HTi70 + pilote Orium', ref:'HTi70 6 ou 8 kW, pilote hydraulique Orium',
-  type:'Monobloc : PAC dehors + pilote Orium dans la maison', fluide:'R290', depart:'jusqu’à 70 °C',
-  interface:'l’écran du pilote Orium', app:'',
-  pLow:0.6, pOk:'1,5 à 2 bar', pCible:'1,6 bar', pMax:'2,5 bar à chaud',
-  ouPression:'l’écran du pilote Orium (la pression est affichée en bar)',
-  remplissage:'sur la tuyauterie de chauffage près du pilote Orium',
-  appoint:'un appoint électrique de 2, 4 ou 6 kW dans le pilote Orium', appointDisj:'le disjoncteur 32 A du pilote Orium',
-  disj:'le disjoncteur 16 A de la pompe à chaleur et celui du pilote Orium',
-  ecs:'Le pilote Orium gère le ballon d’eau chaude séparé : vérifiez sur son écran que l’eau chaude n’est pas en arrêt.',
-  reset:['Sur le pilote Orium (le boîtier dans la maison), <b>appuyez 2 secondes</b> sur la touche de validation.','Si le message reste affiché, baissez le disjoncteur de la pompe à chaleur, attendez 2 minutes, puis relevez-le.'],
-  codeInfo:'Le défaut s’affiche en toutes lettres sur le pilote Orium (par exemple PRESSION, DEBIT, BUS).',
-  codes:{}, plaque:'sur la pompe à chaleur dehors et sur le pilote Orium' },
- domusa:{ nom:'Domusa Dual Clima HT Pro', ref:'Dual Clima 6 à 22 HT/HTT Pro',
-  type:'Monobloc : tout est dans l’unité dehors', fluide:'R290', depart:'jusqu’à 75 °C',
-  interface:'l’écran tactile de la PAC (appli iConnect en option)', app:'iConnect',
-  pLow:0.8, pOk:'1 à 1,5 bar', pCible:'1,3 bar', pMax:'3 bar',
-  ouPression:'le manomètre de l’installation de chauffage dans la maison',
-  remplissage:'sur la tuyauterie de chauffage dans la maison',
-  appoint:'', appointDisj:'',
-  disj:'le disjoncteur de la pompe à chaleur',
-  ecs:'Si un ballon est raccordé, l’eau chaude se règle depuis l’écran tactile ou l’appli iConnect.',
-  reset:['Au tableau électrique, <b>coupez et remettez le courant</b> de la pompe à chaleur (attendez 2 minutes entre les deux).','Si l’écran propose un bouton « Reset » dans Configuration › État de fonctionnement, vous pouvez aussi l’utiliser.'],
-  codeInfo:'Le code commence par <b>E</b> suivi d’un nombre (E15, E13…). Les 7 dernières alarmes sont dans Configuration › État de fonctionnement.',
-  codes:{}, plaque:'sur le côté de l’unité extérieure' },
- thaleos:{ nom:'Thaleos Mont-blanc R290', ref:'THAHP04 à 16 (mono -M ou tri -T)',
-  type:'Monobloc : unité dehors', fluide:'R290', depart:'jusqu’à 80 °C',
-  interface:'le contrôleur de la PAC et l’appli Wi-Fi', app:'l’appli Thaleos (Wi-Fi)',
-  pLow:1.0, pOk:'1,5 à 2 bar', pCible:'2 bar', pMax:'3 bar',
-  ouPression:'le manomètre de l’installation (près du module ou du ballon)',
-  remplissage:'sur la tuyauterie de chauffage dans la maison',
-  appoint:'une résistance d’appoint de 3 kW', appointDisj:'le disjoncteur de la résistance d’appoint',
-  disj:'le disjoncteur de la PAC et celui de la résistance d’appoint',
-  ecs:'Eau chaude réglable de 30 à 75 °C sur le contrôleur ou l’appli.',
-  reset:['Éteignez la PAC sur le contrôleur, ou coupez son disjoncteur.','Attendez <b>2 minutes</b>.','Rallumez et attendez 10 minutes.'],
-  codeInfo:'Le code s’affiche sur le contrôleur (lettres et chiffres). L’appli garde l’historique des 10 dernières erreurs.',
-  codes:{}, plaque:'sur le côté de l’unité extérieure' },
- autre:{ nom:'Autre marque ou je ne sais pas', ref:'Atlantic, Thomson, Panasonic, LG, Hisense, Samsung, Airwell, Versati, Ariston…',
-  type:'', fluide:'', depart:'', interface:'l’écran ou la télécommande de la PAC', app:'',
-  pLow:0.8, pOk:'1 à 2 bar', pCible:'1,5 bar', pMax:'3 bar',
-  ouPression:'le manomètre de l’installation (petit cadran à aiguille, souvent sous l’unité intérieure)',
-  remplissage:'sous l’unité intérieure ou sur la tuyauterie de chauffage',
-  appoint:'', appointDisj:'le disjoncteur « appoint » de la PAC s’il y en a un',
-  disj:'le ou les disjoncteurs de la pompe à chaleur',
-  ecs:'', reset:['Au tableau électrique, baissez le ou les disjoncteurs de la PAC.','Attendez <b>2 minutes</b>.','Relevez-les et attendez 10 minutes.'],
-  codeInfo:'', codes:{}, plaque:'sur le côté de l’unité extérieure' }
-};
-const MARQUE_PARAM={tcl:'tcl','chappée':'chappee',chappee:'chappee',intuis:'intuis',domusa:'domusa',thaleos:'thaleos','taléos':'thaleos',taleos:'thaleos',autre:'autre'};
+const COUPURE = (qui, attente) => [
+  `Au tableau électrique, baissez ${qui}.`,
+  `Attendez <b>${attente || '2 minutes'}</b> sans y toucher.`,
+  'Relevez-les, puis laissez la pompe à chaleur redémarrer seule pendant <b>10 à 15 minutes</b> : c’est normal qu’elle ne reparte pas tout de suite.'];
 
-/* ---------- Codes erreur : signification + ce que le client peut faire ---------- */
-// t: 'pression' | 'debit' | 'reset' | 'tech' | 'info' | 'piles' | 'givre'
+const M = {
+ tcl:{ nom:'TCL Tri-thermal', ref:'Split R32 : groupe THF-10D/12D/16D + module intérieur SMKLd', nb:25,
+  type:'Bibloc : groupe dehors + module intérieur mural', fluide:'R32', depart:'jusqu’à 65 °C',
+  interface:'la commande murale TCL (écran rétroéclairé avec touches ON/OFF, MODE, flèches et OK)', app:'TCL Home',
+  allumer:['Appuyez une fois sur une touche de la commande murale pour rallumer l’écran (il se met en veille tout seul).',
+   'Si l’écran affiche <b>OFF</b>, appuyez sur la touche <b>ON/OFF</b> : l’écran affiche ON.',
+   'Patientez 5 à 10 minutes : la pompe de circulation démarre d’abord, puis le groupe dehors.'],
+  mode:['Sur la commande murale, appuyez sur <b>MODE</b> jusqu’à afficher le mode <b>Chauffage</b> (ou Auto).',
+   'Avec les flèches, réglez la température demandée : environ <b>20 °C</b> si c’est la température de la pièce, ou laissez la valeur réglée par l’installateur si c’est la température de l’eau.',
+   'Validez avec <b>OK</b> et attendez 15 minutes.'],
+  vacances:'Sur la commande murale, vérifiez qu’aucun mode <b>Vacances</b>, <b>Silence</b> ou une minuterie (icône d’horloge) n’est actif. Si c’est le cas, désactivez-le dans le menu, puis appuyez sur OK.',
+  ecsOn:['Sur la commande murale, ouvrez la page <b>Eau chaude</b> (ECS / DHW) et vérifiez qu’elle est sur <b>ON</b>.',
+   'Réglez la température de l’eau chaude autour de <b>50 à 55 °C</b>.',
+   'Pour de l’eau chaude rapidement, activez la fonction <b>chauffe rapide</b> si elle est proposée.'],
+  programme:'Les horaires se règlent dans le menu de la commande murale (programmation journalière ou hebdomadaire) ou dans l’appli TCL Home.',
+  reset:COUPURE('le disjoncteur du groupe extérieur puis celui du module intérieur'),
+  codeInfo:'Le code s’affiche sur la commande murale : une lettre suivie d’un chiffre (par exemple <b>L8</b>, <b>E0</b>, <b>H1</b>). S’il y en a plusieurs, ils défilent toutes les 3 secondes.',
+  disj:'le disjoncteur du groupe extérieur et celui du module intérieur (et celui de l’appoint électrique)',
+  plaque:'sur le côté du groupe extérieur et sous le module intérieur', pression:'le manomètre du module intérieur (petit cadran à aiguille)',
+  ecs:'Eau chaude réglable sur la commande ; fonction désinfection jusqu’à 70 °C.',
+  points:['Code L8 (débit d’eau insuffisant) : nécessite un redémarrage complet après passage du technicien.','Le module intérieur contient un appoint électrique de 3 kW avec son propre disjoncteur.','La commande se met en veille : beaucoup d’appels « écran éteint » se règlent en touchant une touche.'] },
+
+ chappee:{ nom:'Chappée Eria-S Plus', ref:'Split R32 : groupe AWHP2R 8, 10 ou 12 MR + module intérieur Eria-S Plus', nb:11,
+  type:'Bibloc : groupe dehors + module intérieur', fluide:'R32', depart:'jusqu’à 55-60 °C',
+  interface:'le tableau de commande du module intérieur (écran avec bouton rotatif)', app:'My Chappée (thermostat eMO Life)',
+  allumer:['Sur le module intérieur, tournez ou appuyez sur le bouton rotatif pour rallumer l’écran.',
+   'Si l’écran reste noir, vérifiez l’interrupteur marche/arrêt sur le côté ou sous le module intérieur : il doit être sur <b>I</b> (marche).',
+   'Patientez 10 minutes : la PAC fait ses vérifications avant de démarrer.'],
+  mode:['Sur l’écran d’accueil, vérifiez que le chauffage est en mode <b>Programmé</b> ou <b>Manuel</b>, et pas en <b>Arrêt</b> ni en <b>Vacances</b>.',
+   'Réglez la température demandée autour de <b>20 °C</b> en tournant le bouton, puis appuyez pour valider.',
+   'Si vous avez le thermostat eMO Life, réglez-y aussi 20 °C.'],
+  vacances:'Sur l’écran d’accueil, si l’icône Vacances ou le mode Arrêt est affiché, ouvrez le menu du mode de fonctionnement et choisissez <b>Programmé</b>.',
+  ecsOn:['Depuis l’écran d’accueil, tournez le bouton jusqu’à la page <b>Eau chaude (ECS)</b>.',
+   'Vérifiez qu’elle n’est pas en Arrêt ou en Vacances, et réglez <b>50 à 55 °C</b>.',
+   'Utilisez la fonction <b>Dérogation</b> ou <b>Confort</b> pour lancer une chauffe immédiate.'],
+  programme:'Les horaires de chauffage et d’eau chaude se règlent dans le menu Programmation de l’écran, ou dans l’appli My Chappée avec le thermostat eMO Life.',
+  reset:COUPURE('les disjoncteurs de la PAC (groupe extérieur et module intérieur)'),
+  codeInfo:'Le code apparaît sur l’écran du module intérieur : il commence par <b>A</b> (avertissement, la PAC continue), <b>H</b> (blocage) ou <b>E</b> (verrouillage), par exemple A02.06 ou H06.38.',
+  disj:'le disjoncteur du groupe extérieur et celui du module intérieur',
+  plaque:'sur le groupe extérieur et sur le côté du module intérieur', pression:'l’écran d’accueil du module intérieur (pression affichée en bar)',
+  ecs:'Le ballon d’eau chaude se règle depuis l’écran du module intérieur.',
+  points:['Les codes A (avertissement) laissent la PAC tourner : le client n’est pas sans chauffage.','A02.06 / H02.07 : pression d’eau basse, intervention du technicien (pas de remplissage par le client).','Codes H06.xx : groupe extérieur, à transmettre directement après un seul redémarrage.'] },
+
+ intuis:{ nom:'Intuis HTi70 + pilote Opus 2', ref:'Monobloc R290 : HTi70 8 ou 11 kW (mono ou tri), pilote hydraulique Opus 2', nb:10,
+  type:'Monobloc : PAC dehors + pilote Opus 2 dans la maison', fluide:'R290', depart:'jusqu’à 70 °C',
+  interface:'l’écran du pilote Opus 2 (le boîtier blanc dans la maison)', app:'',
+  allumer:['Sur le pilote Opus 2, si l’écran affiche <b>VEILLE</b>, faites un <b>appui long sur la touche Marche/Veille</b> (symbole ⏻) : le pilote se rallume.',
+   'Vérifiez que le pilote affiche bien l’heure et une température.',
+   'Patientez 10 minutes : la circulation démarre d’abord, puis la PAC dehors.'],
+  mode:['Appuyez sur la touche <b>Menu</b> et vérifiez que le pilote est en <b>HIVER</b> (en ÉTÉ, il ne fait que l’eau chaude).',
+   'Appuyez brièvement sur la touche <b>Température</b> jusqu’à afficher <b>CONFORT</b>, puis réglez environ <b>20 °C</b> avec les flèches et validez.',
+   'Si vous voulez du confort tout de suite sans attendre la programmation, faites un appui long sur la touche <b>Confort temporaire</b> et choisissez le nombre d’heures.'],
+  vacances:'Si le pilote est en <b>VACANCES</b>, faites un appui long sur la touche Vacances et réglez <b>0 jour</b> : le mode Vacances s’annule. Vérifiez aussi dans le menu que la dérogation (DEROG) n’est pas bloquée sur ECO.',
+  ecsOn:['Appuyez brièvement sur la touche <b>Température</b> jusqu’à <b>EAU CHAUD.</b> et vérifiez qu’elle est réglée à <b>55 °C</b>.',
+   'Dans le menu, activez <b>TURBO</b> pour chauffer l’eau plus vite jusqu’à la température demandée.',
+   'Vérifiez que le pilote n’est pas en Veille ni en Vacances.'],
+  programme:'Les horaires se règlent avec la touche Programmation du pilote (choix Chauffage ou ECS, jour par jour).',
+  reset:['Sur le pilote, appuyez sur la touche <b>Retour</b> pour arrêter l’alarme sonore.',
+   'Maintenez la touche <b>Défaut</b> (ou Validation) appuyée jusqu’à ce que le message disparaisse.',
+   'Patientez 15 minutes. Ne coupez pas le courant du pilote : il protège l’installation contre le gel.'],
+  codeInfo:'Le défaut s’affiche en toutes lettres sur le pilote Opus 2 (par exemple PRESSION, DEBIT, BUS…), parfois avec une alarme sonore.',
+  disj:'le disjoncteur de la pompe à chaleur et celui du pilote (appoint électrique)',
+  plaque:'sur la pompe à chaleur dehors et sur le pilote Opus 2', pression:'l’écran du pilote Opus 2 (pression affichée en bar, environ 1,5 bar)',
+  ecs:'Le pilote gère le ballon d’eau chaude : température ECS et fonction TURBO.',
+  points:['Ne jamais faire couper le courant du pilote au client : la protection antigel en dépend (consigne Intuis).','Le pilote a un mode Veille par appui long : cause fréquente de « plus de chauffage ».','PRESSION et DEBIT arrêtent complètement la PAC : intervention du technicien.'] },
+
+ domusa:{ nom:'Domusa Dual Clima HT Pro', ref:'Monobloc R290 : Dual Clima 9 HT Pro (TDCL000357) ou 12 kW Pro (TDCL000358)', nb:6,
+  type:'Monobloc : tout est dans l’unité dehors', fluide:'R290', depart:'jusqu’à 75 °C',
+  interface:'l’écran tactile de la PAC (et l’appli iConnect si elle est installée)', app:'iConnect',
+  allumer:['Touchez l’écran tactile pour le réveiller.',
+   'Si la PAC est à l’arrêt, appuyez sur l’icône <b>Marche/Arrêt</b> de l’écran d’accueil.',
+   'Patientez 10 minutes avant de juger du résultat.'],
+  mode:['Sur l’écran d’accueil, vérifiez que le mode <b>Chauffage</b> est sélectionné (et pas Froid, ECS seule ou Arrêt).',
+   'Réglez la température de la pièce autour de <b>20 °C</b> sur l’écran ou sur le thermostat d’ambiance.',
+   'Validez et attendez 15 minutes.'],
+  vacances:'Sur l’écran, vérifiez que la programmation ou un mode Arrêt/Vacances n’est pas actif ; remettez le chauffage en marche depuis l’écran d’accueil.',
+  ecsOn:['Sur l’écran tactile ou l’appli iConnect, vérifiez que l’eau chaude est <b>activée</b>.',
+   'Réglez l’eau chaude autour de <b>55 °C</b>.',
+   'Si vous êtes en heures creuses, l’eau chauffe surtout la nuit.'],
+  programme:'Les horaires se règlent sur l’écran tactile (programmation horaire) ou dans l’appli iConnect.',
+  reset:['Au tableau électrique, <b>baissez le disjoncteur de la pompe à chaleur</b>, attendez 2 minutes, puis relevez-le.',
+   'Si l’écran propose un bouton <b>Reset</b> dans Configuration › État de fonctionnement, vous pouvez aussi l’utiliser.',
+   'Patientez 15 minutes.'],
+  codeInfo:'Le code commence par <b>E</b> suivi d’un nombre (E15, E13…). Les 7 dernières alarmes sont dans Configuration › État de fonctionnement.',
+  disj:'le disjoncteur de la pompe à chaleur', plaque:'sur le côté de l’unité extérieure', pression:'le manomètre de l’installation dans la maison',
+  ecs:'Si un ballon est raccordé, l’eau chaude se règle depuis l’écran tactile ou l’appli iConnect.',
+  points:['E87 à E90 : piles faibles d’un thermostat ou d’une sonde sans fil, le client peut les changer.','E58 : température extérieure sous -25 °C, la PAC repart seule.','E15 : débit d’eau insuffisant, intervention du technicien.'] },
+
+ thaleos:{ nom:'Thaleos Mont-Blanc R290', ref:'Monobloc R290 : Mont-Blanc 8-10 kW ou 12-16 kW (THAHP10M, THAHP14M)', nb:6,
+  type:'Monobloc : unité dehors + commande dans la maison', fluide:'R290', depart:'jusqu’à 80 °C',
+  interface:'le contrôleur de la PAC (et l’appli Wi-Fi si elle est installée)', app:'l’appli Thaleos (Wi-Fi)',
+  allumer:['Appuyez sur une touche du contrôleur pour rallumer l’écran.',
+   'Si l’écran affiche OFF, appuyez sur la touche <b>Marche/Arrêt</b>.',
+   'Patientez 10 minutes.'],
+  mode:['Sur le contrôleur, vérifiez que le mode <b>Chauffage</b> est actif.',
+   'Réglez la température demandée autour de <b>20 °C</b> (ou la valeur réglée par l’installateur pour l’eau).',
+   'Validez et attendez 15 minutes.'],
+  vacances:'Sur le contrôleur ou l’appli, désactivez un éventuel mode Vacances, Silence ou une minuterie.',
+  ecsOn:['Sur le contrôleur ou l’appli, vérifiez que l’eau chaude est sur <b>ON</b>.','Réglez-la autour de <b>55 °C</b>.','Attendez la prochaine chauffe (souvent la nuit en heures creuses).'],
+  programme:'Les horaires se règlent dans le menu du contrôleur ou dans l’appli Wi-Fi.',
+  reset:COUPURE('le disjoncteur de la PAC (et celui de la résistance d’appoint)'),
+  codeInfo:'Le code s’affiche sur le contrôleur (lettres et chiffres). L’appli garde l’historique des 10 dernières erreurs.',
+  disj:'le disjoncteur de la PAC et celui de la résistance d’appoint', plaque:'sur le côté de l’unité extérieure', pression:'le manomètre de l’installation dans la maison',
+  ecs:'Eau chaude réglable de 30 à 75 °C sur le contrôleur ou l’appli.',
+  points:['R290 : aucune intervention du client sur l’unité dehors en dehors du dégagement (neige, feuilles).','Historique des erreurs consultable dans l’appli : demander une capture au client.'] },
+
+ thomson:{ nom:'Thomson Hydronis Ultra R290', ref:'Monobloc R290 : Hydronis Ultra 10 kW (THOAWH100M) ou 16 kW (THOAWH160M)', nb:3,
+  type:'Monobloc : unité dehors + écran tactile 7 pouces dans la maison', fluide:'R290', depart:'jusqu’à 80 °C',
+  interface:'l’écran tactile 7 pouces de la PAC', app:'',
+  allumer:['Touchez l’écran tactile pour le réveiller.','Si la PAC est à l’arrêt, appuyez sur l’icône <b>Marche/Arrêt</b>.','Patientez 10 minutes.'],
+  mode:['Sur l’écran d’accueil, vérifiez que la zone de chauffage est <b>allumée</b> et en mode <b>Chauffage</b>.',
+   'Réglez la température demandée autour de <b>20 °C</b> pour la zone concernée (il peut y avoir jusqu’à 3 zones).',
+   'Vérifiez que le mode <b>Ultra silence</b> n’est pas activé en permanence : il réduit la puissance.'],
+  vacances:'Sur l’écran tactile, désactivez un éventuel mode Vacances, Arrêt ou une programmation qui coupe le chauffage.',
+  ecsOn:['Sur l’écran tactile, vérifiez que l’eau chaude est <b>activée</b>.','Réglez-la autour de <b>55 °C</b>.','Attendez la prochaine chauffe.'],
+  programme:'Les horaires se règlent dans le menu Programmation de l’écran tactile, zone par zone.',
+  reset:COUPURE('le disjoncteur de la pompe à chaleur'),
+  codeInfo:'Le code s’affiche sur l’écran tactile, avec un symbole d’alerte.',
+  disj:'le disjoncteur de la pompe à chaleur', plaque:'sur le côté de l’unité extérieure', pression:'le manomètre de l’installation dans la maison',
+  ecs:'Eau chaude réglable sur l’écran tactile.',
+  points:['Mode ultra bas niveau sonore : il limite la puissance, à vérifier si « chauffe pas assez ».','Jusqu’à 3 zones : vérifier que la bonne zone est allumée.'] },
+
+ atlantic:{ nom:'Atlantic Alféa Excellia S', ref:'Split : groupe Fujitsu WOYG121MQL ou WOYG140MQ + module hydraulique Excellia S (14 kW, mono ou tri)', nb:3,
+  type:'Bibloc : groupe dehors + module hydraulique', fluide:'R32', depart:'jusqu’à 60 °C',
+  interface:'l’écran du module hydraulique (et le thermostat Navilink s’il y en a un)', app:'Cozytouch (si le module est installé)',
+  allumer:['Appuyez sur une touche de l’écran du module hydraulique pour le rallumer.',
+   'Si l’écran reste noir, vérifiez l’interrupteur marche/arrêt du module hydraulique : il doit être sur marche.',
+   'Patientez 10 minutes.'],
+  mode:['Sur l’écran du module (ou le thermostat Navilink), vérifiez que le chauffage est en mode <b>Auto</b> ou <b>Confort</b>, et pas en <b>Arrêt</b> ou <b>Hors-gel</b>.',
+   'Réglez la température demandée autour de <b>20 °C</b>.',
+   'Si vous avez un thermostat Navilink à piles, vérifiez qu’il est allumé.'],
+  vacances:'Sur l’écran ou le thermostat Navilink, si le mode <b>Vacances</b> ou <b>Hors-gel</b> est affiché, remettez le mode <b>Auto</b>.',
+  ecsOn:['Sur l’écran du module, vérifiez que l’eau chaude est en mode <b>Auto</b> ou <b>Marche</b>.','Utilisez la fonction <b>Boost</b> si elle est proposée pour une chauffe immédiate.','Réglez environ <b>55 °C</b>.'],
+  programme:'Les horaires se règlent dans le menu du module hydraulique, du thermostat Navilink ou de l’appli Cozytouch.',
+  reset:COUPURE('le disjoncteur du groupe extérieur et celui du module hydraulique'),
+  codeInfo:'Le code s’affiche sur l’écran du module hydraulique (ou du thermostat Navilink).',
+  disj:'le disjoncteur du groupe extérieur et celui du module hydraulique', plaque:'sur le groupe extérieur Fujitsu et sur le module hydraulique', pression:'le manomètre ou l’écran du module hydraulique',
+  ecs:'L’eau chaude se règle depuis le module hydraulique.',
+  points:['Groupe extérieur fabriqué par Fujitsu (marque visible sur la plaque) : c’est normal.','Modes Hors-gel et Vacances souvent activés par erreur sur le thermostat Navilink.'] },
+
+ panasonic:{ nom:'Panasonic Aquarea T-CAP', ref:'Bibloc : groupe WH-UX09HE5 + module hydraulique WH-SXC09H3E5 (9 kW)', nb:1,
+  type:'Bibloc : groupe dehors + module hydraulique', fluide:'R410A', depart:'jusqu’à 55 °C',
+  interface:'la commande du module hydraulique Aquarea (écran avec touches)', app:'Aquarea Smart Cloud (si installé)',
+  allumer:['Appuyez sur la touche <b>Marche/Arrêt</b> de la commande Aquarea : le voyant de fonctionnement s’allume.','Patientez 10 minutes.'],
+  mode:['Sur la commande, vérifiez que le mode <b>Chauffage</b> (ou Auto) est sélectionné.','Réglez la température demandée avec les flèches.','Attendez 15 minutes.'],
+  vacances:'Sur la commande, désactivez un éventuel mode Vacances ou une minuterie hebdomadaire qui arrête le chauffage.',
+  ecsOn:['Sur la commande, vérifiez que l’eau chaude (ballon) est activée.','Utilisez la fonction <b>Forcé</b> / chauffe immédiate si elle est proposée.','Réglez environ <b>50 à 55 °C</b>.'],
+  programme:'Les horaires se règlent avec la minuterie hebdomadaire de la commande.',
+  reset:COUPURE('les disjoncteurs de la PAC (groupe extérieur et module hydraulique)','2 minutes, puis encore 1 minute'),
+  codeInfo:'Le code s’affiche sur la commande Aquarea : une lettre <b>H</b> ou <b>F</b> suivie de 2 chiffres (H62, H76, F12…).',
+  disj:'le disjoncteur du groupe extérieur et celui du module hydraulique', plaque:'sur le groupe extérieur et sur le module hydraulique', pression:'le manomètre du module hydraulique',
+  ecs:'Le ballon se règle depuis la commande Aquarea.',
+  points:['H76 : perte de communication commande/PAC, Panasonic conseille de couper le courant 2 minutes.','H62 : débit d’eau anormal, intervention du technicien.'] },
+
+ lg:{ nom:'LG Therma V', ref:'Split R32 12 kW : groupe HU121MRX.U30 + module intérieur HN1600MC.NK1', nb:1,
+  type:'Bibloc : groupe dehors + module intérieur', fluide:'R32', depart:'jusqu’à 65 °C',
+  interface:'la commande filaire LG du module intérieur', app:'LG ThinQ (si installé)',
+  allumer:['Appuyez sur la touche <b>Marche/Arrêt</b> de la commande filaire LG.','Patientez 10 minutes.'],
+  mode:['Sur la commande, vérifiez que le mode <b>Chauffage</b> est sélectionné.','Réglez la température demandée avec les flèches.','Attendez 15 minutes.'],
+  vacances:'Sur la commande, désactivez un éventuel mode Vacances ou une programmation qui coupe le chauffage.',
+  ecsOn:['Sur la commande, vérifiez que l’eau chaude est activée.','Réglez environ <b>50 à 55 °C</b>.','Attendez la prochaine chauffe.'],
+  programme:'Les horaires se règlent dans le menu Programmation de la commande filaire ou dans l’appli LG ThinQ.',
+  reset:COUPURE('les disjoncteurs de la PAC','5 minutes'),
+  codeInfo:'Le code s’affiche sur la commande filaire : <b>CH</b> suivi d’un nombre (CH05, CH14, CH53…).',
+  disj:'le disjoncteur du groupe extérieur et celui du module intérieur', plaque:'sur le groupe extérieur et sur le module intérieur', pression:'le manomètre du module intérieur',
+  ecs:'L’eau chaude se règle depuis la commande filaire.',
+  points:['CH05 / CH53 : communication intérieur/extérieur, LG conseille de couper 5 minutes.','CH14 : débit d’eau, fréquent dans les premières semaines après la pose (filtre à nettoyer par le technicien).'] },
+
+ samsung:{ nom:'Samsung EHS Monobloc', ref:'Monobloc R32 8 kW AE080RXYDGG + commande MIM-E03FN', nb:1,
+  type:'Monobloc : unité dehors + commande murale', fluide:'R32', depart:'jusqu’à 55-60 °C',
+  interface:'la commande murale Samsung', app:'SmartThings (si installé)',
+  allumer:['Appuyez sur la touche <b>Marche/Arrêt</b> de la commande murale.','Patientez 10 minutes.'],
+  mode:['Sur la commande, vérifiez que le chauffage est sur <b>Marche</b> en mode <b>Chauffage</b>.','Réglez la température demandée.','Attendez 15 minutes.'],
+  vacances:'Sur la commande, désactivez un éventuel mode Absence/Vacances ou une programmation qui coupe le chauffage.',
+  ecsOn:['Sur la commande, vérifiez que l’eau chaude est sur <b>Marche</b>.','Réglez environ <b>50 à 55 °C</b>.','Attendez la prochaine chauffe.'],
+  programme:'Les horaires se règlent dans le menu Programmation de la commande ou dans l’appli SmartThings.',
+  reset:COUPURE('le disjoncteur de la pompe à chaleur'),
+  codeInfo:'Le code s’affiche sur la commande murale : <b>E</b> suivi de 3 chiffres.',
+  disj:'le disjoncteur de la pompe à chaleur', plaque:'sur le côté de l’unité extérieure', pression:'le manomètre de l’installation dans la maison',
+  ecs:'L’eau chaude se règle depuis la commande murale.', points:['Une seule installation : se baser sur la notice Samsung et l’historique du client.'] },
+
+ hisense:{ nom:'Hisense Hi-Therma', ref:'Split R32 12 kW mono', nb:1,
+  type:'Bibloc : groupe dehors + module intérieur', fluide:'R32', depart:'jusqu’à 60 °C',
+  interface:'la commande du module intérieur Hisense', app:'ConnectLife (si installé)',
+  allumer:['Appuyez sur la touche <b>Marche/Arrêt</b> de la commande.','Patientez 10 minutes.'],
+  mode:['Sur la commande, vérifiez que le mode <b>Chauffage</b> est sélectionné.','Réglez la température demandée.','Attendez 15 minutes.'],
+  vacances:'Sur la commande, désactivez un éventuel mode Vacances ou une minuterie.',
+  ecsOn:['Sur la commande, vérifiez que l’eau chaude est activée.','Réglez environ <b>50 à 55 °C</b>.','Attendez la prochaine chauffe.'],
+  programme:'Les horaires se règlent dans le menu de la commande ou dans l’appli.',
+  reset:COUPURE('les disjoncteurs de la PAC'),
+  codeInfo:'Le code s’affiche sur la commande du module intérieur.',
+  disj:'le disjoncteur du groupe extérieur et celui du module intérieur', plaque:'sur le groupe extérieur et sur le module intérieur', pression:'le manomètre du module intérieur',
+  ecs:'L’eau chaude se règle depuis la commande.', points:['Une seule installation (posée sur stock SFTE).'] },
+
+ airwell:{ nom:'Airwell Wellea Split', ref:'Split R32 16 kW triphasé : groupe 7HP061074 + module intérieur 7HP010018', nb:1,
+  type:'Bibloc : groupe dehors + module intérieur', fluide:'R32', depart:'jusqu’à 60 °C',
+  interface:'la commande filaire Airwell (écran avec heure, zone et température)', app:'',
+  allumer:['Appuyez sur une touche de la commande filaire pour rallumer l’écran.','Si elle affiche OFF, appuyez sur <b>Marche/Arrêt</b>.','Patientez 10 minutes.'],
+  mode:['Sur la commande, vérifiez que la zone 1 est en mode <b>Chauffage</b>.','Réglez la température demandée.','Attendez 15 minutes.'],
+  vacances:'Sur la commande, désactivez un éventuel mode Vacances, Silence ou une minuterie.',
+  ecsOn:['Sur la commande, vérifiez que l’eau chaude est activée.','Réglez environ <b>50 à 55 °C</b>.','Attendez la prochaine chauffe.'],
+  programme:'Les horaires se règlent dans le menu de la commande filaire.',
+  reset:COUPURE('les disjoncteurs de la PAC (groupe extérieur et module intérieur)'),
+  codeInfo:'Le code s’affiche sur la commande filaire.',
+  disj:'le disjoncteur du groupe extérieur et celui du module intérieur', plaque:'sur le groupe extérieur et sur le module intérieur', pression:'le manomètre du module intérieur',
+  ecs:'L’eau chaude se règle depuis la commande filaire.', points:['Installation triphasée : les 3 phases doivent être présentes (disjoncteur tétrapolaire).'] },
+
+ versati:{ nom:'Versati III (Gree)', ref:'Split R32 10 kW : groupe GRS-CQ10Pd/NhH-E(O) + module intérieur', nb:1,
+  type:'Bibloc : groupe dehors + module intérieur', fluide:'R32', depart:'jusqu’à 60 °C',
+  interface:'le panneau de commande du module intérieur', app:'',
+  allumer:['Appuyez sur la touche <b>ON/OFF</b> du panneau de commande.','Patientez 10 minutes.'],
+  mode:['Sur le panneau, vérifiez que le mode <b>Chauffage</b> est sélectionné.','Réglez la température demandée.','Attendez 15 minutes.'],
+  vacances:'Sur le panneau, désactivez un éventuel mode Vacances, Silence ou une minuterie hebdomadaire.',
+  ecsOn:['Sur le panneau, vérifiez que l’eau chaude est activée.','Réglez environ <b>50 à 55 °C</b>.','Attendez la prochaine chauffe.'],
+  programme:'Les horaires se règlent avec la minuterie hebdomadaire du panneau de commande.',
+  reset:COUPURE('les disjoncteurs de la PAC'),
+  codeInfo:'Le code s’affiche sur le panneau de commande.',
+  disj:'le disjoncteur du groupe extérieur et celui du module intérieur', plaque:'sur le groupe extérieur (marque Gree) et sur le module intérieur', pression:'le manomètre du module intérieur',
+  ecs:'L’eau chaude se règle depuis le panneau de commande.', points:['Versati est fabriquée par Gree : la plaque Gree est normale.'] },
+
+ ariston:{ nom:'Ariston Nimbus S Net', ref:'Split R32 8 kW triphasé : Nimbus Plus 80 S-T Net', nb:1,
+  type:'Bibloc : groupe dehors + module intérieur', fluide:'R32', depart:'jusqu’à 60 °C',
+  interface:'l’interface Sensys (écran avec bouton rotatif, touche OK et touche Retour)', app:'Ariston NET',
+  allumer:['Tournez le bouton de l’interface Sensys pour rallumer l’écran.','Appuyez sur <b>OK</b> pour ouvrir le menu, puis choisissez <b>Été/Hiver/OFF</b>.','Sélectionnez <b>Hiver</b> (chauffage et eau chaude) et validez avec OK.'],
+  mode:['Menu › <b>Été/Hiver/OFF</b> : choisissez <b>Hiver</b> (en Été, il n’y a que l’eau chaude ; en OFF, tout est arrêté).',
+   'Réglez la température de la pièce avec le bouton rotatif, environ <b>20 °C</b>, puis OK.',
+   'Choisissez le mode <b>Manuel</b> si vous voulez chauffer en continu sans programmation.'],
+  vacances:'Si la fonction <b>Vacances</b> est active, ouvrez-la dans le menu et mettez-la sur <b>OFF</b> (ou corrigez la date de retour).',
+  ecsOn:['Menu › <b>Réglages ECS</b> : vérifiez que le mode Comfort est activé et réglez la température.','Utilisez la fonction <b>BOOST</b> pour chauffer l’eau plus vite.','Vérifiez que le système n’est pas sur OFF.'],
+  programme:'Les horaires se règlent dans le menu de l’interface Sensys ou dans l’appli Ariston NET.',
+  reset:COUPURE('les disjoncteurs de la PAC'),
+  codeInfo:'Le code s’affiche sur l’interface Sensys (par exemple <b>9 23</b>, <b>9 37</b>, <b>2 P6</b>).',
+  disj:'le disjoncteur du groupe extérieur et celui du module intérieur', plaque:'sur le groupe extérieur et sur le module intérieur', pression:'l’interface Sensys (pression affichée en bar)',
+  ecs:'Eau chaude réglable dans Réglages ECS, fonction BOOST.', points:['Menu Été/Hiver/OFF : passer en Été coupe le chauffage, cause fréquente.','923 : pression insuffisante, intervention du technicien.'] },
+
+ autre:{ nom:'Votre pompe à chaleur', ref:'Autre marque ou modèle', nb:0, type:'', fluide:'', depart:'',
+  interface:'l’écran ou la télécommande de la PAC', app:'',
+  allumer:['Appuyez sur une touche de l’écran ou de la télécommande pour la rallumer.','Si elle affiche OFF, appuyez sur la touche <b>Marche/Arrêt</b>.','Patientez 10 minutes.'],
+  mode:['Sur l’écran ou la télécommande, vérifiez que la pompe à chaleur est en mode <b>Chauffage</b> (et pas en Arrêt, Été ou Vacances).','Réglez la température demandée autour de <b>20 °C</b>.','Attendez 15 minutes.'],
+  vacances:'Sur l’écran, désactivez un éventuel mode Vacances, Été ou Arrêt.',
+  ecsOn:['Sur l’écran, vérifiez que l’eau chaude est activée.','Réglez environ <b>55 °C</b>.','Attendez la prochaine chauffe.'],
+  programme:'Les horaires se règlent dans le menu de l’écran.',
+  reset:COUPURE('le ou les disjoncteurs de la pompe à chaleur'),
+  codeInfo:'', disj:'le ou les disjoncteurs de la pompe à chaleur', plaque:'sur le côté de l’unité extérieure', pression:'le manomètre de l’installation', ecs:'', points:[] }
+};
+
+/* ---------- Codes : signification + ce que le client peut faire ----------
+   t: 'pression' | 'debit' | 'reset' | 'tech' | 'info' | 'piles' | 'givre' | 'wifi'   */
 const C = {
+ tcl:[
+  [/^L8$/,'Débit d’eau insuffisant','debit','La PAC s’arrête pour se protéger tant que l’eau ne circule pas assez.'],
+  [/^(L7|FU|P5)$/,'Protection antigel','debit','La PAC s’est protégée du gel : il faut que l’eau circule normalement.'],
+  [/^(L1|L2|L3|L4|L5|L6)$/,'Température d’eau anormale','debit','L’eau circule mal ou trop peu dans l’échangeur.'],
+  [/^(LE|LP)$/,'Défaut de la pompe de circulation','tech',''],
+  [/^(E0|EB|EC|EN|C1)$/,'Communication interne','reset','Souvent après une coupure de courant ou un orage.'],
+  [/^EJ$/,'Communication avec le thermostat','piles','Le thermostat ne répond plus : piles ou liaison à vérifier.'],
+  [/^C7$/,'Wi-Fi déconnecté','wifi','La PAC continue de chauffer : seule l’appli TCL Home ne la voit plus.'],
+  [/^(H1|H2)$/,'Sécurité haute ou basse pression','reset','La PAC s’est mise en sécurité, elle repart souvent seule.'],
+  [/^P8$/,'Température extérieure hors limites','info','Par très grand froid ou forte chaleur, la PAC se met en pause et repart seule quand la température revient dans sa plage.'],
+  [/^LD$/,'Dégivrages trop fréquents','givre','L’unité dehors respire mal : grille ou ailettes obstruées.'],
+  [/^FY$/,'Manque de fluide frigorigène','tech','Ce circuit ne doit être touché que par un frigoriste.'],
+  [/^(LB|LC)$/,'Appoint électrique','tech','Le disjoncteur de l’appoint ou de la résistance peut être baissé.'],
+  [/^(P0|P1|P2|F5|F6|FA|FE|FH|FN|F7|FF|P4|P6|P7|FB|FJ|F8|EF)$/,'Protection électrique ou compresseur','reset','La PAC s’est protégée ; un redémarrage suffit parfois.'],
+  [/^(D\d|D[A-J]|DN|E3|E7|E8|EA|EH|F2|F3)$/,'Sonde de température','tech',''],
+  [/^(E4|E5|ED|EE)$/,'Erreur de configuration ou de carte','tech','']],
  chappee:[
   [/^A02\.06$/,'Pression d’eau trop basse','pression','Avertissement : la PAC continue mais il manque de l’eau dans le circuit de chauffage.'],
   [/^H02\.07$/,'Défaut de pression d’eau','pression','Pression d’eau trop basse (ou capteur de pression).'],
@@ -180,21 +374,55 @@ const C = {
   [/^E(0[1-9]|1[0-2]|17|18|2[069]|36|44|50|69|7[0-9]|8[0-5])$/,'Sonde, configuration ou composant interne','tech',''],
   [/^E20/,'Compresseur ou module électronique','tech','']],
  intuis:[
-  [/^PRESSION$/,'Pression d’eau trop basse (sous 0,3 bar)','pression','La PAC est à l’arrêt complet jusqu’à la remise en pression.'],
-  [/^DEBIT\s*1?$|^DEBIT$/,'Pas de circulation d’eau','debit','Vanne fermée, filtre encrassé ou circuit bouché.'],
-  [/^BLOQ\.?\s*CIRC$/,'Circulateur bloqué','debit','Vanne fermée ou filtre encrassé.'],
-  [/^PAC DEPAR/,'Surchauffe en sortie de PAC','debit','L’eau circule trop peu (filtre, circulateur).'],
+  [/^PRESSION$/,'Pression d’eau trop basse','pression','La PAC est à l’arrêt complet jusqu’à la remise en pression par le technicien.'],
+  [/^DEBIT\s*\d?$/,'Pas de circulation d’eau','debit','La PAC ne démarre pas tant que l’eau ne circule pas.'],
+  [/^BLOQ\.?\s*CIRC$/,'Circulateur bloqué','debit',''],
+  [/^PAC DEPAR/,'Surchauffe en sortie de PAC','debit','L’eau circule trop peu.'],
   [/^DEGI\.?\s*FREQU/,'Dégivrages trop fréquents','givre','L’unité dehors respire mal : grille ou ailettes obstruées.'],
   [/^SECU\.?\s*BP$/,'Sécurité basse pression','givre','Souvent par grand froid si l’unité dehors est obstruée ou prise par la glace.'],
-  [/^H\s*CREUSES$/,'Signal heures creuses','info','La PAC fonctionne en tarif plein ; le relais heures creuses du compteur est à vérifier par l’électricien.'],
-  [/^HORLOGE$/,'Horloge','info','Remettez la date et l’heure sur le pilote. Si ça revient, il faut le technicien.'],
-  [/^AMBIANCE$|^BUS AMB$/,'Sonde d’ambiance','tech','Le circuit de chauffage est arrêté.'],
+  [/^H\s*CREUSES$/,'Signal heures creuses','info','La PAC continue de fonctionner, en tarif plein. Le relais heures creuses est à vérifier par un électricien.'],
+  [/^HORLOGE$/,'Défaut d’horloge','tech','Le pilote fonctionne en ECO en permanence : la carte est à remplacer par le technicien.'],
+  [/^LOGICIEL/,'Mise à jour du pilote','tech','Une mise à jour logicielle est à faire par le technicien.'],
+  [/^ENTRETIEN/,'Entretien de l’échangeur','info','Simple rappel d’entretien : la PAC continue de fonctionner. À prévoir à la prochaine visite.'],
+  [/^AMBIANCE$|^BUS AMB$/,'Sonde d’ambiance','piles','Le circuit de chauffage s’arrête si la sonde d’ambiance ne répond plus.'],
   [/^BUS/,'Communication entre la PAC et le pilote','reset',''],
-  [/^ENTRETIEN/,'Entretien de l’échangeur d’eau chaude','tech','Simple information : à prévoir lors du prochain entretien.'],
   [/^SONDE BAL$|^T-BALLON$/,'Sonde du ballon','tech','L’eau chaude est arrêtée.'],
-  [/^CP|^SECU|^CAPT|^comm|^PBAL|^RAMPE|^T-/i,'Défaut interne de la PAC','tech','']],
- thaleos:[], tcl:[], autre:[]
+  [/^CP|^SECU|^CAPT|^COMM|^PBAL|^RAMPE|^T-/,'Défaut interne de la PAC','tech','']],
+ panasonic:[
+  [/^H62$/,'Débit d’eau anormal','debit','L’eau ne circule pas assez dans le circuit.'],
+  [/^H76$/,'Communication entre la commande et la PAC','reset','Panasonic conseille de couper le courant 2 minutes.'],
+  [/^F12$/,'Pressostat déclenché','reset','Sécurité de pression du circuit frigorifique.'],
+  [/^F14$/,'Compresseur','tech',''],
+  [/^H72$/,'Sonde du ballon d’eau chaude','tech',''],
+  [/^H70$/,'Sécurité de l’appoint électrique','tech','Le disjoncteur de l’appoint peut être baissé.'],
+  [/^H(23|42|64|90|91|98|99)$/,'Défaut interne','tech',''],
+  [/^[HF]/,'Défaut de la PAC','reset','']],
+ lg:[
+  [/^CH ?0?5$|^CH ?53$/,'Communication entre le groupe dehors et le module intérieur','reset','LG conseille de couper le courant 5 minutes.'],
+  [/^CH ?0?3$/,'Communication avec la commande filaire','reset',''],
+  [/^CH ?14$/,'Débit d’eau','debit','Fréquent dans les premières semaines : un filtre est à nettoyer par le technicien.'],
+  [/^CH/,'Défaut de la PAC','reset','']],
+ ariston:[
+  [/^9 ?23$/,'Pression insuffisante du circuit de chauffage','pression',''],
+  [/^9 ?37$/,'Erreur de circulation','debit','L’eau ne circule pas assez.'],
+  [/^9 ?(10|24)$/,'Communication avec la pompe à chaleur','reset',''],
+  [/^9 ?38$/,'Défaut d’anode du ballon','tech',''],
+  [/^14$/,'Sonde extérieure','info','La PAC continue de chauffer sans la sonde extérieure. Le technicien vérifiera le câble à son passage.'],
+  [/^2 ?P ?2$/,'Cycle anti-bactérie non terminé','info','Simple information : le cycle de désinfection de l’eau chaude reprendra automatiquement.'],
+  [/^2 ?P ?3$/,'Eau chaude non atteinte en BOOST','info','Laissez le ballon terminer sa chauffe ; si ça se répète, nous vérifierons la résistance.'],
+  [/^2 ?P ?6$/,'Signal heures creuses absent','info','La PAC fonctionne, mais le tarif heures pleines/heures creuses n’est pas reçu. À vérifier lors du passage du technicien.']],
+ thaleos:[], thomson:[], atlantic:[], samsung:[], hisense:[], airwell:[], versati:[], autre:[]
 };
+
+/* lien CRM -> fiche : marque + modèle du dossier */
+function cleModele(marque, modele){
+  const s=String((marque||'')+' '+(modele||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const T=[['tcl',/\btcl\b/],['chappee',/chap/],['intuis',/intuis|\bhti/],['domusa',/domusa|dual clima/],['thaleos',/tal?h?eos|mont.?blanc/],['thomson',/thom(p)?son|hydronis/],
+   ['atlantic',/atlantic|excellia|alfea/],['panasonic',/panasonic|aquarea|t-cap/],['lg',/\blg\b|therma v/],['samsung',/samsung|\behs\b/],['hisense',/hisense|hi-therma/],
+   ['airwell',/airwell|wellea/],['versati',/versati|gree/],['ariston',/ariston|nimbus/]];
+  for(const [k,re] of T) if(re.test(s)) return k;
+  return s.trim()?'autre':'';
+}
 function lireCode(mod, code){
   code=String(code||'').trim().toUpperCase().replace(/\s+/g,' ');
   if(!code) return null;
@@ -205,7 +433,8 @@ function lireCode(mod, code){
 /* ---------- État ---------- */
 const qs=new URLSearchParams(location.search);
 const API='https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec';
-const S={dossier:qs.get('d')||'', modele:qs.get('mod')||'', marqueNom:qs.get('mn')||'', client:qs.get('c')||'', mod:MARQUE_PARAM[String(qs.get('m')||'').toLowerCase()]||'', rep:[], hist:[], code:null, pression:'', essais:[]};
+const S={dossier:qs.get('d')||'', modele:qs.get('mod')||'', marqueNom:qs.get('mn')||'', client:qs.get('c')||'', mod:'', rep:[], hist:[], code:null, pression:'', essais:[]};
+{ const k=String(qs.get('m')||'').toLowerCase(); S.mod=M[k]?k:(k||S.modele?cleModele(k==='autre'?S.marqueNom:k,S.modele):''); if(S.mod==='autre'&&!S.marqueNom&&k&&k!=='autre') S.marqueNom=qs.get('m'); }
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=()=>M[S.mod]||M.autre;
@@ -214,7 +443,7 @@ function prog(p){ $('#bar').style.width=p+'%'; }
 function go(fn,...a){ S.hist.push([fn,a,S.rep.length,S.essais.length]); fn(...a); window.scrollTo({top:0,behavior:'smooth'}); }
 function retour(){ S.hist.pop(); const h=S.hist[S.hist.length-1]; if(!h) return accueil(); S.rep.length=h[2]; S.essais.length=h[3]; h[0](...h[1]); }
 const back=()=>S.hist.length>1?'<button class="back" onclick="retour()">← Retour</button>':'';
-const nomPac=()=>S.mod==='autre'&&S.marqueNom?S.marqueNom:P().nom;
+const nomPac=()=>S.mod==='autre'?(S.marqueNom||'Votre pompe à chaleur'):P().nom;
 const tag=()=>`<div class="pac">${esc(nomPac())}${S.modele?' · '+esc(S.modele):''}</div>`;
 
 /* ---------- Écrans ---------- */
@@ -224,7 +453,7 @@ function accueil(){
   app.innerHTML=`<h1>Assistance pompe à chaleur</h1><p class="muted">Ce diagnostic guidé vous accompagne pas à pas. La plupart des situations se résolvent en quelques minutes ; dans le cas contraire, votre demande est transmise directement à notre service après-vente.</p>
    <label for="nom">Votre nom</label><input id="nom" value="${esc(S.client)}" autocomplete="name">
    <label>Votre pompe à chaleur</label><p class="muted" style="font-size:.85rem;margin:0">La marque figure sur l’unité extérieure et sur l’écran de commande.</p>
-   <div class="opts">${Object.entries(M).map(([k,m])=>`<button class="opt" data-k="${k}"><span>${esc(m.nom)}<small>${esc(m.ref)}</small></span></button>`).join('')}</div>`;
+   <div class="opts">${Object.entries(M).map(([k,m])=>`<button class="opt" data-k="${k}"><span>${esc(k==='autre'?'Autre marque ou je ne sais pas':m.nom)}<small>${esc(m.ref)}</small></span></button>`).join('')}</div>`;
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ S.client=$('#nom').value.trim(); S.mod=b.dataset.k; go(probleme); });
 }
 function choix(q, aide, opts){
@@ -246,6 +475,7 @@ function probleme(){
   const prenom=(S.client||'').trim();
   choix(`${prenom&&S.hist.length<=1?'Bonjour '+esc(prenom)+', quelle':'Quelle'} difficulté rencontrez-vous ?`,S.hist.length<=1&&qs.get('m')?`Votre pompe à chaleur : <b>${esc(nomPac())}${S.modele?' '+esc(S.modele):''}</b>, installée par Sayor Groupe.`:'',[
    ['','Plus de chauffage','Radiateurs ou plancher froids',froid],
+   ['','Je n’arrive pas à la mettre en route','Après une coupure, un arrêt ou une absence',allumer],
    ['','Chauffage insuffisant','La maison n’atteint pas la température demandée',tiede],
    ['','Problème d’eau chaude','Plus d’eau chaude ou eau tiède',ecs],
    ['','Un code défaut est affiché','Sur l’écran de la pompe à chaleur ou de la télécommande',code],
@@ -254,7 +484,8 @@ function probleme(){
    ['','Présence d’eau ou fuite','',fuite],
    ['','L’écran est éteint','La pompe à chaleur ne s’allume plus',ecran],
    ['','Consommation élevée','Facture plus importante que prévu',conso],
-   ['','Autre demande','Réglage, application, question',()=>demande('Autre demande',{libre:true})]]);
+   ['','Régler ma pompe à chaleur','Température, mode vacances, horaires, eau chaude',aide],
+   ['','Autre demande','Application, question, devis entretien',()=>demande('Autre demande',{libre:true})]]);
 }
 
 /* --- Plus de chauffage --- */
@@ -262,12 +493,21 @@ function froid(){ prog(20); choix('L’écran de votre pompe à chaleur est-il a
 function froid_on(){ prog(30); choix('Un code ou un message d’erreur s’affiche-t-il ?','',[['','Oui','',code],['','Non','',reglages]]); }
 function reglages(){
   const m=P(); prog(40);
-  etapes('Vérifiez le réglage',[
-   'Sur l’écran ou la télécommande, vérifiez que la pompe à chaleur est en mode <b>Chauffage</b> (et pas en Arrêt, Été ou Vacances).',
-   'Vérifiez que la température demandée est un peu <b>plus haute</b> que la température de la pièce, par exemple 20 °C.',
-   'Attendez <b>15 minutes</b> : la pompe à chaleur redémarre toujours doucement.'],
-   {cause:'Le plus souvent, le chauffage s’arrête simplement parce que le mode ou la température a été modifié.', attendu:'Les radiateurs recommencent à chauffer.', apres:thermostat});
+  etapes('Vérifiez le réglage',[...m.mode, m.vacances],
+   {cause:'Le plus souvent, le chauffage s’arrête simplement parce que le mode, la température ou un mode Vacances a été modifié (souvent par erreur).', attendu:'La pompe à chaleur redémarre doucement et les radiateurs ou le plancher se réchauffent dans l’heure.', apres:thermostat});
 }
+/* --- Mise en route --- */
+function allumer(){
+  const m=P(); prog(30);
+  etapes('Mettez en route votre pompe à chaleur',[...m.allumer, ...m.mode.slice(0,2)],
+   {cause:'Après une coupure de courant, une absence ou un appui par erreur, la commande peut rester à l’arrêt ou en veille.', attendu:'L’écran affiche le mode Chauffage et la pompe à chaleur démarre dans les 10 minutes.', apres:courant});
+}
+/* --- Aide aux réglages --- */
+function aide(){ prog(25); const m=P(); choix('Que souhaitez-vous régler ?',`Sur ${m.interface}.`,[
+   ['','Changer la température','',()=>etapes('Changer la température',m.mode,{cause:'Une pompe à chaleur chauffe doucement et longtemps : changez la température d’un ou deux degrés à la fois.', attendu:'La nouvelle température est atteinte dans les heures qui suivent.', apres:()=>demande('Aide au réglage de la température',{libre:true})})],
+   ['','Sortir du mode Vacances ou Arrêt','',()=>etapes('Sortir du mode Vacances ou Arrêt',[m.vacances, ...m.mode.slice(0,1)],{cause:'Le mode Vacances ou Arrêt coupe le chauffage pour économiser : il faut le désactiver au retour.', attendu:'Le chauffage reprend dans l’heure.', apres:()=>demande('Aide : mode Vacances ou Arrêt',{libre:true})})],
+   ['','Les horaires de chauffage','',()=>etapes('Régler les horaires',[m.programme,'Conseil : gardez une baisse de nuit de 2 °C maximum. Une pompe à chaleur consomme plus si elle doit remonter beaucoup le matin.'],{cause:'Les horaires programmés décident quand la PAC passe en confort ou en économie.', attendu:'La maison est chaude aux heures où vous êtes présents.', apres:()=>demande('Aide à la programmation',{libre:true})})],
+   ['','L’eau chaude','',()=>etapes('Régler l’eau chaude',m.ecsOn,{cause:'L’eau chaude se règle à part du chauffage.', attendu:'Eau chaude disponible dans les heures qui suivent.', apres:()=>demande('Aide au réglage de l’eau chaude',{libre:true})})]]); }
 function thermostat(){
   prog(55);
   choix('Avez-vous un thermostat à piles dans la maison ?','C’est le petit boîtier au mur ou posé sur un meuble qui affiche la température.',[
@@ -306,8 +546,8 @@ function tiede_froid(){
 /* --- Eau chaude --- */
 function ecs(){ prog(25); choix('Quel est le problème ?','',[['','Plus d’eau chaude du tout','',ecs_froid],['','L’eau est tiède ou il n’y en a pas assez','',ecs_tiede]]); }
 function ecs_froid(){
-  etapes('Vérifiez l’eau chaude',[
-   'Sur l’écran de la pompe à chaleur, vérifiez que l’eau chaude est bien <b>activée</b> (pas en Arrêt ou Vacances).',
+  const m=P();
+  etapes('Vérifiez l’eau chaude',[...m.ecsOn,
    'Au tableau électrique, vérifiez que le disjoncteur du ballon d’eau chaude est levé. S’il est baissé, relevez-le une fois.',
    'Si vous êtes en heures creuses, l’eau chauffe surtout <b>la nuit</b> : attendez le lendemain matin.'],
    {cause:'L’eau chaude se fait par moments programmés, souvent la nuit. Après une coupure de courant, il faut parfois attendre la prochaine chauffe.', attendu:'Eau chaude disponible le lendemain matin au plus tard.', attention:'Si le disjoncteur retombe, ne le relevez plus.', apres:()=>demande('Plus d’eau chaude')});
@@ -337,6 +577,7 @@ function apresCode(){
   if(r.t==='givre') return givre_bloc_sol;
   if(r.t==='tech') return resetTech;
   if(r.t==='piles') return piles;
+  if(r.t==='wifi') return ()=>etapes('Reconnectez l’application',[r.txt,'Redémarrez votre box internet si elle a été coupée, puis rouvrez l’application.',`Si besoin, reconnectez la PAC dans l’application ${esc(P().app||'')}.`],{cause:'La PAC n’est plus reliée à internet : elle continue de fonctionner normalement.', attendu:'L’application affiche à nouveau la PAC.', apres:()=>demande('Application déconnectée',{libre:true})});
   if(r.t==='info') return ()=>etapes(r.titre,[r.txt||'Ce message est une simple information : la pompe à chaleur continue de fonctionner.'],{cause:'Message d’information.', attendu:'Rien à faire de plus.'});
   return resetCode;
 }
@@ -374,11 +615,12 @@ function fuite(){ prog(30); choix('Où voyez-vous de l’eau ?','',[
   ['','Sous l’unité dehors','',fuite_ext],
   ['','Dans la maison','Sous l’unité intérieure, le ballon ou un radiateur',()=>demande('Fuite d’eau dans la maison',{grave:'Placez une bassine ou une serpillière dessous. Si l’eau coule beaucoup, coupez la pompe à chaleur au tableau électrique.'})]]); }
 function fuite_ext(){ etapes('C’est normal',['Vous n’avez rien à faire.','L’unité dehors produit de l’eau quand elle chauffe et quand elle dégivre, surtout en hiver.'],{cause:'C’est de l’eau de condensation, comme sous une climatisation.', attendu:'L’eau s’écoule et l’appareil fonctionne normalement.'}); }
-function ecran(){ const m=P(); prog(30); etapes('Vérifiez le courant',[
-  'Au tableau électrique, vérifiez que les disjoncteurs de la pompe à chaleur sont levés. S’il y en a un baissé, relevez-le <b>une seule fois</b>.',
-  'Près de l’unité dehors, vérifiez que le bouton d’arrêt (souvent rouge) n’est pas enfoncé.',
+function ecran(){ const m=P(); prog(30); etapes('Rallumez l’écran',m.allumer,{cause:'La plupart des commandes se mettent en veille au bout de quelques minutes ou restent à l’arrêt après une coupure de courant.', attendu:'L’écran se rallume et affiche une température.', apres:courant}); }
+function courant(){ const m=P(); prog(45); etapes('Vérifiez le courant',[
+  `Au tableau électrique, vérifiez ${m.disj} : ils doivent être levés. S’il y en a un baissé, relevez-le <b>une seule fois</b>.`,
+  'Près de l’unité dehors, vérifiez que l’interrupteur de coupure (boîtier gris ou rouge) est bien en position marche.',
   'Vérifiez que le reste de la maison a bien du courant.'],
-  {cause:'Si l’écran est éteint, la pompe à chaleur n’est plus alimentée en électricité.', attendu:'L’écran se rallume et la pompe à chaleur repart.', attention:'Si le disjoncteur retombe tout de suite, ne le relevez plus.', apres:()=>demande('Pompe à chaleur éteinte')}); }
+  {cause:'Si l’écran reste noir, la pompe à chaleur n’est plus alimentée en électricité.', attendu:'L’écran se rallume et la pompe à chaleur repart.', attention:'Si le disjoncteur retombe tout de suite, ne le relevez plus.', apres:()=>demande('Pompe à chaleur éteinte')}); }
 function conso(){ etapes('Quelques conseils simples',[
   'Gardez une température <b>stable</b> : 19 °C le jour, 17 °C la nuit. Chaque degré en plus augmente la facture d’environ 7 %.',
   'Réglez l’eau chaude autour de 55 °C, pas plus.',
