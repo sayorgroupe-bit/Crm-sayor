@@ -969,7 +969,7 @@ function ouvrirLienSAV(d){
   w.innerHTML=`<div class="copie-box" role="dialog" aria-label="Lien SAV du client"><h3>Lien SAV pour ${esc(c.nom||'le client')}</h3>
     <p class="small" style="margin:0 0 8px">PAC : <b>${esc(d.marque)}${d.modele?' '+esc(d.modele):''}</b> · la page s’ouvre directement sur sa PAC.</p>
     <textarea readonly rows="9">${esc(txt)}</textarea>
-    <div class="copie-act"><button class="btn primary" data-c="copy">📋 Copier le message</button><a class="btn" style="background:#25D366;color:#fff;border-color:#25D366" href="https://wa.me/${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">📲 WhatsApp au client</a><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">👁 Voir la page</a>${d.id&&S.canWrite?`<button class="btn" data-c="sent">✅ ${d.savLien&&d.savLien!=='a_envoyer'?'Envoyé le '+esc(fmtDate(d.savLien)):'J’ai envoyé le lien'}</button>`:''}<button class="btn" data-c="close">Fermer</button></div></div>`;
+    <div class="copie-act"><button class="btn primary" data-c="copy">📋 Copier le message</button><a class="btn" style="background:#25D366;color:#fff;border-color:#25D366" href="https://wa.me/${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">📲 WhatsApp au client</a><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">👁 Voir la page</a><button class="btn" data-c="close">Fermer</button></div></div>`;
   document.body.appendChild(w);
   const ta=$('textarea',w);
   $('[data-c="sent"]',w)?.addEventListener('click',async()=>{ try{ await window.SAYOR_WRITE([{op:'update',col:'dossiers',id:d.id,data:{savLien:TODAY()}}]); toast('Lien SAV marqué comme envoyé'); w.remove(); }catch(e){ toast('Non enregistré'); } });
@@ -2475,7 +2475,11 @@ function vSAV(v){
   const ord={'Nouveau':0,'Transmis au sous-traitant':1,'RDV fixé':2,'Résolu':3};
   const list=[...S.sav].sort((a,b)=>(ord[savStatut(a)]-ord[savStatut(b)]) || String(b.at||b.date||'').localeCompare(String(a.at||a.date||'')));
   const ouverts=list.filter(t=>savStatut(t)!=='Résolu'), resolus=list.filter(t=>savStatut(t)==='Résolu');
+  const poses=ds.filter(d=>d.statut==='Installé');
   v.innerHTML = topBar('SAV')+`
+  <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h2>Un client signale un problème ?</h2><span class="small muted">Envoyez-lui son lien de diagnostic</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select class="inp" id="sav-lien-d" style="flex:1;min-width:220px"><option value="">Choisir le client</option>${poses.map(d=>`<option value="${d.id}">${esc(fullName(d))} — ${esc(d.client?.ville||'')}${d.marque?' · '+esc(d.marque):''}</option>`).join('')}</select>
+    <button class="btn primary" id="sav-lien-go">🔧 Envoyer son lien SAV</button></div></div>
   <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h2>Tickets SAV</h2><span class="small muted">${ouverts.length} en cours · ${ouverts.filter(t=>savAge(t)>=48).length} sans suivi depuis 48 h</span></div>
   <div class="list">${ouverts.map(savCarte).join('')||'<div class="empty">Aucun ticket en cours.</div>'}</div></div>
   ${S.canWrite?`<form class="panel" id="sav-form" style="margin-bottom:14px"><div class="panel-head"><h2>Nouveau ticket (appel d’un client)</h2></div><div class="fg">
@@ -2485,6 +2489,7 @@ function vSAV(v){
     <div class="f c4"><label for="sav-n">Notes</label><textarea class="inp" id="sav-n" name="n" rows="2" placeholder="Ce que dit le client, intervention prévue…"></textarea></div>
   </div><div style="margin-top:12px"><button class="btn primary" type="submit">Créer le ticket</button></div></form>`:''}
   <details class="panel"><summary style="cursor:pointer;font-weight:600">Tickets résolus (${resolus.length})</summary><div class="list" style="margin-top:10px">${resolus.map(savCarte).join('')||'<div class="empty">Aucun.</div>'}</div></details>`;
+  $('#sav-lien-go')?.addEventListener('click',()=>{ const d=S.dossiers.find(x=>x.id===$('#sav-lien-d').value); if(!d){ $('#sav-lien-d').focus(); return; } ouvrirLienSAV(d); });
   $('#sav-form')?.addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(!f.d.value){ f.d.focus(); return; }
     const now=new Date().toISOString();
     try{ await db.collection('sav').add({dossierId:f.d.value,date:f.date.value||TODAY(),statut:'Nouveau',source:'appel',motif:f.m.value.trim(),notes:f.n.value.trim(),at:now,majLe:now,historique:[{statut:'Nouveau',le:now,par:S.me?.nom||''}],by:S.me.id||null}); toast('Ticket créé'); f.reset(); f.date.value=TODAY(); }catch(err){ toast('Ticket non enregistré'); } refresh(); });
