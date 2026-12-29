@@ -127,7 +127,7 @@ const M = {
   reset:['Éteignez la PAC sur le contrôleur, ou coupez son disjoncteur.','Attendez <b>2 minutes</b>.','Rallumez et attendez 10 minutes.'],
   codeInfo:'Le code s’affiche sur le contrôleur (lettres et chiffres). L’appli garde l’historique des 10 dernières erreurs.',
   codes:{}, plaque:'sur le côté de l’unité extérieure' },
- autre:{ nom:'Autre marque', ref:'Atlantic, Thomson, Panasonic, LG, Hisense, Samsung, Airwell, Versati, Ariston…',
+ autre:{ nom:'Autre marque ou je ne sais pas', ref:'Atlantic, Thomson, Panasonic, LG, Hisense, Samsung, Airwell, Versati, Ariston…',
   type:'', fluide:'', depart:'', interface:'l’écran ou la télécommande de la PAC', app:'',
   pLow:0.8, pOk:'1 à 2 bar', pCible:'1,5 bar', pMax:'3 bar',
   ouPression:'le manomètre de l’installation (petit cadran à aiguille, souvent sous l’unité intérieure)',
@@ -137,7 +137,7 @@ const M = {
   ecs:'', reset:['Au tableau électrique, baissez le ou les disjoncteurs de la PAC.','Attendez <b>2 minutes</b>.','Relevez-les et attendez 10 minutes.'],
   codeInfo:'', codes:{}, plaque:'sur le côté de l’unité extérieure' }
 };
-const MARQUE_PARAM={tcl:'tcl','chappée':'chappee',chappee:'chappee',intuis:'intuis',domusa:'domusa',thaleos:'thaleos','taléos':'thaleos',taleos:'thaleos'};
+const MARQUE_PARAM={tcl:'tcl','chappée':'chappee',chappee:'chappee',intuis:'intuis',domusa:'domusa',thaleos:'thaleos','taléos':'thaleos',taleos:'thaleos',autre:'autre'};
 
 /* ---------- Codes erreur : signification + ce que le client peut faire ---------- */
 // t: 'pression' | 'debit' | 'reset' | 'tech' | 'info' | 'piles' | 'givre'
@@ -200,7 +200,7 @@ function lireCode(mod, code){
 
 /* ---------- État ---------- */
 const qs=new URLSearchParams(location.search);
-const S={client:qs.get('c')||'', mod:MARQUE_PARAM[String(qs.get('m')||'').toLowerCase()]||'', rep:[], hist:[], code:null, pression:'', essais:[]};
+const S={modele:qs.get('mod')||'', marqueNom:qs.get('mn')||'', client:qs.get('c')||'', mod:MARQUE_PARAM[String(qs.get('m')||'').toLowerCase()]||'', rep:[], hist:[], code:null, pression:'', essais:[]};
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=()=>M[S.mod]||M.autre;
@@ -209,7 +209,8 @@ function prog(p){ $('#bar').style.width=p+'%'; }
 function go(fn,...a){ S.hist.push([fn,a,S.rep.length,S.essais.length]); fn(...a); window.scrollTo({top:0,behavior:'smooth'}); }
 function retour(){ S.hist.pop(); const h=S.hist[S.hist.length-1]; if(!h) return accueil(); S.rep.length=h[2]; S.essais.length=h[3]; h[0](...h[1]); }
 const back=()=>S.hist.length>1?'<button class="back" onclick="retour()">← Retour</button>':'';
-const tag=()=>`<div class="pac">🔧 ${esc(P().nom)}</div>`;
+const nomPac=()=>S.mod==='autre'&&S.marqueNom?S.marqueNom:P().nom;
+const tag=()=>`<div class="pac">🔧 ${esc(nomPac())}${S.modele?' · '+esc(S.modele):''}</div>`;
 
 /* ---------- Écrans ---------- */
 function accueil(){
@@ -235,7 +236,8 @@ function etapes(titre, liste, {attention='', apres=null, info=''}={}){
 
 function probleme(){
   prog(12);
-  choix('Que se passe-t-il ?','',[
+  const prenom=(S.client||'').trim();
+  choix(`${prenom&&S.hist.length<=1?'Bonjour '+esc(prenom)+', que':'Que'} se passe-t-il ?`,S.hist.length<=1&&qs.get('m')?`Votre pompe à chaleur : <b>${esc(nomPac())}${S.modele?' '+esc(S.modele):''}</b>, posée par Sayor Groupe.`:'',[
    ['🥶','Plus de chauffage du tout','Radiateurs ou plancher froids',froid],
    ['🌡️','Ça chauffe, mais pas assez','Il fait moins chaud que d’habitude',tiede],
    ['🚿','Plus d’eau chaude','Ou elle est tiède',ecs],
@@ -393,7 +395,7 @@ function demande(motif,{grave='',video=false,libre=false,reset=false}={}){
   $('#env').onclick=()=>{
     const v=id=>($('#'+id)?.value||'').trim(), f=id=>$('#'+id)?.files?.[0]?.name||'aucune';
     if(!v('tel')){ $('#tel').focus(); $('#tel').style.borderColor='#B42318'; return; }
-    const recap=[`Client : ${v('nom2')}`,`Téléphone : ${v('tel')}`,`Adresse : ${v('adr')}`,`PAC : ${m.nom} (${m.ref})`,`Motif : ${motif}`,
+    const recap=[`Client : ${v('nom2')}`,`Téléphone : ${v('tel')}`,`Adresse : ${v('adr')}`,`PAC : ${nomPac()}${S.modele?' '+S.modele:''} (${m.ref})`,`Motif : ${motif}`,
       S.code?`Code : ${S.code.code} — ${S.code.titre}`:'Code : aucun','', 'Réponses :',...S.rep.map(r=>'• '+r),'', 'Déjà essayé :',...(S.essais.length?S.essais.map(r=>'• '+r):['• rien']),'',
       `Description : ${v('desc')||'—'}`, libre?'':`Depuis : ${v('quand')||'—'} · Température dehors : ${v('text')||'—'}`, libre?'':`Photo plaque : ${f('plaque')} · Photo/vidéo : ${f('photo')}`, `Disponibilités : ${v('dispo')||'—'}`].filter(x=>x!=='').join('\n');
     prog(100); app.innerHTML=`<div class="alerte v">📨 Demande prête</div><h2>Merci, c’est noté</h2><p class="muted">Dans la version finale, cette demande arrive directement chez Sayor Groupe et crée un SAV dans le CRM, prêt à transmettre au sous-traitant. Voici ce que vous recevriez :</p><div class="recap">${esc(recap)}</div>`; };

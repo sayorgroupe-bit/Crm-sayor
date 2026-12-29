@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "22/12 19h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 12h30";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -951,6 +951,28 @@ function texteSousTraitant(d){
     ['Chauffage actuel',t.chauffage],['Émetteurs',[t.emetteurs,t.radiateurs].filter(Boolean).join(', ')],['Eau chaude',t.eauChaude],['Compteur',[t.compteur,t.kva?t.kva+' kVA':''].filter(Boolean).join(', ')],['PAC',pac]];
   return L.filter(x=>x[1]).map(x=>x[0]+' : '+x[1]).join('\n');
 }
+// Lien SAV personnel du client : la page SAV sait déjà quelle PAC il a
+function savMarqueCle(m){ m=String(m||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(/tcl/.test(m)) return 'tcl'; if(/chap/.test(m)) return 'chappee'; if(/intuis/.test(m)) return 'intuis'; if(/domusa/.test(m)) return 'domusa'; if(/tal?h?eos|thaleos/.test(m)) return 'thaleos'; return m?'autre':''; }
+function lienSAV(d){
+  const c=d.client||{}, k=savMarqueCle(d.marque), q=new URLSearchParams();
+  q.set('c',[c.prenom,c.nom].filter(Boolean).join(' ')); if(k) q.set('m',k); if(k==='autre') q.set('mn',d.marque); if(d.modele) q.set('mod',d.modele);
+  return 'https://crm.sayorgroupe.com/sav.html?'+q.toString();
+}
+function ouvrirLienSAV(d){
+  if(!d.marque){ toast('Indiquez d’abord la marque de la PAC dans la fiche.'); return; }
+  const c=d.client||{}, url=lienSAV(d);
+  const txt=`Bonjour ${[c.prenom,c.nom].filter(Boolean).join(' ')},\n\nSi vous avez un souci avec votre pompe à chaleur ${d.marque}${d.modele?' '+d.modele:''}, ce lien vous guide pas à pas pour la remettre en route, et nous prévient directement si une intervention est nécessaire :\n${url}\n\nGardez ce message de côté.\nL’équipe Sayor Groupe · 07 82 95 71 33`;
+  let tel=String(c.tel||'').replace(/\D/g,''); if(tel.length===10&&tel[0]==='0') tel='33'+tel.slice(1);
+  const w=document.createElement('div'); w.className='copie-ov';
+  w.innerHTML=`<div class="copie-box" role="dialog" aria-label="Lien SAV du client"><h3>Lien SAV pour ${esc(c.nom||'le client')}</h3>
+    <p class="small" style="margin:0 0 8px">PAC : <b>${esc(d.marque)}${d.modele?' '+esc(d.modele):''}</b> · la page s’ouvre directement sur sa PAC.</p>
+    <textarea readonly rows="9">${esc(txt)}</textarea>
+    <div class="copie-act"><button class="btn primary" data-c="copy">📋 Copier le message</button><a class="btn" style="background:#25D366;color:#fff;border-color:#25D366" href="https://wa.me/${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">📲 WhatsApp au client</a><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">👁 Voir la page</a><button class="btn" data-c="close">Fermer</button></div></div>`;
+  document.body.appendChild(w);
+  const ta=$('textarea',w);
+  $('[data-c="copy"]',w).onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); toast('Message copié'); }catch(e){ ta.focus(); ta.select(); try{ document.execCommand('copy'); toast('Message copié'); }catch(_){ toast('Sélectionnez le texte et copiez-le'); } } };
+  $('[data-c="close"]',w).onclick=()=>w.remove(); w.onclick=e=>{ if(e.target===w) w.remove(); };
+}
 function ouvrirCopie(d){
   const txt=texteSousTraitant(d);
   const w=document.createElement('div'); w.className='copie-ov';
@@ -1495,7 +1517,7 @@ function openDossier(id){
       <fieldset ${ro}><legend>PAC et installation</legend><div class="fg">
         <div class="f c2"><label for="f-marque">Marque PAC</label>${selAdd('f-marque','marque',C.marques,o.marque,'marque')}</div>
         <div class="f c2"><label for="f-modele">Modèle (facultatif)</label><input class="inp" id="f-modele" data-f="modele" value="${esc(o.modele)}"></div>
-        <div class="f c4"><div class="pac-tip" id="pac-tip"></div>${cur?.id||true?`<button type="button" class="btn ndd-btn" id="ndd-btn">📄 Note de dimensionnement (PDF)</button>`:''}</div>
+        <div class="f c4"><div class="pac-tip" id="pac-tip"></div>${cur?.id||true?`<button type="button" class="btn ndd-btn" id="ndd-btn">📄 Note de dimensionnement (PDF)</button>`:''}${d&&!isRegie()?`<button type="button" class="btn ndd-btn" id="sav-lien" style="margin-left:8px">🔧 Lien SAV pour le client</button>`:''}</div>
         ${stockPick(o,d)}
         <div class="fin f"><label for="f-mat">Matériel TTC (€)</label><input class="inp num" id="f-mat" data-f="materiel" inputmode="decimal" value="${o.materiel??''}"></div>
         <div class="fin f"><label for="f-pose">Pose TTC (€)</label><input class="inp num" id="f-pose" data-f="pose" inputmode="decimal" value="${o.pose??''}"></div>
@@ -1559,6 +1581,7 @@ function openDossier(id){
     setSel('f-four',x.fournisseur); setSel('f-marque',x.marque); if(x.modele) $('#f-modele').value=x.modele; $('#f-mat').value=x.montant??''; updCalc(); });
   $('#rac-all')?.addEventListener('click',()=>{ $('#f-racp').value=$('#f-rac').value; updCalc(); });
   $('#ndd-btn')?.addEventListener('click',e=>lancerNDD(e.currentTarget));
+  $('#sav-lien')?.addEventListener('click',()=>{ const x=S.dossiers.find(y=>y.id===d?.id); if(x) ouvrirLienSAV({...x, marque:$('#f-marque')?.value||x.marque, modele:$('#f-modele')?.value||x.modele}); });
   $('#f-infos-c')?.addEventListener('change',e=>{ const h=$('#f-infenv'); h.value=e.target.checked?TODAY():''; $('#f-infos-t').textContent=e.target.checked?'Envoyées le '+fmtDate(h.value,{day:'2-digit',month:'2-digit'}):'Pas encore envoyées'; });
   $('#f-ceest')?.addEventListener('change',e=>{ const dd=$('#f-depd'); if(!dd) return; if(e.target.value==='Dossier déposé' && !dd.value) dd.value=TODAY(); if(e.target.value==='En attente') dd.value=''; });
   form.addEventListener('change',updCalc); form.addEventListener('input',e=>{ if(NUM_FIELDS.has(e.target.dataset.f)) updCalc(); });
