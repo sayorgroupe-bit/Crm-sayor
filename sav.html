@@ -26,6 +26,10 @@ p{margin:0 0 12px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;min-height:56px}
 .opt:hover,.opt:focus-visible{border-color:var(--vert);outline:none}
 .opt .e{font-size:1.35rem;width:30px;text-align:center;flex:none}
+.opt::after{content:'›';margin-left:auto;color:var(--muted);font-size:1.4rem;line-height:1}
+.lbl{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.sol-cause{background:var(--bleu-soft);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:.95rem}.sol-cause .lbl{color:var(--bleu)}
+.sol-ok{background:var(--vert-soft);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:.95rem}.sol-ok .lbl{color:var(--vert)}
 .opt small{display:block;color:var(--muted);font-size:.82rem;margin-top:1px}
 .steps{margin:12px 0 4px;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
 .steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px}
@@ -100,7 +104,7 @@ const M = {
   appoint:'un appoint électrique de 2, 4 ou 6 kW dans le pilote Orium', appointDisj:'le disjoncteur 32 A du pilote Orium',
   disj:'le disjoncteur 16 A de la pompe à chaleur et celui du pilote Orium',
   ecs:'Le pilote Orium gère le ballon d’eau chaude séparé : vérifiez sur son écran que l’eau chaude n’est pas en arrêt.',
-  reset:['Réglez d’abord la cause (pression, vannes…).','Sur le pilote Orium, <b>maintenez la touche de validation appuyée 2 secondes</b> pour acquitter le défaut.','Un appui court coupe seulement la sonnerie : le défaut reste actif.'],
+  reset:['Assurez-vous que la cause est corrigée (pression, vannes ouvertes).','Sur le pilote Orium, <b>maintenez la touche de validation appuyée 2 secondes</b> pour acquitter le défaut.','Un appui court coupe seulement la sonnerie : le défaut reste actif.'],
   codeInfo:'Le défaut s’affiche en toutes lettres sur le pilote Orium (par exemple PRESSION, DEBIT, BUS).',
   codes:{}, plaque:'sur la pompe à chaleur dehors et sur le pilote Orium' },
  domusa:{ nom:'Domusa Dual Clima HT Pro', ref:'Dual Clima 6 à 22 HT/HTT Pro',
@@ -112,7 +116,7 @@ const M = {
   appoint:'', appointDisj:'',
   disj:'le disjoncteur de la pompe à chaleur',
   ecs:'Si un ballon est raccordé, l’eau chaude se règle depuis l’écran tactile ou l’appli iConnect.',
-  reset:['Réglez d’abord la cause.','Au tableau électrique, <b>coupez et remettez le courant</b> de la pompe à chaleur (attendez 2 minutes entre les deux).','Si l’écran propose un bouton « Reset » dans Configuration › État de fonctionnement, vous pouvez aussi l’utiliser.'],
+  reset:['Au tableau électrique, <b>coupez et remettez le courant</b> de la pompe à chaleur (attendez 2 minutes entre les deux).','Si l’écran propose un bouton « Reset » dans Configuration › État de fonctionnement, vous pouvez aussi l’utiliser.'],
   codeInfo:'Le code commence par <b>E</b> suivi d’un nombre (E15, E13…). Les 7 dernières alarmes sont dans Configuration › État de fonctionnement.',
   codes:{}, plaque:'sur le côté de l’unité extérieure' },
  thaleos:{ nom:'Thaleos Mont-blanc R290', ref:'THAHP04 à 16 (mono -M ou tri -T)',
@@ -210,26 +214,28 @@ function go(fn,...a){ S.hist.push([fn,a,S.rep.length,S.essais.length]); fn(...a)
 function retour(){ S.hist.pop(); const h=S.hist[S.hist.length-1]; if(!h) return accueil(); S.rep.length=h[2]; S.essais.length=h[3]; h[0](...h[1]); }
 const back=()=>S.hist.length>1?'<button class="back" onclick="retour()">← Retour</button>':'';
 const nomPac=()=>S.mod==='autre'&&S.marqueNom?S.marqueNom:P().nom;
-const tag=()=>`<div class="pac">🔧 ${esc(nomPac())}${S.modele?' · '+esc(S.modele):''}</div>`;
+const tag=()=>`<div class="pac">${esc(nomPac())}${S.modele?' · '+esc(S.modele):''}</div>`;
 
 /* ---------- Écrans ---------- */
 function accueil(){
   prog(4); S.hist=[]; S.rep=[]; S.essais=[];
   if(S.mod){ return go(probleme); }
-  app.innerHTML=`<h1>Un souci avec votre pompe à chaleur ?</h1><p class="muted">Répondez à quelques questions : dans la plupart des cas, on règle ça ensemble en 5 minutes. Sinon, votre demande part directement chez nous.</p>
+  app.innerHTML=`<h1>Assistance pompe à chaleur</h1><p class="muted">Ce diagnostic guidé vous accompagne pas à pas. La plupart des situations se résolvent en quelques minutes ; dans le cas contraire, votre demande est transmise directement à notre service après-vente.</p>
    <label for="nom">Votre nom</label><input id="nom" value="${esc(S.client)}" autocomplete="name">
-   <label>Quelle pompe à chaleur avez-vous ?</label><p class="muted" style="font-size:.85rem;margin:0">La marque est écrite sur l’unité dehors et sur l’écran.</p>
-   <div class="opts">${Object.entries(M).map(([k,m])=>`<button class="opt" data-k="${k}"><span class="e">${k==='autre'?'❔':'🔧'}</span><span>${esc(m.nom)}<small>${esc(m.ref)}</small></span></button>`).join('')}</div>`;
+   <label>Votre pompe à chaleur</label><p class="muted" style="font-size:.85rem;margin:0">La marque figure sur l’unité extérieure et sur l’écran de commande.</p>
+   <div class="opts">${Object.entries(M).map(([k,m])=>`<button class="opt" data-k="${k}"><span>${esc(m.nom)}<small>${esc(m.ref)}</small></span></button>`).join('')}</div>`;
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ S.client=$('#nom').value.trim(); S.mod=b.dataset.k; go(probleme); });
 }
 function choix(q, aide, opts){
-  app.innerHTML=`${tag()}<h2>${q}</h2>${aide?`<p class="muted">${aide}</p>`:''}<div class="opts">${opts.map(([e,t,s],i)=>`<button class="opt" data-i="${i}"><span class="e">${e}</span><span>${t}${s?`<small>${s}</small>`:''}</span></button>`).join('')}</div>${back()}`;
+  app.innerHTML=`${tag()}<h2>${q}</h2>${aide?`<p class="muted">${aide}</p>`:''}<div class="opts">${opts.map(([e,t,s],i)=>`<button class="opt" data-i="${i}">${e?`<span class="e">${e}</span>`:''}<span>${t}${s?`<small>${s}</small>`:''}</span></button>`).join('')}</div>${back()}`;
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const o=opts[+b.dataset.i]; S.rep.push(strip(q)+' → '+strip(o[1])); go(o[3]); });
 }
 // étapes + « ça marche ? »
-function etapes(titre, liste, {attention='', apres=null, info=''}={}){
-  app.innerHTML=`${tag()}<h2>${titre}</h2>${info?`<div class="alerte b">${info}</div>`:''}<ol class="steps">${liste.map(e=>`<li><span>${e}</span></li>`).join('')}</ol>${attention?`<div class="alerte o">⚠ ${attention}</div>`:''}
-   <p style="margin-top:16px;font-weight:600">Est-ce que ça a réglé le problème ?</p><div class="row"><button class="btn p" id="oui">👍 Oui, ça marche</button><button class="btn s" id="non">Non, toujours pas</button></div>${back()}`;
+function etapes(titre, liste, {cause='', attendu='', attention='', apres=null, info=''}={}){
+  app.innerHTML=`${tag()}<h2>${titre}</h2>${cause?`<div class="sol-cause"><span class="lbl">Cause probable</span>${cause}</div>`:''}${info?`<div class="alerte b">${info}</div>`:''}
+   <span class="lbl" style="margin-top:14px;display:block">Solution</span><ol class="steps">${liste.map(e=>`<li><span>${e}</span></li>`).join('')}</ol>
+   ${attendu?`<div class="sol-ok"><span class="lbl">Résultat attendu</span>${attendu}</div>`:''}${attention?`<div class="alerte o">${attention}</div>`:''}
+   <p style="margin-top:16px;font-weight:600">Le problème est-il résolu ?</p><div class="row"><button class="btn p" id="oui">Oui, c’est résolu</button><button class="btn s" id="non">Non, pas encore</button></div>${back()}`;
   $('#oui').onclick=()=>{ S.essais.push(strip(titre)+' : résolu'); go(merci); };
   $('#non').onclick=()=>{ S.essais.push(strip(titre)+' : pas résolu'); apres ? go(apres) : go(demande,'Problème non résolu après les vérifications'); };
 }
@@ -237,96 +243,129 @@ function etapes(titre, liste, {attention='', apres=null, info=''}={}){
 function probleme(){
   prog(12);
   const prenom=(S.client||'').trim();
-  choix(`${prenom&&S.hist.length<=1?'Bonjour '+esc(prenom)+', que':'Que'} se passe-t-il ?`,S.hist.length<=1&&qs.get('m')?`Votre pompe à chaleur : <b>${esc(nomPac())}${S.modele?' '+esc(S.modele):''}</b>, posée par Sayor Groupe.`:'',[
-   ['🥶','Plus de chauffage du tout','Radiateurs ou plancher froids',froid],
-   ['🌡️','Ça chauffe, mais pas assez','Il fait moins chaud que d’habitude',tiede],
-   ['🚿','Plus d’eau chaude','Ou elle est tiède',ecs],
-   ['⚠️','Un code ou un message de défaut s’affiche','Sur l’écran de la PAC ou de la télécommande',code],
-   ['🧊','L’unité dehors givre ou fume','Glace, fumée blanche, eau qui coule',givre],
-   ['🔊','Un bruit inhabituel','Claquement, sifflement, vibration',bruit],
-   ['💧','Une fuite d’eau','Dedans ou dehors',fuite],
-   ['⚫','L’écran est éteint','Plus rien ne s’allume',ecran],
-   ['💶','La PAC consomme beaucoup','Facture plus élevée que prévu',conso],
-   ['💬','Autre chose','Réglage, appli, question…',()=>demande('Autre demande',{libre:true})]]);
+  choix(`${prenom&&S.hist.length<=1?'Bonjour '+esc(prenom)+', quelle':'Quelle'} difficulté rencontrez-vous ?`,S.hist.length<=1&&qs.get('m')?`Votre pompe à chaleur : <b>${esc(nomPac())}${S.modele?' '+esc(S.modele):''}</b>, installée par Sayor Groupe.`:'',[
+   ['','Plus de chauffage','Radiateurs ou plancher froids',froid],
+   ['','Chauffage insuffisant','La maison n’atteint pas la température demandée',tiede],
+   ['','Problème d’eau chaude','Plus d’eau chaude ou eau tiède',ecs],
+   ['','Un code défaut est affiché','Sur l’écran de la pompe à chaleur ou de la télécommande',code],
+   ['','Givre ou vapeur sur l’unité extérieure','',givre],
+   ['','Bruit inhabituel','',bruit],
+   ['','Présence d’eau ou fuite','',fuite],
+   ['','L’écran est éteint','La pompe à chaleur ne s’allume plus',ecran],
+   ['','Consommation élevée','Facture plus importante que prévu',conso],
+   ['','Autre demande','Réglage, application, question',()=>demande('Autre demande',{libre:true})]]);
 }
 
 /* --- Plus de chauffage --- */
-function froid(){ prog(22); choix(`L’écran (${P().interface}) est-il allumé ?`,'',[['✅','Oui, il est allumé','',froid_on],['⚫','Non, tout est éteint','',ecran]]); }
-function froid_on(){ prog(30); choix('Un code, un triangle ou un message de défaut s’affiche-t-il ?','',[['⚠️','Oui','',code],['✅','Non, aucun défaut','',pression]]); }
+function froid(){ prog(20); choix(`L’écran de commande (${P().interface}) est-il allumé ?`,'',[['','Oui, l’écran est allumé','',froid_on],['','Non, l’écran est éteint','',ecran]]); }
+function froid_on(){ prog(28); choix('Un code ou un message de défaut est-il affiché ?','',[['','Oui, un code ou un message est affiché','',code],['','Non, aucun défaut affiché','',reglages]]); }
+function reglages(){
+  const m=P(); prog(36);
+  etapes('Réglages de la régulation',[
+   `Sur ${m.interface}, vérifiez que le mode est <b>Chauffage</b> (ou Hiver / Auto) et non Arrêt, Été, Hors-gel ou Vacances.`,
+   'Vérifiez que la température demandée est <b>supérieure d’au moins 1 °C</b> à la température actuelle de la pièce.',
+   `Vérifiez qu’aucune programmation horaire n’est en période « réduit » ou « absence »${m.app?` (dans ${m.app} également)`:''}.`,
+   'Après une modification, laissez <b>10 minutes</b> à la pompe à chaleur : elle respecte un délai de sécurité avant de redémarrer le compresseur.'],
+   {cause:'Dans la majorité des cas, un arrêt de chauffage sans défaut vient d’un réglage : mode été, programmation ou consigne trop basse.', attendu:'Les radiateurs ou le plancher recommencent à chauffer dans les 20 minutes.', apres:pression});
+}
 function pression(){
-  prog(40); const m=P();
-  choix('Quelle pression d’eau indique votre installation ?',`Regardez ${m.ouPression}. Sur votre PAC, la pression normale à froid est de <b>${m.pOk}</b>.`,[
-   ['🔻',`Moins de ${String(m.pLow).replace('.',',')} bar`,'C’est trop bas',p_basse],
-   ['✅',`Normale : ${m.pOk}`,'',thermostat],
-   ['🔺','Plus de 2,5 bar','C’est trop haut',()=>demande('Pression trop haute dans le circuit',{grave:'Ne touchez à rien sur la PAC : une pression trop haute doit être contrôlée par le technicien. Si de l’eau coule par la soupape, mettez un récipient dessous.'})],
-   ['❔','Je ne trouve pas','',thermostat]]);
+  prog(46); const m=P();
+  choix('Quelle pression indique votre installation ?',`Relevez la pression sur ${m.ouPression}. Valeur normale à froid pour votre pompe à chaleur : <b>${m.pOk}</b>.`,[
+   ['',`Inférieure à ${String(m.pLow).replace('.',',')} bar`,'Pression insuffisante',p_basse],
+   ['',`Normale (${m.pOk})`,'',thermostat],
+   ['','Supérieure à 2,5 bar','Pression trop élevée',()=>demande('Pression trop élevée dans le circuit de chauffage',{grave:'Ne manipulez pas la pompe à chaleur. Si de l’eau s’écoule par la soupape de sécurité, placez un récipient dessous : c’est un fonctionnement de protection normal.'})],
+   ['','Je ne trouve pas l’indication de pression','',thermostat]]);
 }
 function p_basse(){
   const m=P(); S.pression='basse';
-  etapes('Il manque de l’eau dans le circuit de chauffage',[
+  etapes('Remise en pression du circuit de chauffage',[
    `Repérez le robinet de remplissage : ${m.remplissage}.`,
-   'Ouvrez-le <b>doucement</b> en surveillant la pression.',
+   'Ouvrez-le <b>lentement</b> en surveillant la pression.',
    `Refermez-le dès que la pression atteint <b>${m.pCible}</b>. Ne dépassez jamais ${m.pMax}.`,
-   S.mod==='intuis'?'Le défaut PRESSION disparaît tout seul. Sinon, maintenez la touche de validation du pilote 2 secondes.':S.mod==='chappee'?'Le message A02.06 disparaît tout seul quand la pression est bonne.':'Si un défaut reste affiché, redémarrez la PAC (coupez 2 minutes au disjoncteur).',
-   'Attendez 10 minutes : le chauffage doit repartir.'],
-   {attention:'Si la pression redescend sous 1 bar en quelques jours, il y a sûrement une fuite : dites-le nous à l’étape suivante.', apres:thermostat});
+   S.mod==='intuis'?'Le message PRESSION s’efface seul. Sinon, maintenez la touche de validation du pilote Orium 2 secondes.':S.mod==='chappee'?'Le code A02.06 s’efface seul dès que la pression est correcte.':'Si un code reste affiché, redémarrez la pompe à chaleur (coupure de 2 minutes au disjoncteur).',
+   'Patientez 10 minutes : le chauffage redémarre.'],
+   {cause:`La pression est passée sous le seuil de fonctionnement de votre ${nomPac()}. La pompe à chaleur se met en sécurité pour protéger son circulateur.`, attendu:`Pression stable à ${m.pCible} et chauffage rétabli.`, attention:'Si vous devez remettre de l’eau plus d’une fois par mois, une fuite est probable : signalez-le nous à l’étape suivante.', apres:thermostat});
 }
 function thermostat(){
-  prog(55); const m=P();
-  etapes('Vérifions les réglages',[
-   `Sur ${m.interface}, le mode est bien <b>Chauffage</b> (ou « Hiver », « Auto »), pas « Arrêt », « Été », « Hors-gel » ou « Vacances ».`,
-   'La température demandée est <b>au-dessus</b> de la température de la pièce (par exemple 20 °C).',
-   'Si votre thermostat d’ambiance fonctionne avec des piles et que son écran est pâle ou clignote : changez les piles.',
-   m.app?`Si vous utilisez ${m.app}, vérifiez qu’aucune programmation ou mode absence n’est activé.`:'Vérifiez qu’aucune programmation ou mode absence n’est activé.'],
-   {apres:radiateurs});
+  prog(58); const m=P();
+  etapes('Contrôle du thermostat d’ambiance',[
+   'Si votre thermostat fonctionne sur piles et que son écran est pâle, clignote ou est éteint : <b>remplacez les piles</b>.',
+   'Si c’est un thermostat sans fil, rapprochez-le de 1 à 2 mètres de la pompe à chaleur ou du récepteur, puis attendez 5 minutes.',
+   'Vérifiez qu’il n’est pas placé au soleil, au-dessus d’un radiateur ou près d’une source de chaleur : il croirait la pièce déjà chaude.'],
+   {cause:'Le thermostat d’ambiance commande la pompe à chaleur. S’il ne communique plus ou mesure une température fausse, la PAC ne reçoit pas de demande de chauffage.', attendu:'Le thermostat affiche une demande de chauffage (flamme ou symbole radiateur) et la PAC démarre.', apres:radiateurs});
 }
 function radiateurs(){
-  prog(65); const m=P();
-  etapes('Vérifions la circulation de l’eau',[
-   'Tournez chaque tête de radiateur sur <b>4 ou 5</b> (au moins la moitié doivent rester ouvertes en permanence).',
-   'Si le haut d’un radiateur est froid et le bas chaud, purgez-le : ouvrez la petite vis en haut avec une clé de purge, un chiffon dessous, refermez dès que l’eau sort sans air.',
-   `Après une purge, revérifiez la pression : elle doit rester à ${m.pOk}. Remettez un peu d’eau si besoin.`],
-   {apres:()=>demande('Plus de chauffage, réglages et pression vérifiés')});
+  prog(68); const m=P();
+  etapes('Contrôle de la circulation de l’eau',[
+   'Ouvrez toutes les têtes thermostatiques des radiateurs sur <b>4 ou 5</b> (au moins la moitié doivent rester ouvertes en permanence).',
+   'Vérifiez que les vannes sous l’unité intérieure sont ouvertes : la poignée doit être <b>dans l’axe du tuyau</b>.',
+   'Si le haut d’un radiateur reste froid : purgez-le avec une clé de purge, un chiffon dessous, et refermez dès que l’eau sort sans air.',
+   `Après une purge, contrôlez la pression (${m.pOk}) et complétez si nécessaire.`],
+   {cause:'Si la pompe à chaleur fonctionne mais que la chaleur n’arrive pas, l’eau circule mal : vannes fermées ou air dans le circuit.', attendu:'Tous les radiateurs chauffent de manière homogène.', apres:()=>demande('Absence de chauffage après contrôle des réglages, de la pression et de la circulation')});
 }
 
 /* --- Pas assez chaud --- */
-function tiede(){ prog(25); choix('Quelle température fait-il dehors ?','',[['❄️','Moins de 0 °C','Grand froid',tiede_froid],['🌤️','Plus de 0 °C','',pression]]); }
+function tiede(){ prog(22); choix('Quelle est la situation ?','',[
+  ['','Tous les radiateurs sont tièdes','Partout dans la maison',tiede_tous],
+  ['','Certains radiateurs restent froids','Ou froids en haut',purge],
+  ['','C’est surtout par grand froid','Température extérieure sous 0 °C',tiede_froid]]); }
+function tiede_tous(){
+  const m=P();
+  etapes('Ajustement de la température de chauffage',[
+   `Sur ${m.interface}, augmentez la température demandée de <b>1 °C</b> seulement, puis attendez <b>24 heures</b> avant un nouveau réglage : une pompe à chaleur chauffe en douceur et met plusieurs heures à stabiliser la maison.`,
+   'Gardez une température constante jour et nuit (abaissement de 2 °C maximum la nuit) : les grands écarts font travailler la PAC en surrégime et l’appoint électrique.',
+   'Vérifiez qu’aucun mode Éco, Nuit ou Silence n’est activé en permanence.',
+   'Fermez volets et rideaux la nuit, et ne masquez pas les radiateurs (meuble, linge, cache-radiateur).'],
+   {cause:'Une PAC envoie de l’eau moins chaude qu’une chaudière : les radiateurs sont tièdes au toucher, c’est normal. Si la pièce n’atteint pas la consigne, la régulation doit être légèrement relevée.', attendu:'La pièce atteint la température demandée en 24 heures.', apres:tiede_froid});
+}
+function purge(){
+  const m=P();
+  etapes('Purge des radiateurs',[
+   'Munissez-vous d’une clé de purge et d’un chiffon. Le chauffage peut rester en marche.',
+   'Commencez par les radiateurs de l’étage, puis ceux du rez-de-chaussée.',
+   'Ouvrez la vis de purge d’un quart de tour : l’air s’échappe en sifflant. Refermez dès que l’eau coule sans bulles.',
+   `Contrôlez ensuite la pression (${m.pOk}) et complétez si nécessaire.`,
+   'Vérifiez que la tête thermostatique du radiateur concerné est ouverte sur 4 ou 5.'],
+   {cause:'Un radiateur froid en haut ou un bruit d’écoulement d’eau signale la présence d’air dans le circuit : l’air bloque la circulation de l’eau chaude.', attendu:'Le radiateur chauffe sur toute sa hauteur dans l’heure.', apres:()=>demande('Radiateurs froids après purge')});
+}
 function tiede_froid(){
   const m=P();
-  etapes('Par grand froid, la PAC travaille plus et dégivre souvent',[
-   'Pendant les dégivrages (quelques minutes, avec de la fumée blanche dehors), les radiateurs tiédissent un peu : c’est normal.',
-   'Laissez la température demandée <b>fixe</b> (19 à 21 °C) : évitez de la monter et la baisser, la PAC est plus efficace en continu.',
-   'Vérifiez que rien ne bloque l’unité dehors : neige, feuilles, bâche, meuble ou plante devant la grille (au moins 50 cm dégagés).',
-   m.appoint?`Votre PAC a ${m.appoint} pour les grands froids : vérifiez au tableau électrique que ${m.appointDisj} est bien levé.`:'Vérifiez au tableau électrique que tous les disjoncteurs de la PAC sont levés.'],
-   {apres:pression});
+  etapes('Fonctionnement par grand froid',[
+   'Dégagez l’unité extérieure : neige, feuilles, bâche ou objet à moins de 50 cm de la grille.',
+   'Vérifiez que l’eau peut s’écouler sous l’unité extérieure (pas de glace accumulée dessous).',
+   m.appoint?`Votre pompe à chaleur est secondée par ${m.appoint} pour les grands froids : au tableau électrique, vérifiez que ${m.appointDisj} est levé.`:'Au tableau électrique, vérifiez que tous les disjoncteurs de la pompe à chaleur sont levés.',
+   'Pendant les dégivrages (quelques minutes, avec dégagement de vapeur), la température des radiateurs baisse brièvement : c’est normal.'],
+   {cause:'Par grand froid, la puissance de la pompe à chaleur diminue et l’appoint électrique prend le relais. Si l’appoint est coupé ou l’unité extérieure obstruée, la maison peine à chauffer.', attendu:'Température de la maison rétablie dans la journée.', apres:pression});
 }
 
 /* --- Eau chaude --- */
-function ecs(){ prog(25); choix('L’eau chaude est-elle complètement froide ?','',[['🥶','Oui, froide','',ecs_froid],['🌡️','Tiède ou elle s’épuise vite','',ecs_tiede]]); }
+function ecs(){ prog(22); choix('Quelle est la situation ?','',[['','Plus d’eau chaude du tout','',ecs_froid],['','Eau tiède ou ballon vite vide','',ecs_tiede]]); }
 function ecs_froid(){
   const m=P();
-  etapes('Vérifions l’eau chaude',[
-   `Sur ${m.interface}, vérifiez que l’eau chaude (ECS) est bien <b>activée</b>, pas en « Arrêt » ou « Vacances ».`,
-   m.ecs||'Vérifiez la température d’eau chaude demandée (50 à 55 °C).',
-   'Au tableau électrique, vérifiez que le disjoncteur du ballon ou de la PAC est levé. S’il est baissé, relevez-le <b>une seule fois</b>.'],
-   {attention:'Si le disjoncteur retombe, ne le relevez plus : c’est pour le technicien.'});
+  etapes('Rétablir la production d’eau chaude',[
+   `Sur ${m.interface}, vérifiez que l’eau chaude sanitaire (ECS) est <b>activée</b> et pas en mode Arrêt ou Vacances.`,
+   'Vérifiez la programmation : beaucoup d’installations ne chauffent l’eau qu’en <b>heures creuses</b> (la nuit). Après une coupure, attendez la prochaine nuit.',
+   'Au tableau électrique, vérifiez que le disjoncteur du ballon est levé. S’il est baissé, relevez-le <b>une seule fois</b>.',
+   m.ecs||'Réglez la température d’eau chaude entre 50 et 55 °C.'],
+   {cause:'L’eau chaude est produite par cycles programmés. Un mode désactivé, une programmation ou un disjoncteur coupé suffit à l’arrêter.', attendu:'Eau chaude disponible après la prochaine chauffe (1 à 3 heures, ou la nuit en heures creuses).', attention:'Si le disjoncteur du ballon disjoncte à nouveau, ne le réarmez plus : la résistance est à contrôler par le technicien.', apres:()=>demande('Plus d’eau chaude après contrôle')});
 }
 function ecs_tiede(){
   const m=P();
-  etapes('Le ballon n’a peut-être pas eu le temps de chauffer',[
-   'Après plusieurs douches à la suite, le ballon met 1 à 3 heures à se recharger : c’est normal.',
-   'Réglez l’eau chaude demandée entre <b>50 et 55 °C</b>.',
-   m.ecs||'Si votre PAC a un mode « Boost » ou « Eau chaude rapide », lancez-le une fois.',
-   'Si vous êtes en heures creuses, la recharge se fait surtout la nuit : regroupez si possible les douches.'] );
+  etapes('Améliorer le confort en eau chaude',[
+   'Réglez la consigne d’eau chaude entre <b>50 et 55 °C</b>.',
+   'Si votre PAC propose un mode Boost ou Forçage ECS, lancez-le une fois pour recharger le ballon.',
+   'Vérifiez le mitigeur de douche : un mitigeur thermostatique mal réglé donne une eau tiède même ballon chaud.',
+   'Espacez les douches successives de 30 minutes si possible : le ballon se recharge entre deux.'],
+   {cause:'Une PAC chauffe l’eau plus lentement qu’une résistance seule. Après plusieurs puisages, le ballon a besoin de temps pour se recharger.', attendu:'Eau chaude en quantité suffisante dès le lendemain.', apres:()=>demande('Eau chaude insuffisante')});
 }
 
 /* --- Codes --- */
 function code(){
   prog(35); const m=P();
   app.innerHTML=`${tag()}<h2>Quel code ou message s’affiche ?</h2>${m.codeInfo?`<p class="muted">${m.codeInfo}</p>`:''}
-   <input id="champ" placeholder="Tapez le code ou le message" autocapitalize="characters" autocomplete="off">
+   <input id="champ" placeholder="Saisissez le code ou le message" autocapitalize="characters" autocomplete="off">
    <div id="lu"></div><div class="opts"><button class="btn p" id="go">Continuer</button></div>${back()}`;
-  const voir=()=>{ const r=lireCode(S.mod,$('#champ').value); $('#lu').innerHTML=r&&r.t!=='inconnu'?`<div class="diag"><span class="tag ${r.t==='tech'?'tech':r.t==='info'?'info':'client'}">${r.t==='tech'?'Pour le technicien':r.t==='info'?'Information':'Vous pouvez essayer'}</span><b>${esc(r.titre)}</b>${r.txt?`<span class="muted">${esc(r.txt)}</span>`:''}</div>`:''; };
+  const voir=()=>{ const r=lireCode(S.mod,$('#champ').value); $('#lu').innerHTML=r&&r.t!=='inconnu'?`<div class="diag"><span class="tag ${r.t==='tech'?'tech':r.t==='info'?'info':'client'}">${r.t==='tech'?'Intervention technicien':r.t==='info'?'Information':'Résoluble par vous'}</span><b>${esc(r.titre)}</b>${r.txt?`<span class="muted">${esc(r.txt)}</span>`:''}</div>`:''; };
   $('#champ').oninput=voir;
   $('#go').onclick=()=>{ const r=lireCode(S.mod,$('#champ').value); S.code=r; S.rep.push('Code affiché : '+(r?r.code+' ('+r.titre+')':'non noté')); go(apresCode()); };
 }
@@ -335,61 +374,97 @@ function apresCode(){
   if(!r) return resetCode;
   if(r.t==='pression') return p_basse;
   if(r.t==='debit') return debit;
-  if(r.t==='givre') return givre;
-  if(r.t==='tech') return ()=>demande(`Code ${r.code} : ${r.titre}`,{grave:'Ce défaut concerne un composant interne : ne démontez rien. Vous pouvez tenter <b>un seul</b> redémarrage ; s’il revient, on envoie le technicien.',reset:true});
-  if(r.t==='piles') return ()=>etapes('Changez les piles de l’appareil sans fil',['Repérez le thermostat ou la sonde sans fil (souvent au mur du séjour, la sonde dehors au nord).','Remplacez les piles par des neuves du même type.','Attendez quelques minutes que le code disparaisse.']);
-  if(r.t==='info') return ()=>etapes(r.titre,[r.txt||'Ce message est une information, la PAC continue de fonctionner.','Si le message revient souvent, dites-le nous à l’étape suivante.']);
+  if(r.t==='givre') return givre_bloc_sol;
+  if(r.t==='tech') return resetTech;
+  if(r.t==='piles') return ()=>etapes('Remplacement des piles',['Repérez l’appareil sans fil concerné : thermostat d’ambiance (souvent dans le séjour) ou sonde extérieure (façade nord).','Remplacez les piles par des neuves du même type.','Patientez 5 minutes : le code s’efface.'],{cause:r.txt||r.titre, attendu:'Le code disparaît et la régulation fonctionne normalement.'});
+  if(r.t==='info') return ()=>etapes(r.titre,[r.txt||'Ce message est une information : la pompe à chaleur continue de fonctionner.','Si le message réapparaît régulièrement, signalez-le nous à l’étape suivante.'],{cause:'Message d’information de la régulation.', attendu:'Aucune action supplémentaire nécessaire.'});
   return resetCode;
 }
 function debit(){
   const m=P();
-  etapes('L’eau circule mal dans le circuit',[
-   'Vérifiez que les vannes sous l’unité intérieure (ou près du pilote / de l’entrée du chauffage dans la maison) sont bien <b>ouvertes</b> : la poignée est dans le sens du tuyau.',
-   'Ouvrez les têtes de radiateurs sur 4 ou 5, ou les vannes du plancher chauffant.',
-   `Vérifiez la pression : elle doit être à ${m.pOk}. Remettez de l’eau si elle est basse.`,
-   'Purgez les radiateurs les plus hauts de la maison s’ils font des glouglous.',
+  etapes('Rétablir la circulation de l’eau',[
+   'Vérifiez que les vannes d’isolement sous l’unité intérieure (ou à l’entrée du chauffage dans la maison) sont <b>ouvertes</b> : poignée dans l’axe du tuyau.',
+   'Ouvrez les têtes thermostatiques des radiateurs sur 4 ou 5, ou les vannes du plancher chauffant.',
+   `Contrôlez la pression (${m.pOk}) et complétez si elle est basse.`,
+   'Purgez les radiateurs de l’étage pour évacuer l’air.',
    ...m.reset],
-   {attention:'Le filtre de la PAC peut être encrassé : son nettoyage se fait par le technicien (il faut vidanger une partie du circuit).', apres:()=>demande(`Défaut de débit d’eau${S.code?' ('+S.code.code+')':''}`)});
+   {cause:`${S.code?`Le code ${esc(S.code.code)} indique`:'Ce défaut indique'} que l’eau ne circule pas assez dans la pompe à chaleur : vanne fermée, air dans le circuit ou pression insuffisante.`, attendu:'Le code s’efface et la pompe à chaleur redémarre.', attention:'Si le défaut persiste, le filtre de la pompe à chaleur est probablement encrassé : son nettoyage nécessite une vidange partielle et se fait par notre technicien.', apres:()=>demande(`Défaut de débit d’eau${S.code?' ('+S.code.code+')':''}`)});
 }
 function resetCode(){
   const m=P();
-  etapes('On redémarre la PAC une fois',m.reset,{attention:'Si le même code revient, ne recommencez pas : on s’en occupe.'});
+  const r=S.code, connu=r&&r.t!=='inconnu';
+  etapes('Réinitialisation de la pompe à chaleur',m.reset,{cause:connu?`${esc(r.code)} : ${esc(r.titre)}. ${esc(r.txt||'')} Une réinitialisation suffit le plus souvent à relancer la pompe à chaleur.`:'Ce code peut provenir d’une perturbation passagère (coupure de courant, orage, microcoupure). Une réinitialisation l’efface dans la plupart des cas.', attendu:'Le code ne réapparaît pas et le chauffage reprend.', attention:'Si le même code revient, ne recommencez pas : nous prenons le relais.'});
+}
+function resetTech(){
+  const r=S.code, m=P();
+  etapes('Réinitialisation unique',m.reset,{cause:`${esc(r.code)} : ${esc(r.titre)}. ${esc(r.txt||'')} Ce défaut peut être déclenché ponctuellement par une microcoupure ou une condition extérieure ; une seule réinitialisation est autorisée.`, attendu:'Le code ne réapparaît pas dans les 24 heures.', attention:'Si le code revient, ne réinitialisez plus : une intervention de notre technicien est nécessaire, aucune pièce ne doit être démontée.', apres:()=>demande(`Code ${r.code} : ${r.titre}`)});
 }
 
 /* --- Givre, bruit, fuite, écran, conso --- */
-function givre(){ prog(30); choix('Que voyez-vous sur l’unité dehors ?','',[['💨','De la fumée blanche ou de l’eau qui coule','Pendant quelques minutes',givre_ok],['🧊','Un bloc de glace qui reste','Plus d’une heure, ventilateur bloqué',givre_bloc]]); }
-function givre_ok(){ etapes('C’est normal : la PAC se dégivre',['Par temps froid et humide, la PAC fait fondre son givre plusieurs fois par jour : elle dégage de la vapeur et de l’eau coule dessous.','Le chauffage peut baisser quelques minutes pendant ce temps.','Ne bouchez pas l’écoulement de l’eau sous l’unité et ne mettez rien devant la grille.']); }
-function givre_bloc(){ demande('Unité extérieure prise dans la glace',{grave:'Ne cassez pas la glace et ne versez pas d’eau chaude dessus : vous abîmeriez les ailettes. Dégagez seulement la neige ou les feuilles autour de la grille.'}); }
-function bruit(){ prog(30); choix('Quel genre de bruit ?','',[['🌀','Un souffle ou un ronronnement régulier','Dehors',bruit_ok],['💨','Un « pschitt » ou un claquement de temps en temps','Souvent par temps froid',bruit_ok],['🫧','Des glouglous dans les radiateurs ou les tuyaux','',bruit_air],['🔨','Un claquement métallique, grincement ou forte vibration','',()=>demande('Bruit anormal sur la PAC',{grave:'Si le bruit est très fort ou que ça sent le brûlé, coupez la PAC au tableau électrique et ne la rallumez pas.',video:true})]]); }
-function bruit_ok(){ etapes('Ce bruit fait partie du fonctionnement normal',['Le ventilateur et le compresseur font un ronronnement régulier, plus fort par grand froid.','Les « pschitt » et claquements ponctuels viennent des dégivrages et de la dilatation des tôles.','Le soir, beaucoup de PAC ont un mode silence ou nuit : il peut être activé sur l’écran ou l’appli.']); }
-function bruit_air(){ const m=P(); etapes('Il y a de l’air dans le circuit',['Purgez les radiateurs, en commençant par ceux de l’étage.',`Vérifiez ensuite la pression (${m.pOk}) et remettez de l’eau si besoin.`,'Les glouglous doivent disparaître en quelques heures.'],{apres:()=>demande('Bruit d’air dans le circuit après purge')}); }
-function fuite(){ prog(30); choix('Où se trouve l’eau ?','',[['🏠','Dehors, sous l’unité extérieure','',fuite_ext],['🔧','Au bout d’un petit tuyau (soupape)','Près de l’unité intérieure ou du ballon',fuite_soupape],['💧','Dedans, sous l’unité intérieure ou le ballon','',()=>demande('Fuite sous l’unité intérieure ou le ballon',{grave:'Placez une bassine dessous. Si l’eau coule beaucoup, coupez la PAC au tableau électrique et fermez l’arrivée d’eau. Ne démontez rien.'})],['♨️','Sous un radiateur','',()=>demande('Fuite sur un radiateur',{grave:'Placez un récipient dessous et fermez la tête du radiateur (position 0). Ne démontez rien.'})]]); }
-function fuite_ext(){ etapes('C’est normal : ce sont les condensats',['L’unité dehors produit de l’eau quand elle chauffe et surtout quand elle dégivre.','Il faut seulement que l’eau puisse s’écouler : pas de glace ni de feuilles qui bloquent dessous.']); }
-function fuite_soupape(){ const m=P(); etapes('La soupape de sécurité évacue de l’eau',[`Regardez la pression : si elle dépasse ${m.pMax}, la soupape s’ouvre pour protéger l’installation.`,'Si la pression est normale et que ça goutte quand même, la soupape ou le vase d’expansion est peut-être à contrôler.','Mettez un récipient sous le tuyau en attendant.'],{apres:()=>demande('Eau à la soupape de sécurité')}); }
-function ecran(){ const m=P(); prog(30); etapes('Vérifions le tableau électrique',[`Repérez ${m.disj} (souvent marqués « PAC », « Pompe à chaleur » ou « Chauffage »).`,'S’il est baissé, relevez-le <b>une seule fois</b>.','Vérifiez aussi le disjoncteur général de la maison et qu’il n’y a pas de coupure dans le quartier.'],{attention:'S’il retombe aussitôt, ne le relevez plus : c’est pour le technicien.'}); }
-function conso(){ const m=P(); etapes('Quelques réglages qui changent tout',[
-  'Gardez une température <b>stable</b> : 19 °C le jour, 17 °C la nuit. Chaque degré en plus coûte environ 7 % de consommation.',
-  m.appoint?`Votre PAC a ${m.appoint}. S’il tourne en permanence, il consomme beaucoup : signalez-le nous, le réglage se fait par le technicien.`:'Si un appoint électrique tourne souvent, signalez-le nous.',
-  'Réglez l’eau chaude entre 50 et 55 °C, pas plus.',
-  'Dégagez l’unité dehors et gardez les radiateurs libres (pas de meuble ni de rideau devant).',
-  m.app?`Dans ${m.app}, regardez la consommation jour par jour pour repérer les pics.`:'Relevez votre compteur une semaine pour voir la consommation réelle.'],
-  {apres:()=>demande('Consommation élevée')}); }
+function givre(){ prog(30); choix('Que constatez-vous sur l’unité extérieure ?','',[['','Un dégagement de vapeur et de l’eau qui s’écoule','Pendant quelques minutes',givre_ok],['','Une couche de glace qui ne disparaît pas','Plus d’une heure, ventilateur bloqué',givre_bloc_sol]]); }
+function givre_ok(){ etapes('Cycle de dégivrage normal',['Aucune intervention n’est nécessaire : la pompe à chaleur fait fondre le givre de son échangeur plusieurs fois par jour par temps froid et humide.','Laissez l’eau de fonte s’écouler librement sous l’unité.','Ne placez rien devant la grille de l’unité extérieure.'],{cause:'La vapeur et l’eau proviennent de la fonte du givre sur l’échangeur extérieur. C’est le fonctionnement prévu par le fabricant.', attendu:'La vapeur cesse après quelques minutes et le chauffage reprend normalement.'}); }
+function givre_bloc_sol(){
+  const m=P();
+  etapes('Dégagement de l’unité extérieure',[
+   'Retirez la neige et les feuilles autour et au-dessus de l’unité extérieure (50 cm dégagés de chaque côté).',
+   'Dégagez la glace accumulée <b>sous</b> l’unité, là où l’eau de fonte doit s’écouler. Ne touchez pas les ailettes.',
+   ...m.reset,
+   'Laissez la pompe à chaleur fonctionner 2 heures : elle relancera ses cycles de dégivrage.'],
+   {cause:'Quand l’eau de dégivrage ne peut plus s’écouler, elle regèle sous l’unité et la glace remonte sur l’échangeur. La pompe à chaleur ne parvient plus à dégivrer.', attendu:'La glace disparaît en quelques heures.', attention:'Ne cassez jamais la glace sur les ailettes et ne versez pas d’eau chaude : vous abîmeriez l’échangeur.', apres:()=>demande('Unité extérieure prise dans la glace')});
+}
+function bruit(){ prog(30); choix('Quel bruit entendez-vous ?','',[
+  ['','Un bruit d’écoulement d’eau','Dans les radiateurs ou les tuyaux',purge],
+  ['','Un souffle bref ou un claquement ponctuel','Sur l’unité extérieure, souvent par temps froid',bruit_ok],
+  ['','Un ronronnement régulier plus fort que d’habitude','Sur l’unité extérieure',bruit_fort],
+  ['','Un bruit métallique, un grincement ou une forte vibration','',bruit_meca]]); }
+function bruit_ok(){ etapes('Bruits de fonctionnement normaux',['Aucune intervention n’est nécessaire.','Le souffle bref correspond à l’inversion du cycle lors d’un dégivrage.','Les claquements ponctuels viennent de la dilatation des tôles et des tuyauteries avec le froid.'],{cause:'Ces bruits font partie du fonctionnement normal d’une pompe à chaleur air/eau.', attendu:'Les bruits restent ponctuels et ne s’accompagnent d’aucun code défaut.'}); }
+function bruit_fort(){ const m=P(); etapes('Réduire le niveau sonore',[
+  'Par grand froid, la pompe à chaleur fonctionne à pleine puissance : son niveau sonore augmente, c’est normal.',
+  `Activez le mode Silence ou Nuit s’il est disponible sur ${m.interface}${m.app?` ou dans ${m.app}`:''}.`,
+  'Vérifiez que rien ne touche l’unité extérieure (branche, objet, tuyau d’arrosage) et que la grille n’est pas obstruée.'],
+  {cause:'Le régime du compresseur et du ventilateur varie selon la température extérieure et le besoin de chauffage.', attendu:'Niveau sonore réduit la nuit et par temps doux.', apres:()=>demande('Niveau sonore élevé de l’unité extérieure',{video:true})}); }
+function bruit_meca(){ etapes('Mise en sécurité',[
+  'Vérifiez que rien ne touche l’unité extérieure ou le ventilateur (branche, feuilles, objet).',
+  'Si le bruit continue ou s’accompagne d’une odeur de brûlé : coupez la pompe à chaleur au tableau électrique.',
+  'Filmez le bruit quelques secondes avec votre téléphone : cela permet à notre technicien de venir avec la bonne pièce.'],
+  {cause:'Un bruit métallique ou une forte vibration peut provenir d’un objet dans le ventilateur ou d’un composant mécanique.', attendu:'Le bruit disparaît une fois l’objet retiré.', apres:()=>demande('Bruit métallique ou vibration anormale',{video:true})}); }
+function fuite(){ prog(30); choix('Où se trouve l’eau ?','',[
+  ['','Sous l’unité extérieure','',fuite_ext],
+  ['','À l’extrémité d’un petit tuyau près de l’unité intérieure ou du ballon','Soupape de sécurité',fuite_soupape],
+  ['','Sous l’unité intérieure ou le ballon','',()=>demande('Fuite sous l’unité intérieure ou le ballon',{grave:'Placez un récipient dessous. Si l’écoulement est important, coupez la pompe à chaleur au tableau électrique. Ne démontez aucun élément.'})],
+  ['','Sous un radiateur','',fuite_rad]]); }
+function fuite_ext(){ etapes('Eau de condensation : fonctionnement normal',['Aucune intervention n’est nécessaire.','Veillez seulement à ce que l’eau puisse s’écouler librement (pas de bac fermé, pas de glace sous l’unité).'],{cause:'L’unité extérieure produit de l’eau de condensation en chauffage et lors des dégivrages, surtout en hiver.', attendu:'L’eau s’écoule et l’unité fonctionne normalement.'}); }
+function fuite_soupape(){ const m=P(); etapes('Écoulement à la soupape de sécurité',[`Relevez la pression : au-delà de ${m.pMax}, la soupape s’ouvre volontairement pour protéger l’installation.`,'Placez un récipient sous le tuyau d’évacuation.','Notez si l’écoulement est permanent ou ponctuel (lors des chauffes).'],{cause:'Une soupape qui s’ouvre signale une pression trop élevée, souvent due au vase d’expansion qui a perdu son gonflage.', attendu:'L’écoulement s’arrête quand la pression redescend.', apres:()=>demande('Écoulement à la soupape de sécurité')}); }
+function fuite_rad(){ const m=P(); etapes('Fuite sur un radiateur',['Placez un récipient sous la fuite.','Si la fuite vient de la vis de purge, resserrez-la doucement à la main avec la clé de purge.','Si elle vient du robinet ou d’un raccord, fermez la tête du radiateur (position 0 ou *).',`Contrôlez ensuite la pression (${m.pOk}).`],{cause:'Une vis de purge mal refermée ou un joint de robinet usé.', attendu:'La fuite s’arrête.', apres:()=>demande('Fuite sur un radiateur')}); }
+function ecran(){ const m=P(); prog(30); etapes('Rétablir l’alimentation électrique',[
+  `Au tableau électrique, repérez ${m.disj} (étiquetés PAC, Pompe à chaleur ou Chauffage).`,
+  'Si l’un d’eux est baissé, relevez-le <b>une seule fois</b>.',
+  'Près de l’unité extérieure, vérifiez que l’interrupteur ou le bouton d’arrêt d’urgence n’est pas enclenché (bouton rouge : tournez-le pour le déverrouiller).',
+  'Vérifiez le disjoncteur général de la maison et l’absence de coupure dans le quartier.'],
+  {cause:'Un écran éteint signifie que la pompe à chaleur n’est plus alimentée : disjoncteur, bouton d’arrêt d’urgence ou coupure réseau.', attendu:'L’écran se rallume et la pompe à chaleur redémarre sous 10 minutes.', attention:'Si un disjoncteur retombe aussitôt, ne le relevez plus : un contrôle électrique par notre technicien est nécessaire.', apres:()=>demande('Pompe à chaleur hors tension après contrôle du tableau électrique')}); }
+function conso(){ const m=P(); etapes('Optimiser la consommation',[
+  'Maintenez une température <b>stable</b> : 19 °C en journée, 17 °C la nuit. Chaque degré supplémentaire augmente la consommation d’environ 7 %.',
+  m.appoint?`Votre PAC dispose d’un appoint électrique. S’il fonctionne en permanence, la consommation augmente fortement : signalez-le nous, son réglage est réalisé par notre technicien.`:'Si un appoint électrique fonctionne souvent, signalez-le nous.',
+  'Réglez l’eau chaude entre 50 et 55 °C.',
+  'Dégagez l’unité extérieure et laissez les radiateurs libres (aucun meuble ni rideau devant).',
+  m.app?`Suivez la consommation jour par jour dans ${m.app} pour repérer les pics.`:'Relevez votre compteur sur une semaine pour mesurer la consommation réelle.'],
+  {cause:'La consommation d’une pompe à chaleur dépend surtout de la température demandée, de l’usage de l’appoint électrique et de la température de l’eau chaude.', attendu:'Consommation réduite dès le mois suivant.', apres:()=>demande('Consommation électrique élevée')}); }
 
 /* --- Fin --- */
-function merci(){ prog(100); app.innerHTML=`<div class="alerte v" style="font-size:1.05rem">✅ Parfait, votre pompe à chaleur est repartie !</div><h1>Merci ${esc((S.client||'').split(' ')[0])}</h1><p class="muted">Si le problème revient, rouvrez simplement ce lien. Bonne journée de la part de toute l’équipe Sayor Groupe.</p>`; }
+function merci(){ prog(100); app.innerHTML=`<div class="alerte v" style="font-size:1.02rem;font-weight:600">Votre pompe à chaleur fonctionne à nouveau.</div><h1>Merci${S.client?' '+esc(S.client):''}</h1><p class="muted">Si le problème se reproduit, rouvrez simplement ce lien ou contactez notre service après-vente au 07 82 95 71 33. L’équipe Sayor Groupe reste à votre disposition.</p>`; }
 function demande(motif,{grave='',video=false,libre=false,reset=false}={}){
   prog(90); const m=P();
-  app.innerHTML=`${tag()}<h2>${libre?'Dites-nous tout':'On s’en occupe'}</h2>${grave?`<div class="alerte r">⚠ ${grave}</div>`:''}
-   ${reset?`<details class="diag"><summary style="cursor:pointer;font-weight:600">Comment faire le redémarrage</summary><ol class="steps">${m.reset.map(e=>`<li><span>${e}</span></li>`).join('')}</ol></details>`:''}
-   <p class="muted">${libre?'Expliquez votre demande, on vous rappelle rapidement.':'Votre demande part chez nous avec toutes vos réponses. Ces quelques infos permettent au technicien de venir avec la bonne pièce.'}</p>
+  app.innerHTML=`${tag()}<h2>${libre?'Votre demande':'Demande d’intervention'}</h2>${grave?`<div class="alerte r">${grave}</div>`:''}
+   ${reset?`<details class="diag"><summary style="cursor:pointer;font-weight:600">Procédure de réinitialisation</summary><ol class="steps">${m.reset.map(e=>`<li><span>${e}</span></li>`).join('')}</ol></details>`:''}
+   <p class="muted">${libre?'Décrivez votre demande : notre service après-vente vous recontacte rapidement.':'Les vérifications réalisées n’ont pas suffi : une intervention de notre technicien est nécessaire. Votre demande nous parvient avec l’ensemble de vos réponses ; ces informations permettent au technicien d’intervenir avec la bonne pièce dès sa première visite.'}</p>
    <label for="nom2">Nom</label><input id="nom2" value="${esc(S.client)}">
    <label for="tel">Téléphone</label><input id="tel" inputmode="tel" autocomplete="tel">
    <label for="adr">Adresse</label><input id="adr" autocomplete="street-address">
    <label for="desc">${libre?'Votre demande':'Décrivez ce que vous constatez'}</label><textarea id="desc" rows="3" placeholder="Depuis quand, à quel moment, ce que fait la PAC…"></textarea>
    ${libre?'':`<label for="quand">Depuis quand ?</label><input id="quand" placeholder="Ex : depuis hier soir">
    <label for="text">Température dehors (environ)</label><input id="text" inputmode="numeric" placeholder="Ex : 3 °C">
-   <label for="plaque">📷 Photo de la plaque de la PAC <span class="muted">(étiquette ${esc(m.plaque)})</span></label><input id="plaque" type="file" accept="image/*" capture="environment">
-   <label for="photo">📷 ${video?'Une vidéo du bruit':'Photo de l’écran ou du problème'}</label><input id="photo" type="file" accept="image/*,video/*" capture="environment">`}
+   <label for="plaque">Photo de la plaque signalétique <span class="muted">(étiquette ${esc(m.plaque)})</span></label><input id="plaque" type="file" accept="image/*" capture="environment">
+   <label for="photo">${video?'Vidéo du bruit':'Photo de l’écran ou du problème constaté'}</label><input id="photo" type="file" accept="image/*,video/*" capture="environment">`}
    <label for="dispo">Vos disponibilités</label><input id="dispo" placeholder="Ex : en semaine après 17h">
    <div class="opts"><button class="btn p" id="env">Envoyer ma demande</button></div>${back()}`;
   $('#env').onclick=()=>{
@@ -398,7 +473,7 @@ function demande(motif,{grave='',video=false,libre=false,reset=false}={}){
     const recap=[`Client : ${v('nom2')}`,`Téléphone : ${v('tel')}`,`Adresse : ${v('adr')}`,`PAC : ${nomPac()}${S.modele?' '+S.modele:''} (${m.ref})`,`Motif : ${motif}`,
       S.code?`Code : ${S.code.code} — ${S.code.titre}`:'Code : aucun','', 'Réponses :',...S.rep.map(r=>'• '+r),'', 'Déjà essayé :',...(S.essais.length?S.essais.map(r=>'• '+r):['• rien']),'',
       `Description : ${v('desc')||'—'}`, libre?'':`Depuis : ${v('quand')||'—'} · Température dehors : ${v('text')||'—'}`, libre?'':`Photo plaque : ${f('plaque')} · Photo/vidéo : ${f('photo')}`, `Disponibilités : ${v('dispo')||'—'}`].filter(x=>x!=='').join('\n');
-    prog(100); app.innerHTML=`<div class="alerte v">📨 Demande prête</div><h2>Merci, c’est noté</h2><p class="muted">Dans la version finale, cette demande arrive directement chez Sayor Groupe et crée un SAV dans le CRM, prêt à transmettre au sous-traitant. Voici ce que vous recevriez :</p><div class="recap">${esc(recap)}</div>`; };
+    prog(100); app.innerHTML=`<div class="alerte v" style="font-weight:600">Demande enregistrée</div><h2>Merci, votre demande est prise en compte</h2><p class="muted">Dans la version finale, cette demande arrive directement chez Sayor Groupe et crée un SAV dans le CRM, prêt à transmettre au sous-traitant. Voici ce que vous recevriez :</p><div class="recap">${esc(recap)}</div>`; };
 }
 accueil();
 </script>
