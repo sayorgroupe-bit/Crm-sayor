@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 18h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 19h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -2264,6 +2264,23 @@ async function migrationSeries(){
   }
   try{ for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12)); S.cfg.migrPac2912=true; S.cfg.migrModeles2912=true; S.cfg.migrSerie2912=true; await saveCfg(); if(ops.length) toast(ops.length+' dossiers complétés : modèle, n° de série et prix des PAC'); }catch(e){ migrSerie=false; toast('Mise à jour des modèles interrompue : '+(e.message||e.code)); }
 }
+let migrHlv=false;
+// Le poseur « LEH » s'appelle HELIOVIE : on renomme partout (Paramètres, dossiers, stock, paiements)
+async function migrationHeliovie(){
+  if(migrHlv || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrHeliovie2912 || !window.SAYOR_WRITE) return;
+  if(!S.paiements.length || !S.stock.length) return; // pas encore chargés : on réessaiera au prochain chargement
+  migrHlv=true; const A='LEH', B='HELIOVIE', ops=[];
+  S.dossiers.forEach(d=>{ if(d.poseur===A) ops.push({op:'update',col:'dossiers',id:d.id,data:{poseur:B}}); });
+  S.stock.forEach(x=>{ if(x.lieu===A) ops.push({op:'update',col:'stock',id:x.id,data:{lieu:B}}); });
+  S.paiements.forEach(x=>{ if(x.cible===A) ops.push({op:'update',col:'paiements',id:x.id,data:{cible:B}}); });
+  try{
+    for(let i=0;i<ops.length;i+=12) await window.SAYOR_WRITE(ops.slice(i,i+12));
+    const ps=(S.cfg.poseurs||[]).map(x=>typeof x==='string'?{nom:x}:x);
+    const iA=ps.findIndex(x=>x.nom===A);
+    if(iA>-1){ if(ps.some(x=>x.nom===B)) ps.splice(iA,1); else ps[iA]={...ps[iA],nom:B}; S.cfg.poseurs=ps; }
+    S.cfg.migrHeliovie2912=true; await saveCfg(); toast('Poseur LEH renommé HELIOVIE ('+ops.length+' fiches)');
+  }catch(e){ migrHlv=false; toast('Renommage LEH interrompu : '+(e.message||e.code)); }
+}
 async function migrationCommissions(){
   if(migrCom || !S.loaded || !S.canWrite || isRegie() || isSecr() || S.cfg.migrCom1812 || !window.SAYOR_WRITE) return;
   migrCom=true; const ops=[];
@@ -2522,7 +2539,7 @@ function vSAV(v){
     try{ await navigator.clipboard.writeText(txt); }catch(e){}
     if(savStatut(t)==='Nouveau'){ try{ await savMaj(t,{statut:'Transmis au sous-traitant', transmisA:d?.poseur||''}); toast('Ticket passé en « Transmis au sous-traitant »'); }catch(e){} renderView(); } }));
   $$('[data-savnote]',v).forEach(b=>b.addEventListener('click',()=>{ const t=S.sav.find(x=>x.id===b.dataset.savnote);
-    const w=document.createElement('div'); w.className='copie-ov'; w.innerHTML=`<div class="copie-box" role="dialog" aria-label="Note SAV"><h3>Note sur le ticket</h3><textarea rows="5" placeholder="Ex : RDV jeudi 9h avec LEH, pièce commandée…">${esc(t.notes||'')}</textarea><div class="copie-act"><button class="btn primary" data-c="ok">Enregistrer</button><button class="btn" data-c="close">Annuler</button></div></div>`;
+    const w=document.createElement('div'); w.className='copie-ov'; w.innerHTML=`<div class="copie-box" role="dialog" aria-label="Note SAV"><h3>Note sur le ticket</h3><textarea rows="5" placeholder="Ex : RDV jeudi 9h avec HELIOVIE, pièce commandée…">${esc(t.notes||'')}</textarea><div class="copie-act"><button class="btn primary" data-c="ok">Enregistrer</button><button class="btn" data-c="close">Annuler</button></div></div>`;
     document.body.appendChild(w); const ta=$('textarea',w); ta.focus();
     $('[data-c="ok"]',w).onclick=async()=>{ try{ await savMaj(t,{notes:ta.value.trim()}); toast('Note enregistrée'); }catch(e){ toast('Non enregistré'); } w.remove(); renderView(); };
     $('[data-c="close"]',w).onclick=()=>w.remove(); }));
@@ -2769,7 +2786,7 @@ async function init(){
   S.conn='on';
   if(userNs){ const m=await userNs.me(); S.me={id:m.id,name:m.name,regie:m.regie||'',secr:!!m.secr}; document.body.classList.toggle('secr',S.me.secr); if(S.me.secr && !VIEWS_S.includes(S.view)) S.view='dossiers'; if(S.me.regie && !VIEWS_R.some(([k])=>k===S.view)) S.view='dashboard'; renderNav(); renderView(); const c=await userNs.can('data.write'); if(c===false) S.canWrite=false; }
   const err=e=>{ if(e?.code==='revoked'){ S.conn='off'; renderBanner(); } };
-  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ if(!S.cfgLoaded || !S.me || !S.me.id) return; await migration2026(); await migrationLots(); await migrationLots2(); await migrationInfos(); await migrationCommissions(); migrationSeries(); },1500); },err);
+  db.collection('dossiers').onSnapshot(s=>{ S.dossiers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); S.loaded=true; refresh(); openFromHash(); nettoieAnnules(); setTimeout(async()=>{ if(!S.cfgLoaded || !S.me || !S.me.id) return; await migration2026(); await migrationLots(); await migrationLots2(); await migrationInfos(); await migrationCommissions(); await migrationSeries(); setTimeout(migrationHeliovie,2500); },1500); },err);
   db.doc('config/main').onSnapshot(s=>{ if(s.exists){ S.cfg=mergeCfg(s.data()); S.cfgLoaded=true; } refresh(); },err);
   db.collection('paiements').onSnapshot(s=>{ S.paiements=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
   db.collection('frais').onSnapshot(s=>{ S.fraisDivers=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))})); refresh(); },err);
