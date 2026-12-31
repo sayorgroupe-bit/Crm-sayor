@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h05";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -2716,7 +2716,7 @@ function vSimu(v){
   const x=S.simu, P=(S.cfg.poseurs||[]).map(p=>p.nom);
   const opt=(arr,val,lab)=>arr.map(a=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(lab?lab(a):a)}</option>`).join('');
   v.innerHTML = topBar('Simulateur de dossier') + `
-  <p class="muted" style="margin:-4px 0 14px">Rentre les infos du client : la prime CEE (barème 2026, TTC), le coût et la marge se calculent tout de suite. Rien n’est enregistré.</p>
+  <p class="muted" style="margin:-4px 0 14px">Rentre les infos du client : la prime CEE (barème 2026, TTC), le coût et la marge se calculent tout de suite. Rien n’est enregistré. <span class="small">(version ${esc(window.SAYOR_VERSION||'')})</span></p>
   <form class="panel" id="simu" autocomplete="off" style="margin-bottom:14px">
     <div class="panel-head"><h2>Le client</h2></div>
     <div class="fg">
