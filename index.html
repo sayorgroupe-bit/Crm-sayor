@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "29/12 19h30";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 12h30";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -811,6 +811,7 @@ const I = {
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8 11h2M14 11h2M8 14.5h2M14 14.5h2M8 18h2M14 18h2"/>',
   dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
@@ -1281,7 +1282,7 @@ const nameOf = id => (S.membres[id]?.nom) || S.profiles[id] || 'Utilisateur';
 
 /* ============ Navigation ============ */
 const VIEWS = [
-  ['dashboard','Tableau de bord','home'],['dossiers','Dossiers','folder'],['planning','Planning','cal'],
+  ['dashboard','Tableau de bord','home'],['dossiers','Dossiers','folder'],['simulateur','Simulateur de dossier','calc'],['planning','Planning','cal'],
   ['fournisseurs','Fournisseurs','truck'],['poseurs','Poseurs','tool'],['commerciaux','Commerciaux','users'],['regies','Régies','users'],
   ['stock','Stock','box'],['frais','Frais divers','receipt'],['finances','Finances','euro'],['tresorerie','Lots & paiements','cal'],['sav','SAV','sav'],['rappels','Rappels','bell'],['parametres','Paramètres','gear']];
 const TABS = [['dashboard','Accueil','home'],['dossiers','Dossiers','folder'],['planning','Planning','cal'],['finances','Finances','euro'],['plus','Plus','dots']];
@@ -1334,7 +1335,7 @@ function renderView(){
   const v=$('#view');
   if(isRegie()){ ({dashboard:vRDash,dossiers:vRDossiers,planning:vPlanning,parametres:vRCompte}[S.view]||vRDash)(v); return; }
   if(isSecr()){ if(!VIEWS_S.includes(S.view)) S.view='dossiers'; if(S.view==='parametres'){ vSCompte(v); return; } }
-  const fn = {dashboard:vDashboard,dossiers:vDossiers,planning:vPlanning,fournisseurs:()=>vEntites('fournisseur'),frais:vFrais,stock:vStock,poseurs:()=>vEntites('poseur'),commerciaux:()=>vEntites('commercial'),regies:()=>vEntites('regie'),finances:vFinances,tresorerie:vTresorerie,sav:vSAV,rappels:vRappels,parametres:vParametres,plus:vPlus}[S.view]||vDashboard;
+  const fn = {dashboard:vDashboard,dossiers:vDossiers,planning:vPlanning,fournisseurs:()=>vEntites('fournisseur'),frais:vFrais,stock:vStock,poseurs:()=>vEntites('poseur'),commerciaux:()=>vEntites('commercial'),regies:()=>vEntites('regie'),finances:vFinances,tresorerie:vTresorerie,sav:vSAV,rappels:vRappels,parametres:vParametres,plus:vPlus,simulateur:vSimu}[S.view]||vDashboard;
   fn(v);
 }
 const topBar = (title, extra='') => `<div class="top"><h1>${title}</h1>${extra}${S.canWrite?`<button class="btn primary hide-m" data-new>${ic('plus')}Nouveau dossier</button>`:''}</div>`;
@@ -2693,6 +2694,87 @@ function vTresorerie(v){
     b.disabled=true; const p=window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Dossier déposé'}}))); toast(L.length+' dossier(s) marqué(s) déposé(s)'); pending=false; renderView(); p.catch(()=>toast('⚠ Non enregistré, réessayez',6000)); });
   $$('[data-lotpaye]',v).forEach(b=>b.onclick=async()=>{ if(!b.dataset.armed){ b.dataset.armed=1; b.textContent='Confirmer : tout le lot est payé'; return; } const L=(m[b.dataset.lotpaye]||[]).filter(d=>d.ceeStatut!=='Payé');
     b.disabled=true; const p=window.SAYOR_WRITE(L.map(d=>({op:'update',col:'dossiers',id:d.id,data:{ceeStatut:'Payé'}}))); toast('Lot marqué payé ('+L.length+' dossiers)'); pending=false; renderView(); p.catch(()=>toast('⚠ Non enregistré, réessayez',6000)); });
+}
+/* ============ Simulateur de dossier : prime, coûts et marge avant de signer ============ */
+const SIMU_PAC = {8:3000,10:3150,12:3300,14:3450,16:3600}; // prix PAC HT par défaut, modifiables
+S.simu = S.simu || {cp:'',surface:'',personnes:'',rfr:'',couleur:'',annee:'',kw:'',pacHT:'',poseur:'',pose:'',regie:'',autres:'',rac:''};
+function poseMoyenne(nom){ const l=S.dossiers.filter(d=>d.poseur===nom && d.statut==='Installé' && n0(d.pose)>0).map(d=>n0(d.pose)); return l.length? Math.round(l.reduce((a,b)=>a+b,0)/l.length/10)*10 : 0; }
+function simuCalc(x){
+  const o={client:{cp:x.cp}, tech:{surface:x.surface, personnes:x.personnes, rfr:x.rfr, anneeConstruction:x.annee}};
+  const auto=couleurAuto(o), c=x.couleur||auto, z=zoneDuCP(x.cp), t=trancheOf(o), i=t==null?0:t;
+  const conseil=pacConseil(o), kw=Number(x.kw)||conseil.kw||'';
+  const ok=COUL4.includes(c) && !!z;
+  const primeTTC = ok ? CEE26.TTC[c][z][i] : 0, primeHT = ok ? CEE26.HT[c][z][i] : 0, regGrille = ok ? REG26[c][z][i] : null;
+  const pacHT = x.pacHT!=='' && x.pacHT!=null ? n0(num(x.pacHT)) : (SIMU_PAC[kw]||0), pacTTC = Math.round(pacHT*1.2);
+  const pose = x.pose!=='' && x.pose!=null ? n0(num(x.pose)) : (x.poseur? poseMoyenne(x.poseur) : 0) || 2900;
+  const regie = x.regie!=='' && x.regie!=null ? n0(num(x.regie)) : n0(regGrille);
+  const autres = n0(num(x.autres)), rac = n0(num(x.rac));
+  const recettes = primeTTC + rac, couts = pacTTC + pose + regie + autres, marge = recettes - couts;
+  return {auto,c,z,t,kw,conseil,ok,primeTTC,primeHT,regGrille,pacHT,pacTTC,pose,regie,autres,rac,recettes,couts,marge,pct: recettes? marge/recettes : 0};
+}
+function vSimu(v){
+  const x=S.simu, P=(S.cfg.poseurs||[]).map(p=>p.nom);
+  const opt=(arr,val,lab)=>arr.map(a=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(lab?lab(a):a)}</option>`).join('');
+  v.innerHTML = topBar('Simulateur de dossier') + `
+  <p class="muted" style="margin:-4px 0 14px">Rentre les infos du client : la prime CEE (barème 2026, TTC), le coût et la marge se calculent tout de suite. Rien n’est enregistré.</p>
+  <form class="panel" id="simu" autocomplete="off" style="margin-bottom:14px">
+    <div class="panel-head"><h2>Le client</h2></div>
+    <div class="fg">
+      <div class="f"><label for="si-cp">Code postal</label><input class="inp num" id="si-cp" name="cp" inputmode="numeric" maxlength="5" value="${esc(x.cp)}" placeholder="Ex. : 03100"></div>
+      <div class="f"><label for="si-s">Surface chauffée (m²)</label><input class="inp num" id="si-s" name="surface" inputmode="decimal" value="${esc(x.surface)}"></div>
+      <div class="f"><label for="si-p">Personnes au foyer</label><input class="inp num" id="si-p" name="personnes" inputmode="numeric" value="${esc(x.personnes)}"></div>
+      <div class="f"><label for="si-r">Revenu fiscal de référence (€)</label><input class="inp num" id="si-r" name="rfr" inputmode="decimal" value="${esc(x.rfr)}"></div>
+      <div class="f"><label for="si-c">Couleur</label><select class="inp" id="si-c" name="couleur"><option value="">Automatique (d’après le revenu)</option>${opt(COUL4,x.couleur)}</select></div>
+      <div class="f"><label for="si-a">Année de construction (facultatif)</label><input class="inp num" id="si-a" name="annee" inputmode="numeric" value="${esc(x.annee)}"></div>
+    </div>
+    <div class="panel-head" style="margin-top:16px"><h2>Les coûts</h2></div>
+    <div class="fg">
+      <div class="f"><label for="si-k">PAC</label><select class="inp" id="si-k" name="kw"><option value="">Conseillée selon la surface</option>${opt(PAC_KW,x.kw,k=>k+' kW')}</select></div>
+      <div class="f"><label for="si-ph">Prix de la PAC HT (€)</label><input class="inp num" id="si-ph" name="pacHT" inputmode="decimal" value="${esc(x.pacHT)}" placeholder="3 000 à 3 600"></div>
+      <div class="f"><label for="si-po">Poseur</label><select class="inp" id="si-po" name="poseur"><option value="">Pas encore choisi</option>${opt(P,x.poseur)}</select></div>
+      <div class="f"><label for="si-pp">Prix de la pose (€)</label><input class="inp num" id="si-pp" name="pose" inputmode="decimal" value="${esc(x.pose)}" placeholder="2 600 à 3 200"></div>
+      <div class="f"><label for="si-rg">Payé à la régie (€)</label><input class="inp num" id="si-rg" name="regie" inputmode="decimal" value="${esc(x.regie)}"></div>
+      <div class="f"><label for="si-au">Autres frais : commission, ballon… (€)</label><input class="inp num" id="si-au" name="autres" inputmode="decimal" value="${esc(x.autres)}" placeholder="0"></div>
+      <div class="f"><label for="si-rac">Reste à charge client (€)</label><input class="inp num" id="si-rac" name="rac" inputmode="decimal" value="${esc(x.rac)}" placeholder="0"></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" id="si-reset">Tout effacer</button></div>
+  </form>
+  <div id="simu-res"></div>`;
+  const f=$('#simu');
+  const draw=()=>{
+    const r=simuCalc(x), box=$('#simu-res');
+    // aides de saisie : valeur proposée quand le champ est vide
+    $('#si-ph').placeholder = r.kw && SIMU_PAC[r.kw] ? nf.format(SIMU_PAC[r.kw])+' (prix par défaut '+r.kw+' kW)' : '3 000 à 3 600';
+    $('#si-pp').placeholder = x.poseur && poseMoyenne(x.poseur) ? nf.format(poseMoyenne(x.poseur))+' (moyenne '+x.poseur+')' : '2 900 par défaut';
+    $('#si-rg').placeholder = r.regGrille!=null ? nf.format(r.regGrille)+' (grille régie)' : (r.ok ? 'Non retenu dans la grille' : '');
+    const manque=[]; if(!r.z) manque.push('le code postal'); if(!COUL4.includes(r.c)) manque.push(x.rfr?'le nombre de personnes':'le revenu fiscal et le nombre de personnes (ou choisis la couleur)');
+    if(!r.ok){ box.innerHTML=`<div class="panel"><p class="muted" style="margin:0">Pour calculer la prime, il manque ${manque.join(' et ')}.</p></div>`; return; }
+    const ligne=(l,m,cls='',sub='')=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)" class="${cls}"><span>${l}${sub?`<br><span class="small muted">${sub}</span>`:''}</span><b class="num">${m}</b></div>`;
+    const pc=Math.round(r.pct*100), coulM = r.marge<0 ? 'var(--danger,#B42318)' : r.marge<2000 ? 'var(--warn,#B45309)' : 'var(--ok,#067647)';
+    const nonRetenu = r.regGrille==null;
+    box.innerHTML = `
+    <div class="money" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div><span class="label">Prime CEE TTC</span><div class="big num" style="margin-top:6px">${eur(r.primeTTC)}</div><div class="small muted">${dotC(r.c)} ${r.c}${!x.couleur&&r.auto?' (d’après le revenu)':''} · zone ${r.z} · ${r.t==null?'surface non renseignée (90 m² et plus)':TRANCHES[r.t]}</div></div>
+      <div><span class="label">Coûts</span><div class="big num" style="margin-top:6px">${eur(r.couts)}</div><div class="small muted">PAC, pose, régie et frais</div></div>
+      <div><span class="label">Marge du dossier</span><div class="big num" style="margin-top:6px;color:${coulM}">${eur(r.marge)}</div><div class="small muted">${pc} % de ce qu’on encaisse</div></div>
+    </div>
+    ${nonRetenu?`<div class="banner" style="margin-bottom:14px">D’après la grille des régies, ce dossier (${r.c}, zone ${r.z}, ${r.t==null?'90 m² et plus':TRANCHES[r.t]}) n’est <b>pas retenu sans reste à charge</b>. ${r.rac?'Avec le reste à charge indiqué, il passe.':'À accepter seulement avec un reste à charge client.'}</div>`:''}
+    ${r.conseil.trop?`<div class="banner" style="margin-bottom:14px">Besoin estimé ${r.conseil.besoin} kW : au-delà de 16 kW, une seule PAC risque de ne pas suffire.</div>`:''}
+    <div class="panel"><div class="panel-head"><h2>Le détail</h2></div>
+      ${ligne('Prime CEE','+ '+eur(r.primeTTC),'', 'Barème 2026 TTC · '+eur(r.primeHT)+' HT')}
+      ${r.rac?ligne('Reste à charge client','+ '+eur(r.rac)):''}
+      ${ligne('PAC '+(r.kw?r.kw+' kW':''),'− '+eur(r.pacTTC),'',eur(r.pacHT)+' HT + TVA 20 %'+(!x.kw&&r.conseil.besoin?' · conseillée : besoin estimé '+r.conseil.besoin+' kW':''))}
+      ${ligne('Pose'+(x.poseur?' · '+esc(x.poseur):''),'− '+eur(r.pose),'',x.pose!==''?'prix saisi':x.poseur&&poseMoyenne(x.poseur)?'moyenne de ses poses dans le CRM':'prix par défaut')}
+      ${ligne('Régie','− '+eur(r.regie),'',x.regie!==''?'montant saisi':r.regGrille!=null?'grille régie 2026':'non retenu dans la grille')}
+      ${r.autres?ligne('Autres frais','− '+eur(r.autres)):''}
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0 0"><b>Marge</b><b class="num" style="color:${coulM};font-size:1.1rem">${eur(r.marge)}</b></div>
+      <p class="hint" style="margin-top:8px">Calcul comme dans les dossiers du CRM : prime TTC moins PAC TTC, pose (sans TVA, autoliquidée) et régie.</p>
+    </div>`;
+  };
+  f.addEventListener('input',e=>{ const n=e.target.name; if(!n) return; x[n]=e.target.value; draw(); });
+  f.addEventListener('change',e=>{ const n=e.target.name; if(!n) return; x[n]=e.target.value; draw(); });
+  $('#si-reset').addEventListener('click',()=>{ Object.keys(x).forEach(k=>x[k]=''); vSimu(v); });
+  draw();
 }
 function vPlus(v){
   v.innerHTML = `<div class="top"><h1>Plus</h1></div><div class="more-grid">${VIEWS.filter(([k])=>!['dashboard','dossiers','planning','finances'].includes(k)).map(([k,l,i])=>`<button data-go="${k}">${ic(i)}${l}</button>`).join('')}</div>`;
