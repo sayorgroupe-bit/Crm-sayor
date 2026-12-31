@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 12h30";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -2707,10 +2707,10 @@ function simuCalc(x){
   const primeTTC = ok ? CEE26.TTC[c][z][i] : 0, primeHT = ok ? CEE26.HT[c][z][i] : 0, regGrille = ok ? REG26[c][z][i] : null;
   const pacHT = x.pacHT!=='' && x.pacHT!=null ? n0(num(x.pacHT)) : (SIMU_PAC[kw]||0), pacTTC = Math.round(pacHT*1.2);
   const pose = x.pose!=='' && x.pose!=null ? n0(num(x.pose)) : (x.poseur? poseMoyenne(x.poseur) : 0) || 2900;
-  const regie = x.regie!=='' && x.regie!=null ? n0(num(x.regie)) : n0(regGrille);
+  const regieHT = x.regie!=='' && x.regie!=null ? n0(num(x.regie)) : n0(regGrille), regie = Math.round(regieHT*1.2);
   const autres = n0(num(x.autres)), rac = n0(num(x.rac));
   const recettes = primeTTC + rac, couts = pacTTC + pose + regie + autres, marge = recettes - couts;
-  return {auto,c,z,t,kw,conseil,ok,primeTTC,primeHT,regGrille,pacHT,pacTTC,pose,regie,autres,rac,recettes,couts,marge,pct: recettes? marge/recettes : 0};
+  return {auto,c,z,t,kw,conseil,ok,primeTTC,primeHT,regGrille,pacHT,pacTTC,pose,regie,regieHT,autres,rac,recettes,couts,marge,pct: recettes? marge/recettes : 0};
 }
 function vSimu(v){
   const x=S.simu, P=(S.cfg.poseurs||[]).map(p=>p.nom);
@@ -2732,8 +2732,8 @@ function vSimu(v){
       <div class="f"><label for="si-k">PAC</label><select class="inp" id="si-k" name="kw"><option value="">Conseillée selon la surface</option>${opt(PAC_KW,x.kw,k=>k+' kW')}</select></div>
       <div class="f"><label for="si-ph">Prix de la PAC HT (€)</label><input class="inp num" id="si-ph" name="pacHT" inputmode="decimal" value="${esc(x.pacHT)}" placeholder="3 000 à 3 600"></div>
       <div class="f"><label for="si-po">Poseur</label><select class="inp" id="si-po" name="poseur"><option value="">Pas encore choisi</option>${opt(P,x.poseur)}</select></div>
-      <div class="f"><label for="si-pp">Prix de la pose (€)</label><input class="inp num" id="si-pp" name="pose" inputmode="decimal" value="${esc(x.pose)}" placeholder="2 600 à 3 200"></div>
-      <div class="f"><label for="si-rg">Payé à la régie (€)</label><input class="inp num" id="si-rg" name="regie" inputmode="decimal" value="${esc(x.regie)}"></div>
+      <div class="f"><label for="si-pp">Prix de la pose TTC (€)</label><input class="inp num" id="si-pp" name="pose" inputmode="decimal" value="${esc(x.pose)}" placeholder="2 600 à 3 200"></div>
+      <div class="f"><label for="si-rg">Payé à la régie HT (€)</label><input class="inp num" id="si-rg" name="regie" inputmode="decimal" value="${esc(x.regie)}"></div>
       <div class="f"><label for="si-au">Autres frais : commission, ballon… (€)</label><input class="inp num" id="si-au" name="autres" inputmode="decimal" value="${esc(x.autres)}" placeholder="0"></div>
       <div class="f"><label for="si-rac">Reste à charge client (€)</label><input class="inp num" id="si-rac" name="rac" inputmode="decimal" value="${esc(x.rac)}" placeholder="0"></div>
     </div>
@@ -2764,11 +2764,11 @@ function vSimu(v){
       ${ligne('Prime CEE','+ '+eur(r.primeTTC),'', 'Barème 2026 TTC · '+eur(r.primeHT)+' HT')}
       ${r.rac?ligne('Reste à charge client','+ '+eur(r.rac)):''}
       ${ligne('PAC '+(r.kw?r.kw+' kW':''),'− '+eur(r.pacTTC),'',eur(r.pacHT)+' HT + TVA 20 %'+(!x.kw&&r.conseil.besoin?' · conseillée : besoin estimé '+r.conseil.besoin+' kW':''))}
-      ${ligne('Pose'+(x.poseur?' · '+esc(x.poseur):''),'− '+eur(r.pose),'',x.pose!==''?'prix saisi':x.poseur&&poseMoyenne(x.poseur)?'moyenne de ses poses dans le CRM':'prix par défaut')}
-      ${ligne('Régie','− '+eur(r.regie),'',x.regie!==''?'montant saisi':r.regGrille!=null?'grille régie 2026':'non retenu dans la grille')}
+      ${ligne('Pose'+(x.poseur?' · '+esc(x.poseur):''),'− '+eur(r.pose),'','TTC (pas de TVA, autoliquidée) · '+(x.pose!==''?'prix saisi':x.poseur&&poseMoyenne(x.poseur)?'moyenne de ses poses dans le CRM':'prix par défaut'))}
+      ${ligne('Régie','− '+eur(r.regie),'',eur(r.regieHT)+' HT + TVA 20 % · '+(x.regie!==''?'montant saisi':r.regGrille!=null?'grille régie 2026':'non retenu dans la grille'))}
       ${r.autres?ligne('Autres frais','− '+eur(r.autres)):''}
       <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0 0"><b>Marge</b><b class="num" style="color:${coulM};font-size:1.1rem">${eur(r.marge)}</b></div>
-      <p class="hint" style="margin-top:8px">Calcul comme dans les dossiers du CRM : prime TTC moins PAC TTC, pose (sans TVA, autoliquidée) et régie.</p>
+      <p class="hint" style="margin-top:8px">Tout est compté TTC : prime TTC moins PAC TTC, pose TTC et régie TTC.</p>
     </div>`;
   };
   f.addEventListener('input',e=>{ const n=e.target.name; if(!n) return; x[n]=e.target.value; draw(); });
