@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h05";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h15";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -2710,7 +2710,8 @@ function simuCalc(x){
   const regieHT = x.regie!=='' && x.regie!=null ? n0(num(x.regie)) : n0(regGrille), regie = Math.round(regieHT*1.2);
   const autres = n0(num(x.autres)), rac = n0(num(x.rac));
   const recettes = primeTTC + rac, couts = pacTTC + pose + regie + autres, marge = recettes - couts;
-  return {auto,c,z,t,kw,conseil,ok,primeTTC,primeHT,regGrille,pacHT,pacTTC,pose,regie,regieHT,autres,rac,recettes,couts,marge,pct: recettes? marge/recettes : 0};
+  const racHT = Math.round(rac/1.055), recettesHT = primeHT + racHT, coutsHT = pacHT + pose + regieHT + autres, margeHT = recettesHT - coutsHT;
+  return {auto,c,z,t,kw,conseil,ok,primeTTC,primeHT,regGrille,pacHT,pacTTC,pose,regie,regieHT,autres,rac,recettes,couts,marge,racHT,recettesHT,coutsHT,margeHT,pct: recettes? marge/recettes : 0, pctHT: recettesHT? margeHT/recettesHT : 0};
 }
 function vSimu(v){
   const x=S.simu, P=(S.cfg.poseurs||[]).map(p=>p.nom);
@@ -2752,23 +2753,28 @@ function vSimu(v){
     const ligne=(l,m,cls='',sub='')=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)" class="${cls}"><span>${l}${sub?`<br><span class="small muted">${sub}</span>`:''}</span><b class="num">${m}</b></div>`;
     const pc=Math.round(r.pct*100), coulM = r.marge<0 ? 'var(--danger,#B42318)' : r.marge<2000 ? 'var(--warn,#B45309)' : 'var(--ok,#067647)';
     const nonRetenu = r.regGrille==null;
+    const coulMH = r.margeHT<0 ? 'var(--danger,#B42318)' : r.margeHT<2000 ? 'var(--warn,#B45309)' : 'var(--ok,#067647)', pcH=Math.round(r.pctHT*100);
+    const row=(l,sub,ht,ttc,sg)=>`<tr><td style="padding:8px 8px 8px 0;border-bottom:1px solid var(--line)">${l}${sub?`<br><span class="small muted">${sub}</span>`:''}</td><td class="num" style="text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap">${sg} ${eur(ht)}</td><td class="num" style="text-align:right;padding:8px 0 8px 8px;border-bottom:1px solid var(--line);white-space:nowrap">${sg} ${eur(ttc)}</td></tr>`;
     box.innerHTML = `
     <div class="money" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-      <div><span class="label">Prime CEE TTC</span><div class="big num" style="margin-top:6px">${eur(r.primeTTC)}</div><div class="small muted">${dotC(r.c)} ${r.c}${!x.couleur&&r.auto?' (d’après le revenu)':''} · zone ${r.z} · ${r.t==null?'surface non renseignée (90 m² et plus)':TRANCHES[r.t]}</div></div>
-      <div><span class="label">Coûts</span><div class="big num" style="margin-top:6px">${eur(r.couts)}</div><div class="small muted">PAC, pose, régie et frais</div></div>
-      <div><span class="label">Marge du dossier</span><div class="big num" style="margin-top:6px;color:${coulM}">${eur(r.marge)}</div><div class="small muted">${pc} % de ce qu’on encaisse</div></div>
+      <div><span class="label">Prime CEE</span><div class="big num" style="margin-top:6px">${eur(r.primeTTC)} <span class="small muted">TTC</span></div><div class="small muted">${eur(r.primeHT)} HT · ${dotC(r.c)} ${r.c}${!x.couleur&&r.auto?' (d’après le revenu)':''} · zone ${r.z} · ${r.t==null?'surface non renseignée (90 m² et plus)':TRANCHES[r.t]}</div></div>
+      <div><span class="label">Marge HT</span><div class="big num" style="margin-top:6px;color:${coulMH}">${eur(r.margeHT)}</div><div class="small muted">${pcH} % de ce qu’on encaisse HT</div></div>
+      <div><span class="label">Marge TTC</span><div class="big num" style="margin-top:6px;color:${coulM}">${eur(r.marge)}</div><div class="small muted">${pc} % de ce qu’on encaisse TTC</div></div>
     </div>
     ${nonRetenu?`<div class="banner" style="margin-bottom:14px">D’après la grille des régies, ce dossier (${r.c}, zone ${r.z}, ${r.t==null?'90 m² et plus':TRANCHES[r.t]}) n’est <b>pas retenu sans reste à charge</b>. ${r.rac?'Avec le reste à charge indiqué, il passe.':'À accepter seulement avec un reste à charge client.'}</div>`:''}
     ${r.conseil.trop?`<div class="banner" style="margin-bottom:14px">Besoin estimé ${r.conseil.besoin} kW : au-delà de 16 kW, une seule PAC risque de ne pas suffire.</div>`:''}
-    <div class="panel"><div class="panel-head"><h2>Le détail</h2></div>
-      ${ligne('Prime CEE','+ '+eur(r.primeTTC),'', 'Barème 2026 TTC · '+eur(r.primeHT)+' HT')}
-      ${r.rac?ligne('Reste à charge client','+ '+eur(r.rac)):''}
-      ${ligne('PAC '+(r.kw?r.kw+' kW':''),'− '+eur(r.pacTTC),'',eur(r.pacHT)+' HT + TVA 20 %'+(!x.kw&&r.conseil.besoin?' · conseillée : besoin estimé '+r.conseil.besoin+' kW':''))}
-      ${ligne('Pose'+(x.poseur?' · '+esc(x.poseur):''),'− '+eur(r.pose),'','TTC (pas de TVA, autoliquidée) · '+(x.pose!==''?'prix saisi':x.poseur&&poseMoyenne(x.poseur)?'moyenne de ses poses dans le CRM':'prix par défaut'))}
-      ${ligne('Régie','− '+eur(r.regie),'',eur(r.regieHT)+' HT + TVA 20 % · '+(x.regie!==''?'montant saisi':r.regGrille!=null?'grille régie 2026':'non retenu dans la grille'))}
-      ${r.autres?ligne('Autres frais','− '+eur(r.autres)):''}
-      <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0 0"><b>Marge</b><b class="num" style="color:${coulM};font-size:1.1rem">${eur(r.marge)}</b></div>
-      <p class="hint" style="margin-top:8px">Tout est compté TTC : prime TTC moins PAC TTC, pose TTC et régie TTC.</p>
+    <div class="panel"><div class="panel-head"><h2>Le détail du calcul</h2></div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.92rem">
+        <thead><tr><th style="text-align:left;padding:0 8px 6px 0" class="small muted"></th><th style="text-align:right;padding:0 8px 6px" class="small muted">HT</th><th style="text-align:right;padding:0 0 6px 8px" class="small muted">TTC</th></tr></thead>
+        <tbody>
+        ${row('Prime CEE','barème 2026',r.primeHT,r.primeTTC,'+')}
+        ${r.rac?row('Reste à charge client','saisi TTC · TVA 5,5 %',r.racHT,r.rac,'+'):''}
+        ${row('PAC '+(r.kw?r.kw+' kW':''),'TVA 20 %'+(!x.kw&&r.conseil.besoin?' · besoin estimé '+r.conseil.besoin+' kW':''),r.pacHT,r.pacTTC,'−')}
+        ${row('Pose'+(x.poseur?' · '+esc(x.poseur):''),'pas de TVA (autoliquidée) · '+(x.pose!==''?'prix saisi':x.poseur&&poseMoyenne(x.poseur)?'moyenne de ses poses dans le CRM':'prix par défaut'),r.pose,r.pose,'−')}
+        ${row('Régie','TVA 20 % · '+(x.regie!==''?'montant saisi':r.regGrille!=null?'grille régie 2026':'non retenu dans la grille'),r.regieHT,r.regie,'−')}
+        ${r.autres?row('Autres frais','sans TVA',r.autres,r.autres,'−'):''}
+        <tr><td style="padding:10px 8px 0 0"><b>Marge</b></td><td class="num" style="text-align:right;padding:10px 8px 0;color:${coulMH}"><b>${eur(r.margeHT)}</b></td><td class="num" style="text-align:right;padding:10px 0 0 8px;color:${coulM}"><b>${eur(r.marge)}</b></td></tr>
+        </tbody></table></div>
     </div>`;
   };
   f.addEventListener('input',e=>{ const n=e.target.name; if(!n) return; x[n]=e.target.value; draw(); });
