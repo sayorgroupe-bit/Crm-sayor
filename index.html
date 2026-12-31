@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h15";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h20";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -2727,6 +2727,7 @@ function vSimu(v){
       <div class="f"><label for="si-r">Revenu fiscal de référence (€)</label><input class="inp num" id="si-r" name="rfr" inputmode="decimal" value="${esc(x.rfr)}"></div>
       <div class="f"><label for="si-c">Couleur</label><select class="inp" id="si-c" name="couleur"><option value="">Automatique (d’après le revenu)</option>${opt(COUL4,x.couleur)}</select></div>
       <div class="f"><label for="si-a">Année de construction (facultatif)</label><input class="inp num" id="si-a" name="annee" inputmode="numeric" value="${esc(x.annee)}"></div>
+      <div class="f"><label for="si-rac">RAC client TTC (€)</label><input class="inp num" id="si-rac" name="rac" inputmode="decimal" value="${esc(x.rac)}" placeholder="0 si pas de reste à charge"></div>
     </div>
     <div class="panel-head" style="margin-top:16px"><h2>Les coûts</h2></div>
     <div class="fg">
@@ -2736,7 +2737,6 @@ function vSimu(v){
       <div class="f"><label for="si-pp">Prix de la pose TTC (€)</label><input class="inp num" id="si-pp" name="pose" inputmode="decimal" value="${esc(x.pose)}" placeholder="2 600 à 3 200"></div>
       <div class="f"><label for="si-rg">Payé à la régie HT (€)</label><input class="inp num" id="si-rg" name="regie" inputmode="decimal" value="${esc(x.regie)}"></div>
       <div class="f"><label for="si-au">Autres frais : commission, ballon… (€)</label><input class="inp num" id="si-au" name="autres" inputmode="decimal" value="${esc(x.autres)}" placeholder="0"></div>
-      <div class="f"><label for="si-rac">Reste à charge client (€)</label><input class="inp num" id="si-rac" name="rac" inputmode="decimal" value="${esc(x.rac)}" placeholder="0"></div>
     </div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" id="si-reset">Tout effacer</button></div>
   </form>
@@ -2768,7 +2768,7 @@ function vSimu(v){
         <thead><tr><th style="text-align:left;padding:0 8px 6px 0" class="small muted"></th><th style="text-align:right;padding:0 8px 6px" class="small muted">HT</th><th style="text-align:right;padding:0 0 6px 8px" class="small muted">TTC</th></tr></thead>
         <tbody>
         ${row('Prime CEE','barème 2026',r.primeHT,r.primeTTC,'+')}
-        ${r.rac?row('Reste à charge client','saisi TTC · TVA 5,5 %',r.racHT,r.rac,'+'):''}
+        ${row('RAC client',r.rac?'payé par le client · TVA 5,5 %':'aucun reste à charge',r.racHT,r.rac,'+')}
         ${row('PAC '+(r.kw?r.kw+' kW':''),'TVA 20 %'+(!x.kw&&r.conseil.besoin?' · besoin estimé '+r.conseil.besoin+' kW':''),r.pacHT,r.pacTTC,'−')}
         ${row('Pose'+(x.poseur?' · '+esc(x.poseur):''),'pas de TVA (autoliquidée) · '+(x.pose!==''?'prix saisi':x.poseur&&poseMoyenne(x.poseur)?'moyenne de ses poses dans le CRM':'prix par défaut'),r.pose,r.pose,'−')}
         ${row('Régie','TVA 20 % · '+(x.regie!==''?'montant saisi':r.regGrille!=null?'grille régie 2026':'non retenu dans la grille'),r.regieHT,r.regie,'−')}
