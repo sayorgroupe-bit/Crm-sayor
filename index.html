@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h20";</script>
+<script>window.SAYOR_API = "https://script.google.com/macros/s/AKfycbzXq7V0LEoD7xCEINBg9jDgwMUH0hflWlFa39uj9J7gvPwZ_ovwM00TDZvCBgQtCQJN3g/exec"; window.SAYOR_VERSION = "31/12 13h30";</script>
 <script>(function(){ try{ if(Math.min(screen.width,screen.height)<600){ var m=document.createElement('meta'); m.name='viewport'; m.content='width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(m); document.documentElement.classList.add('phone'); } }catch(e){} })();</script>
 <script>
 /* Affiche à l'écran toute erreur du CRM (diagnostic sur iPad) */
@@ -870,14 +870,14 @@ const actif = d => d.statut!=='Annulé';
 const BASCULE = '2026-12-11';
 const COUL4 = ['Bleu','Jaune','Violet','Rose'];
 const TRANCHES = ['90 m² et plus','70 à 90 m²','moins de 70 m²'];
-// prime CEE par dossier : [90 m² et plus, 70 à 90 m², moins de 70 m²]
+// prime CEE par dossier : [90 m² et plus, 70 à 90 m², moins de 70 m²] · valo Bleu/Jaune 14 €/MWhc (depuis le 31/12), Violet/Rose 7 €/MWhc
 const CEE26 = {
-  TTC:{Bleu:{H1:[12864,12864,11024],H2:[12864,11902,10146],H3:[11902,10059,8830]},
-       Jaune:{H1:[12078,10182,8917],H2:[11024,9444,8391],H3:[9444,8338,7600]},
+  TTC:{Bleu:{H1:[12960,12960,11107],H2:[12960,11991,10222],H3:[11991,10134,8895]},
+       Jaune:{H1:[12168,10258,8984],H2:[11107,9515,8453],H3:[9515,8400,7657]},
        Violet:{H1:[10493,8959,7937],H2:[9641,8363,7511],H3:[8363,7469,6873]},
        Rose:{H1:[5111,3577,2555],H2:[4259,2981,2129],H3:[2981,2087,1491]}},
-  HT:{Bleu:{H1:[11120,11120,9530],H2:[11120,10289,8771],H3:[10289,8695,7632]},
-      Jaune:{H1:[10441,8801,7708],H2:[9530,8164,7253],H3:[8164,7207,6570]},
+  HT:{Bleu:{H1:[11200,11200,9598],H2:[11200,10363,8834],H3:[10363,8758,7687]},
+      Jaune:{H1:[10516,8865,7764],H2:[9598,8222,7305],H3:[8222,7259,6617]},
       Violet:{H1:[9416,8040,7123],H2:[8652,7505,6741],H3:[7505,6703,6168]},
       Rose:{H1:[4586,3210,2293],H2:[3822,2675,1911],H3:[2675,1873,1338]}}};
 // rémunération régie par dossier (null = non retenu)
